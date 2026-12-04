@@ -16,10 +16,12 @@ from pydantic import ValidationError
 
 from . import build, store
 from .army import Army, ArmyReport, validate, to_player_state
+from ..uploads import UploadTooLarge, read_limited
 
 router = APIRouter(prefix="/api", tags=["projects"])
 
 MAX_BYTES = 15 * 1024 * 1024
+MAX_PIXELS = 40_000_000
 MIN_SIDE, MAX_SIDE = 480, 8192
 TYPES = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
 STEP_MILESTONES = {"strategy": "M4"}
@@ -33,21 +35,23 @@ def _get(pid: str) -> dict:
     return p
 
 
-def _inspect(data: bytes, content_type: str | None, filename: str) -> tuple[dict, str, bytes]:
+def _inspect(data: bytes, filename: str) -> tuple[dict, str, bytes]:
     if not data:
         raise HTTPException(400, "This file is empty.")
     if len(data) > MAX_BYTES:
         raise HTTPException(413, f"{filename} is larger than {MAX_BYTES // (1024 * 1024)} MB.")
     try:
         img = Image.open(io.BytesIO(data))
-        img.load()
         fmt = (img.format or "").upper()
+        ctype = {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp"}.get(fmt)
+        if ctype is None:
+            raise HTTPException(415, f"{filename} is not a PNG, JPEG or WebP image.")
+        if img.width * img.height > MAX_PIXELS:
+            raise HTTPException(413, f"{filename} has too many pixels to process.")
+        img.load()
         img = ImageOps.exif_transpose(img)
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         raise HTTPException(415, f"{filename} could not be read as a PNG, JPEG or WebP image.")
-    ctype = {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp"}.get(fmt)
-    if ctype is None:
-        raise HTTPException(415, f"{filename} is not a PNG, JPEG or WebP image.")
     w, h = img.size
     scale = 1.0
     if min(w, h) < MIN_SIDE:
@@ -76,8 +80,12 @@ def _public(p: dict) -> dict:
 
 
 async def _store_shot(p: dict, file: UploadFile) -> None:
-    data = await file.read()
-    meta, ext, data = _inspect(data, file.content_type, file.filename or "screenshot")
+    try:
+        data = await read_limited(file, MAX_BYTES)
+    except UploadTooLarge as exc:
+        filename = file.filename or "screenshot"
+        raise HTTPException(413, f"{filename} is larger than {MAX_BYTES // (1024 * 1024)} MB.") from exc
+    meta, ext, data = _inspect(data, file.filename or "screenshot")
     store.write_screenshot(p["id"], data, ext)
     p["screenshot"] = meta
     p.pop("detection", None)  # a new image invalidates earlier detections and plans

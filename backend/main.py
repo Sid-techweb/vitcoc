@@ -3,8 +3,9 @@ from typing import Literal
 from contextlib import asynccontextmanager
 import logging
 
-from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
+from fastapi import FastAPI, Request
+from starlette.middleware.base import RequestResponseEndpoint
+from starlette.responses import Response
 from starlette.concurrency import run_in_threadpool
 
 from .battle.router import router as battle_router
@@ -29,6 +30,18 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="ORION War Room", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next: RequestResponseEndpoint) -> Response:
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+    return response
+
+
 app.include_router(battle_router)
 app.include_router(scout_router)
 app.include_router(village_router)

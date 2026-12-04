@@ -25,10 +25,12 @@ def load_image(data: bytes) -> tuple[Image.Image, str]:
         raise BadImage(f"image larger than {MAX_BYTES // (1024 * 1024)} MB")
     try:
         img = Image.open(io.BytesIO(data))
+        if (img.format or "").upper() not in {"PNG", "JPEG", "WEBP"}:
+            raise BadImage("file is not a PNG, JPEG or WebP image")
         if img.width * img.height > MAX_PIXELS:
             raise BadImage("image has too many pixels")
         img = ImageOps.exif_transpose(img).convert("RGB")
-    except (UnidentifiedImageError, OSError) as exc:
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise BadImage("file is not a readable PNG/JPEG/WebP image") from exc
     return img, hashlib.sha256(data).hexdigest()
 

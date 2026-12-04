@@ -15,7 +15,8 @@ from pydantic import ValidationError
 from .adapters import NotReadyForBattle, to_battle_confirmed_map
 from .edits import EditError, apply_edits
 from .schemas import Calibration, ConfirmedMap, ConfirmRequest, ScoutResult
-from .service import BadImage, scan
+from .service import MAX_BYTES, BadImage, scan
+from ..uploads import UploadTooLarge, read_limited
 
 router = APIRouter(prefix="/api/scout", tags=["scout"])
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -34,7 +35,10 @@ async def scan_route(
             cal = Calibration.model_validate(json.loads(calibration))
         except (ValueError, ValidationError) as exc:
             raise HTTPException(422, f"invalid calibration: {exc}") from exc
-    data = await image.read()
+    try:
+        data = await read_limited(image, MAX_BYTES)
+    except UploadTooLarge as exc:
+        raise HTTPException(413, f"image is larger than {MAX_BYTES // (1024 * 1024)} MB") from exc
     try:
         return scan(data, calibration=cal)
     except BadImage as exc:
