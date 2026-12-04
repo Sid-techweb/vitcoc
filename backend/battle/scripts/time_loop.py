@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import statistics
+from pathlib import Path
 import sys
 
 from ..fixtures_loader import load, scripted_llm_from_fixtures
@@ -16,7 +17,20 @@ from ..pipeline import run_pipeline
 from ..schemas import Plan, PlanRequest
 
 
+def load_local_env() -> None:
+    """Load KEY=VALUE lines from backend/battle/.env.local (gitignored) without printing them."""
+    path = Path(__file__).resolve().parents[1] / ".env.local"
+    if not path.is_file():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
 def main() -> None:
+    load_local_env()
     runs = int(sys.argv[1]) if len(sys.argv) > 1 else 3
     try:
         make = GroqClient
@@ -29,7 +43,8 @@ def main() -> None:
     plan = Plan.model_validate(req.pop("plan"))
     totals = []
     for i in range(runs):
-        res = run_pipeline(make(), PlanRequest.model_validate(req), existing_plan=plan)
+        client = make()
+        res = run_pipeline(client, PlanRequest.model_validate(req), existing_plan=plan)
         t = res.timing
         totals.append(t.total_ms)
         queen = "Archer Queen"
@@ -39,8 +54,8 @@ def main() -> None:
         print(f"   queen check: army={in_army} steps={deps} live_callouts={in_script} -> {'STILL DEPENDS ON QUEEN' if (in_army or deps or in_script) else 'no Queen dependency'}")
         if res.status == "blocked":
             print(f"   blocker: {res.blocker_reason}")
-        print(f"run {i + 1} [{label}] model={os.environ.get('LLM_MODEL') or 'fixture'} status={res.status} revisions={res.revision_count} calls={t.model_calls} "
-              f"total={t.total_ms}ms critic={t.critic_ms}ms revision={t.revision_ms}ms")
+        print(f"run {i + 1} [{label}] model={os.environ.get('LLM_MODEL') if label == 'REAL MODEL' else 'fixture'} status={res.status} revisions={res.revision_count} calls={t.model_calls} "
+              f"total={t.total_ms}ms critic={t.critic_ms}ms revision={t.revision_ms}ms rate_limit_wait={getattr(client, 'rate_limit_wait_s', 0):.1f}s")
     print(f"{label}: median total {statistics.median(totals)} ms over {runs} runs; model={os.environ.get('LLM_MODEL') or 'n/a'}")
 
 

@@ -95,6 +95,7 @@ def run_tactician(
         "confirmed_map": _map_view(cmap),
         "player": _player_view(player),
         "housing_space": _housing_view(player),
+        "python": {"threat_overlaps": rules.threat_overlaps(cmap)},
     }
     system = TACTICIAN_SYSTEM
     role = "tactician"

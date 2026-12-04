@@ -3,7 +3,7 @@
 The Tactician and Critic share one model. Key and model id come from server-side environment only:
   GROQ_API_KEY   required for model mode (never logged, never returned to the browser)
   LLM_MODEL      a Qwen model id available to the team's Groq account (e.g. qwen/qwen3-32b)
-  LLM_TIMEOUT_S  optional, default 45
+  LLM_TIMEOUT_S  optional, default 90
   LLM_REASONING_EFFORT  optional; passed through as `reasoning_effort` (Qwen3 on Groq accepts "none"/"default")
 
 If the model is unreachable we raise LLMUnavailable. There is no silent fallback to fixtures.
@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from typing import Protocol
 
 import httpx
@@ -52,14 +53,32 @@ def _extract_json(text: str) -> dict:
     return obj
 
 
+MAX_RATE_RETRIES = 3
+# Explicit caps: Groq reserves max_tokens against the output-tokens-per-minute quota (OTPM).
+MAX_TOKENS = {"tactician": 900, "revision": 900, "critic": 350}
+_RETRY_IN = re.compile(r"try again in ([0-9.]+)s", re.IGNORECASE)
+
+
+def _retry_after_s(resp: httpx.Response) -> float:
+    """Seconds to wait after a 429: header if present, else the message hint, capped at 30s."""
+    try:
+        if "retry-after" in resp.headers:
+            return min(float(resp.headers["retry-after"]) + 0.5, 30.0)
+    except ValueError:
+        pass
+    m = _RETRY_IN.search(resp.text)
+    return min(float(m.group(1)) + 0.5, 30.0) if m else 5.0
+
+
 class GroqClient:
     source = "model"
+    rate_limit_wait_s = 0.0
 
     def __init__(self, api_key: str | None = None, model: str | None = None, timeout_s: float | None = None,
                  transport: httpx.BaseTransport | None = None):
         self._key = api_key if api_key is not None else os.environ.get("GROQ_API_KEY", "")
         self.model = model or os.environ.get("LLM_MODEL", "")
-        self._timeout = timeout_s or float(os.environ.get("LLM_TIMEOUT_S", "45"))
+        self._timeout = timeout_s or float(os.environ.get("LLM_TIMEOUT_S", "90"))
         self._effort = os.environ.get("LLM_REASONING_EFFORT")
         self._transport = transport
         if not self._key:
@@ -71,16 +90,24 @@ class GroqClient:
         payload: dict = {
             "model": self.model,
             "temperature": 0.2,
+            "max_tokens": MAX_TOKENS.get(role, 800),
             "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         }
         if self._effort:
             payload["reasoning_effort"] = self._effort
-        try:
-            with httpx.Client(timeout=self._timeout, transport=self._transport) as client:
-                resp = client.post(GROQ_URL, json=payload, headers={"Authorization": f"Bearer {self._key}"})
-        except httpx.HTTPError as exc:
-            raise LLMUnavailable(f"GroqCloud request failed: {type(exc).__name__}") from exc
+        resp = None
+        for attempt in range(MAX_RATE_RETRIES + 1):
+            try:
+                with httpx.Client(timeout=self._timeout, transport=self._transport) as client:
+                    resp = client.post(GROQ_URL, json=payload, headers={"Authorization": f"Bearer {self._key}"})
+            except httpx.HTTPError as exc:
+                raise LLMUnavailable(f"GroqCloud request failed: {type(exc).__name__}") from exc
+            if resp.status_code != 429 or attempt == MAX_RATE_RETRIES:
+                break
+            wait = _retry_after_s(resp)
+            self.rate_limit_wait_s += wait
+            time.sleep(wait)
         if resp.status_code != 200:
             # Do not echo headers or the key; the body of an error response is safe and useful.
             raise LLMUnavailable(f"GroqCloud returned HTTP {resp.status_code}: {resp.text[:300]}")

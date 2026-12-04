@@ -533,10 +533,10 @@
   ],
   "live_script": null,
   "timing": {
-    "total_ms": 0.96,
+    "total_ms": 1.26,
     "tactician_ms": 0.0,
     "critic_ms": 0.28,
-    "revision_ms": 0.3,
+    "revision_ms": 0.32,
     "model_calls": 2
   }
 }

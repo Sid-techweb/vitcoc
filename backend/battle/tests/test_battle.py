@@ -414,3 +414,28 @@ def test_adapter_maps_to_shared_battle_review():
     )
     cm = confirmed_map_from_scout(scout, enemy_town_hall=13)
     assert [m.type.value for m in cm.markers] == ["air_defense", "scattershot"]
+
+
+def test_groq_retries_on_rate_limit_then_succeeds(monkeypatch):
+    from .. import llm as llm_mod
+
+    monkeypatch.setattr(llm_mod.time, "sleep", lambda s: None)
+    n = {"c": 0}
+
+    def handler(request):
+        n["c"] += 1
+        if n["c"] < 3:
+            return httpx.Response(429, text='{"error":{"message":"Please try again in 2.5s."}}')
+        return httpx.Response(200, json={"choices": [{"message": {"content": '{"ok": 1}'}}]})
+
+    client = _groq(handler)
+    assert client.complete_json("critic", "s", "u") == {"ok": 1}
+    assert n["c"] == 3 and client.rate_limit_wait_s == 6.0
+
+
+def test_groq_gives_up_after_repeated_rate_limits(monkeypatch):
+    from .. import llm as llm_mod
+
+    monkeypatch.setattr(llm_mod.time, "sleep", lambda s: None)
+    with pytest.raises(LLMUnavailable, match="429"):
+        _groq(lambda r: httpx.Response(429, text="slow down")).complete_json("critic", "s", "u")

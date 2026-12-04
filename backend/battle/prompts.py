@@ -34,7 +34,11 @@ Hard rules (a Python checker enforces them; violations are rejected):
 8. Markers with uncertain=true (including trap zones) are unverified. Do not build the plan on them; if you
    mention one, say it is uncertain.
 9. Pay attention to Scattershots and Inferno Towers in the map and say how the funnel avoids or removes them.
-10. Rationale is 1-3 sentences. Do not invent defenses that are not in the map.
+10. Every troop and spell in plan.army must be consumed by some step (do not bring units you never use).
+11. python.threat_overlaps lists defenses that cover the same area. If the entry or funnel is near an overlap, put
+    those marker ids in funnel.marker_ids and in step 1's marker_ids, and name the counter (Freeze, Rage, Giants
+    soaking, etc.) in the funnel description.
+12. Rationale is 1-3 sentences. Do not invent defenses that are not in the map.
 """
 
 TACTICIAN_REVISION_ADDENDUM = """
@@ -53,7 +57,8 @@ Check:
 - entry references and whether the entry side is plausible for the marker it is anchored to;
 - pathing concerns and exposed funnels (a funnel whose edge is covered by a defense the plan does not address);
 - overlapping threats (see python.threat_overlaps and Scattershot / Inferno Tower coverage);
-- any step whose trigger is not something visible to the player.
+- whether each step trigger is something the player can see (wording problems here are WARNINGS only, never blockers:
+  triggers such as "Funnel complete" or "Air Defense destroyed" are accepted player-confirmed events).
 Treat markers with uncertain=true, and all trap zones, as uncertain: never state a hidden trap exists; at most
 warn that one may exist.
 
@@ -61,7 +66,11 @@ Output rules:
 - verdict is "approve" only if you find no blocker. Otherwise "revise".
 - Every issue has: code (UPPER_SNAKE), step_id (an id from the plan, or null if plan-wide), severity
   ("blocker" | "warning" | "info"), reason (one sentence), source "critic".
+- A threat counts as addressed if its marker id appears in funnel.marker_ids or a step's marker_ids, or the
+  rationale/funnel description names a counter. Only raise an exposure blocker when it is not addressed anywhere.
+- Do NOT report unused troops or spells; Python already reports them as warnings.
 - Use only step ids that exist in the plan. Do not repeat issues already listed under python.issues; Python
   results are authoritative for counts, capacity, unlocks, hero availability and marker ids.
-- Use "blocker" only for problems that make the plan unsafe or illegal to follow. Style concerns are warnings.
+- Use "blocker" only for entry/pathing/funnel-exposure/overlapping-threat problems that make the plan unsafe or
+  impossible to follow. Trigger wording, style and tone are warnings.
 """

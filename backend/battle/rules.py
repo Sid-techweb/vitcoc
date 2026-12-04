@@ -252,6 +252,20 @@ def check_entry_threats(plan: Plan, cmap: ConfirmedMap, radius: float = OVERLAP_
     return []
 
 
+def check_unused_units(plan: Plan) -> list[Issue]:
+    """Units brought but never consumed by any step. Python decides this, as a warning."""
+    used_t: Counter = Counter()
+    used_s: Counter = Counter()
+    for st in plan.steps:
+        used_t.update(st.consumes.troops)
+        used_s.update(st.consumes.spells)
+    unused = [f"{n} x{c - used_t[n]}" for n, c in plan.army.troops.items() if c > used_t[n]]
+    unused += [f"{n} x{c - used_s[n]}" for n, c in plan.army.spells.items() if c > used_s[n]]
+    if not unused:
+        return []
+    return [_issue("UNUSED_UNITS", Severity.warning, "Brought but never used by any step: " + ", ".join(unused) + ".")]
+
+
 def check_th_levels(cmap: ConfirmedMap, player: PlayerState) -> list[Issue]:
     issues = []
     if cmap.enemy_town_hall > player.attacker_town_hall + 2:
@@ -272,6 +286,7 @@ def run_python_checks(plan: Plan, cmap: ConfirmedMap, player: PlayerState, mode:
     issues += check_hero_availability(plan, player)
     issues += check_markers(plan, cmap)
     issues += check_entry_threats(plan, cmap)
+    issues += check_unused_units(plan)
     issues += check_th_levels(cmap, player)
     # De-duplicate identical findings.
     seen, uniq = set(), []

@@ -739,10 +739,10 @@
     ]
   },
   "timing": {
-    "total_ms": 1.41,
+    "total_ms": 1.91,
     "tactician_ms": 0.0,
-    "critic_ms": 0.63,
-    "revision_ms": 0.31,
+    "critic_ms": 0.73,
+    "revision_ms": 0.5,
     "model_calls": 3
   }
 }
