@@ -1,0 +1,50 @@
+"""Scout output must validate against the teammates' real schemas (imported, not copied)."""
+import pytest
+
+from backend.scout.adapters import NotReadyForBattle, to_battle_confirmed_map, to_shared_scout_result
+from backend.scout.edits import apply_edits
+from backend.scout.schemas import ConfirmRequest
+from backend.scout.service import scan
+
+
+def _cm(res, edits=(), th=None):
+    body = {"scout": res.model_dump(mode="json"), "edits": list(edits)}
+    if th:
+        body["enemy_town_hall_level"] = th
+    return apply_edits(ConfirmRequest.model_validate(body))
+
+
+def test_shared_contract(png_bytes, fake_detector):
+    contracts = pytest.importorskip("backend.contracts")
+    res = scan(png_bytes, detector=fake_detector)
+    shared = contracts.ScoutResult.model_validate(to_shared_scout_result(res))
+    assert (shared.width, shared.height) == (1000, 800) and len(shared.markers) == 7
+
+
+def test_battle_confirmed_map(png_bytes, fake_detector):
+    battle = pytest.importorskip("backend.battle.schemas")
+    res = scan(png_bytes, detector=fake_detector)
+    cm = _cm(res, [{"op": "add", "building_type": "air_defense", "box": [0.8, 0.1, 0.86, 0.18]},
+                   {"op": "set_level", "id": "air_defense-1", "level": 10}], th=13)
+    out = battle.ConfirmedMap.model_validate(to_battle_confirmed_map(cm))
+    by_id = {m.id: m for m in out.markers}
+    assert out.enemy_town_hall == 13
+    assert by_id["player-air_defense-1"].player_edited
+    assert by_id["air_defense-1"].level == 10
+    assert by_id["cannon-1"].type.value == "other" and by_id["cannon-1"].uncertain  # conf 0.40
+    assert any(m.type.value == "trap_zone" and m.uncertain for m in out.markers)
+
+
+def test_battle_map_version_changes_on_correction(png_bytes, fake_detector):
+    res = scan(png_bytes, detector=fake_detector)
+    a = to_battle_confirmed_map(_cm(res, th=13))
+    b = to_battle_confirmed_map(_cm(res, [{"op": "delete", "id": "cannon-1"}], th=13))
+    assert a["map_version"] != b["map_version"] and a["map_version"] >= 1
+    assert to_battle_confirmed_map(_cm(res, th=13), map_version=4)["map_version"] == 4
+
+
+def test_battle_needs_town_hall(fake_detector, png_bytes):
+    fake_detector.raws = [r for r in fake_detector.raws if r.label != "th13"]
+    res = scan(png_bytes, detector=fake_detector)
+    with pytest.raises(NotReadyForBattle):
+        to_battle_confirmed_map(_cm(res))

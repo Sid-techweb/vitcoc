@@ -12,6 +12,7 @@ from typing import Optional
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import ValidationError
 
+from .adapters import NotReadyForBattle, to_battle_confirmed_map
 from .edits import EditError, apply_edits
 from .schemas import Calibration, ConfirmedMap, ConfirmRequest, ScoutResult
 from .service import BadImage, scan
@@ -48,6 +49,17 @@ def confirm_route(req: ConfirmRequest) -> ConfirmedMap:
         return apply_edits(req)
     except EditError as exc:
         raise HTTPException(409, str(exc)) from exc
+
+
+@router.post("/confirm/battle")
+def confirm_for_battle_route(req: ConfirmRequest, map_version: Optional[int] = None) -> dict:
+    """Same as /confirm, returned in backend.battle ConfirmedMap shape (ready for /api/battle)."""
+    try:
+        return to_battle_confirmed_map(apply_edits(req), map_version=map_version)
+    except EditError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except NotReadyForBattle as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @router.get("/fixture", response_model=ScoutResult)
