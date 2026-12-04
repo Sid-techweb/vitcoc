@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
-:root{font-family:"Segoe UI",system-ui,sans-serif;
+@font-face{font-family:"Clash";src:url("./fonts/Clash-Regular.otf") format("opentype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Clash";src:url("./fonts/Clash-Bold.otf") format("opentype");font-weight:700;font-style:normal;font-display:swap}
+
+:root{font-family:"Clash","Segoe UI",system-ui,sans-serif;
   color:#ece9df;
   background:#131a19;
   color-scheme:dark;
@@ -37,7 +40,7 @@ small{font-size:.75rem;
 .brand{display:flex;
   align-items:center;
   gap:.8rem}
-.brand strong{font-family:Georgia,serif;
+.brand strong{font-family:"Clash",Georgia,serif;
   display:block;
   font-size:1.85rem;
   letter-spacing:.14em;
@@ -108,7 +111,7 @@ nav button small{font-size:.75rem;
   color:#c8b57e;
   font-weight:700;
   margin:0 0 .75rem}
-.hero h1{font-family:Georgia,"Times New Roman",serif;
+.hero h1{font-family:"Clash",Georgia,serif;
   font-weight:700;
   font-size:clamp(2.5rem,4.2vw,3.7rem);
   letter-spacing:-.045em;
@@ -157,7 +160,7 @@ nav button small{font-size:.75rem;
   padding:1.5rem 0;
   border-top:1px solid #a6a07522}
 .workspace-heading .eyebrow{margin-bottom:.3rem}
-h2{font-family:Georgia,serif;
+h2{font-family:"Clash",Georgia,serif;
   font-size:1.5rem;
   font-weight:700;
   color:#f0e8d4;
