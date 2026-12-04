@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import ScoutPanel from "./ScoutPanel";
 import sample from "../../backend/battle/fixtures/request_plan.json";
 
 type Issue = { code: string; step_id: string | null; reason: string; severity: string };
@@ -41,6 +42,7 @@ export default function BattleRoom() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [step, setStep] = useState(0);
+  const [scoutPending, setScoutPending] = useState(false);
 
   useEffect(() => () => pending.current?.abort(), []);
 
@@ -115,6 +117,13 @@ export default function BattleRoom() {
   const next = events[step];
 
   return <>
+    <ScoutPanel invalidate={() => { invalidate(); setScoutPending(true); }}
+      onMap={confirmedMap => {
+        invalidate();
+        setMap(format(confirmedMap));
+        setScoutPending(false);
+      }}
+      onSample={() => { invalidate(); setMap(format(sample.confirmed_map)); setScoutPending(false); }}/>
     <label>Planning mode <select value={mode} onChange={event => { invalidate(); setMode(event.target.value); }}>
       <option value="prep">War prep</option>
       <option value="live">Live inventory</option>
@@ -125,10 +134,11 @@ export default function BattleRoom() {
       <label>Confirmed map JSON <textarea rows={8} value={map} onChange={event => { invalidate(); setMap(event.target.value); }}/></label>
       <label>Player and army JSON <textarea rows={8} value={player} onChange={event => { invalidate(); setPlayer(event.target.value); }}/></label>
     </details>
+    {scoutPending && <p role="status">Confirm the Scout map or use the sample map before planning.</p>}
     <div className="actions">
-      <button onClick={() => void run("plan")} disabled={busy}>Generate plan</button>
+      <button onClick={() => void run("plan")} disabled={busy || scoutPending}>Generate plan</button>
       <button onClick={removeQueen}>Mark Queen unavailable</button>
-      <button onClick={() => void run("review")} disabled={busy || !canReview}>Review previous plan</button>
+      <button onClick={() => void run("review")} disabled={busy || scoutPending || !canReview}>Review previous plan</button>
     </div>
     {busy && <p role="status">Checking raid plan…</p>}
     {error && <p role="alert">{error}</p>}

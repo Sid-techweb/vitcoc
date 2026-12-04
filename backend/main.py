@@ -5,11 +5,13 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from .battle.router import router as battle_router
+from .scout.router import router as scout_router
 from .contracts import BattleReview, VillageReview
 
 ROOT = Path(__file__).resolve().parents[1]
 app = FastAPI(title="ORION War Room")
 app.include_router(battle_router)
+app.include_router(scout_router)
 Outcome = Literal["approved", "rejected"]
 
 
