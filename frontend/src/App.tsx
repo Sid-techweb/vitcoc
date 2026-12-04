@@ -7,6 +7,7 @@ import ArmyBuilder from "./routes/ArmyBuilder";
 import { AttackDetect, AttackPlan, AttackStrategy } from "./routes/attack";
 import { BuildAnalysis, BuildCompare, BuildLayout } from "./routes/build";
 import NotFound from "./routes/NotFound";
+import Village from "./routes/Village";
 import { WorkflowLayout } from "./components/Workflow";
 
 const BASE_TITLE = "Clash AI, Town Hall 7 war table";
@@ -20,6 +21,7 @@ const SECTION_TITLES: Record<string, string> = {
   analysis: "Base analysis",
   layout: "Layout",
   compare: "Compare",
+  village: "Village Planner",
 };
 
 /** Skip link, plus per-route document title and focus handoff so screen readers announce each page change. */
@@ -74,6 +76,7 @@ function AppRoutes() {
         <Route path="layout" element={<BuildLayout />} />
         <Route path="compare" element={<BuildCompare />} />
       </Route>
+      <Route path="/village" element={<Village />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );

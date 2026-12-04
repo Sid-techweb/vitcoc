@@ -37,6 +37,13 @@ describe("page-level accessibility", () => {
     expect(host.querySelector("main#main")).not.toBeNull();
   });
 
+  it("offers the Village Planner from Home and the header, and routes /village", async () => {
+    await mount("/");
+    const links = [...host.querySelectorAll<HTMLAnchorElement>('a[href="/village"]')];
+    expect(links.length).toBeGreaterThanOrEqual(2);
+    expect(host.querySelector('[data-testid="choose-village"]')?.textContent).toContain("Village Planner");
+  });
+
   it("sets a descriptive document title per route", async () => {
     await mount("/attack");
     expect(document.title).toMatch(/^Attack \|/);

@@ -65,6 +65,9 @@ export function Header({ children }: { children?: ReactNode }) {
         <NavLink to="/build" className="header-link">
           Build
         </NavLink>
+        <NavLink to="/village" className="header-link">
+          Village
+        </NavLink>
         <span
           className={`build-status ${offline ? "is-off" : ""}`}
           data-tip={
