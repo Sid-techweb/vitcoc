@@ -221,32 +221,69 @@ def _dist(a: Marker, b: Marker) -> float:
     return math.hypot(ax - bx, ay - by)
 
 
+# Scout's tile_px is an estimate (about +/-30%) unless calibrated. Blockers need Python confirmation,
+# so confirmation uses the conservative lower bound of each range.
+RANGE_LOWER_BOUND = 0.7
+
+
+def range_px(m: Marker, cmap: ConfirmedMap) -> float | None:
+    """Defense range as a horizontal radius in original-image pixels: range_tiles * tile_px / sqrt(2)."""
+    if m.range_tiles is None or cmap.tile_px is None:
+        return None
+    return m.range_tiles * cmap.tile_px / math.sqrt(2)
+
+
+def _dist_px(a: Marker, b: Marker, cmap: ConfirmedMap) -> float:
+    (ax, ay), (bx, by) = a.center, b.center
+    return math.hypot((ax - bx) * cmap.image_width, (ay - by) * cmap.image_height)
+
+
 def threat_overlaps(cmap: ConfirmedMap, radius: float = OVERLAP_RADIUS) -> list[dict]:
-    """Defense pairs that sit close together on the image (heuristic, uncalibrated)."""
+    """Defense pairs whose coverage overlaps.
+
+    With Scout's scale (tile_px + range_tiles on both markers): ranges overlap when the pixel distance is within
+    the sum of the lower-bound radii. Otherwise: centers within `radius` of the image size (uncalibrated heuristic).
+    """
     threats = [m for m in cmap.markers if m.type in THREAT_TYPES]
     out = []
     for i, a in enumerate(threats):
         for b in threats[i + 1 :]:
-            d = _dist(a, b)
-            if d <= radius:
-                out.append({"a": a.id, "b": b.id, "types": [a.type.value, b.type.value], "distance": round(d, 3)})
+            ra, rb = range_px(a, cmap), range_px(b, cmap)
+            if ra is not None and rb is not None:
+                d = _dist_px(a, b, cmap)
+                if d <= RANGE_LOWER_BOUND * (ra + rb):
+                    out.append({"a": a.id, "b": b.id, "types": [a.type.value, b.type.value],
+                                "distance_px": round(d, 1), "basis": "range_tiles"})
+            else:
+                d = _dist(a, b)
+                if d <= radius:
+                    out.append({"a": a.id, "b": b.id, "types": [a.type.value, b.type.value],
+                                "distance": round(d, 3), "basis": "heuristic"})
     return out
 
 
+def _covers(threat: Marker, point: Marker, cmap: ConfirmedMap, radius: float) -> bool:
+    r = range_px(threat, cmap)
+    if r is not None:
+        return _dist_px(threat, point, cmap) <= RANGE_LOWER_BOUND * r
+    return _dist(threat, point) <= radius
+
+
 def check_entry_threats(plan: Plan, cmap: ConfirmedMap, radius: float = OVERLAP_RADIUS) -> list[Issue]:
-    """Warn when the entry anchor sits among 2+ other defenses including an Inferno Tower or Scattershot."""
+    """Warn when the entry anchor lies inside the range of 2+ defenses including an Inferno Tower or Scattershot."""
     anchor = cmap.marker(plan.entry.marker_id) if plan.entry.marker_id else None
     if anchor is None:
         return []
-    near = [m for m in cmap.markers if m.id != anchor.id and m.type in THREAT_TYPES and _dist(anchor, m) <= radius]
+    near = [m for m in cmap.markers if m.id != anchor.id and m.type in THREAT_TYPES and _covers(m, anchor, cmap, radius)]
     heavy = [m for m in near if m.type in (MarkerType.scattershot, MarkerType.inferno_tower)]
     if len(near) >= 2 and heavy:
         names = ", ".join(f"{m.id} ({m.type.value})" for m in near)
+        basis = "range_tiles scale (approximate, about +/-30%)" if cmap.tile_px else "uncalibrated heuristic"
         return [
             _issue(
                 "ENTRY_OVERLAPPING_THREATS",
                 Severity.warning,
-                f"Entry anchor '{anchor.id}' has overlapping defenses within {radius} of image size: {names}. Heuristic, image scale is not calibrated.",
+                f"Entry anchor '{anchor.id}' is covered by overlapping defenses: {names}. Basis: {basis}.",
             )
         ]
     return []

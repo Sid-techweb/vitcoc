@@ -483,3 +483,46 @@ def test_python_blockers_unaffected_by_demotion():
     llm = ScriptedLLM({"critic": [CRITIC_OK], "revision": [{"plan": load("plan_queen.json")}]})
     res = run_pipeline(llm, base_request(queen_available=False), existing_plan=plan("plan_queen.json"))
     assert res.status == "blocked"
+
+
+# ------------------------------------------------------------------ Scout scale (tile_px, range_tiles)
+
+
+def _scaled_map(inf_box, ad_box, tile_px=22.7, inf_range=9, ad_range=10):
+    cm = load("confirmed_map.json")
+    cm["tile_px"] = tile_px
+    for m in cm["markers"]:
+        m["range_tiles"] = None
+        if m["id"] == "m_inf1":
+            m["box"], m["range_tiles"] = inf_box, inf_range
+        if m["id"] == "m_ad1":
+            m["box"], m["range_tiles"] = ad_box, ad_range
+    return ConfirmedMap.model_validate(cm)
+
+
+def test_range_px_formula_matches_scouts_definition():
+    cm = _scaled_map([0.24, 0.38, 0.30, 0.42], [0.18, 0.40, 0.24, 0.44])
+    assert round(rules.range_px(cm.marker("m_inf1"), cm), 2) == round(9 * 22.7 / 2 ** 0.5, 2)
+    assert rules.range_px(cm.marker("m_ss1"), cm) is None  # no range_tiles -> no scale
+
+
+def test_scale_overlap_uses_pixels_and_lower_bound():
+    near = _scaled_map([0.30, 0.38, 0.36, 0.42], [0.18, 0.40, 0.24, 0.44])
+    pairs = [o for o in rules.threat_overlaps(near) if {o["a"], o["b"]} == {"m_inf1", "m_ad1"}]
+    assert pairs and pairs[0]["basis"] == "range_tiles"
+    # Same pair pushed far apart: no overlap even though the old 0.12 heuristic might have been close.
+    far = _scaled_map([0.80, 0.80, 0.86, 0.84], [0.18, 0.40, 0.24, 0.44])
+    assert not [o for o in rules.threat_overlaps(far) if {o["a"], o["b"]} == {"m_inf1", "m_ad1"}]
+
+
+def test_missing_scale_falls_back_to_heuristic():
+    cm = ConfirmedMap.model_validate(load("confirmed_map.json"))
+    assert all(o["basis"] == "heuristic" for o in rules.threat_overlaps(cm))
+
+
+def test_scout_payload_with_scale_fields_validates():
+    cm = load("confirmed_map.json")
+    cm["tile_px"] = 22.7
+    cm["markers"][0]["range_tiles"] = None
+    cm["markers"][1]["range_tiles"] = 7
+    assert ConfirmedMap.model_validate(cm).tile_px == 22.7
