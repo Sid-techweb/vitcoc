@@ -526,3 +526,37 @@ def test_scout_payload_with_scale_fields_validates():
     cm["markers"][0]["range_tiles"] = None
     cm["markers"][1]["range_tiles"] = 7
     assert ConfirmedMap.model_validate(cm).tile_px == 22.7
+
+
+def test_calibrated_scale_uses_full_ranges_estimate_uses_lower_bound():
+    # Pair distance between the 0.7x and 1.0x reach: overlaps only when calibrated.
+    base = _scaled_map([0.30, 0.38, 0.36, 0.42], [0.18, 0.40, 0.24, 0.44]).model_dump(mode="json")
+    cm_est = ConfirmedMap.model_validate(base)
+    a, b = cm_est.marker("m_inf1"), cm_est.marker("m_ad1")
+    reach = rules.range_px(a, cm_est) + rules.range_px(b, cm_est)
+    d = rules._dist_px(a, b, cm_est)
+    scale = (0.85 * reach) / d  # place the pair at 0.85 of full reach
+    for m in base["markers"]:
+        if m["id"] == "m_inf1":
+            cx, cy = (0.18 + 0.24) / 2, (0.40 + 0.44) / 2  # ad1 centre
+            m["box"] = [cx + 0.12 * scale - 0.03, cy - 0.02, cx + 0.12 * scale + 0.03, cy + 0.02]
+    est = ConfirmedMap.model_validate(base)
+    cal = ConfirmedMap.model_validate({**base, "tile_px_calibrated": True})
+    pair = lambda cm: [o for o in rules.threat_overlaps(cm) if {o["a"], o["b"]} == {"m_inf1", "m_ad1"}]
+    d2 = rules._dist_px(est.marker("m_inf1"), est.marker("m_ad1"), est)
+    full = rules.range_px(est.marker("m_inf1"), est) + rules.range_px(est.marker("m_ad1"), est)
+    assert 0.7 * full < d2 <= full  # sanity: between the two thresholds
+    assert pair(cal) and not pair(est)
+
+
+def test_scaled_scout_fixture_validates_offline():
+    import json as _json
+    from pathlib import Path as _P
+
+    path = _P(__file__).resolve().parents[2] / "scout" / "fixtures" / "th13_battle_confirmed_map_scaled.json"
+    if not path.exists():
+        pytest.skip("scaled Scout fixture not present")
+    cm = ConfirmedMap.model_validate(_json.loads(path.read_text()))
+    assert cm.tile_px and cm.tile_px_calibrated is False
+    pairs = rules.threat_overlaps(cm)
+    assert pairs and all(p["basis"] == "range_tiles" for p in pairs)

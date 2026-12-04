@@ -73,7 +73,8 @@ class ConfirmedMap(Strict):
     enemy_town_hall: int = Field(ge=1, le=18)
     markers: list[Marker]
     map_version: int = Field(default=1, ge=1)
-    tile_px: float | None = Field(default=None, gt=0)  # estimated screen px per tile (calibration), optional
+    tile_px: float | None = Field(default=None, gt=0)  # screen px per tile (estimate or calibration), optional
+    tile_px_calibrated: bool = False  # True only after a player calibration; False = estimate (about +/-30%)
 
     @model_validator(mode="after")
     def _unique_ids(self):

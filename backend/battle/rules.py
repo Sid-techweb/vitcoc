@@ -221,9 +221,14 @@ def _dist(a: Marker, b: Marker) -> float:
     return math.hypot(ax - bx, ay - by)
 
 
-# Scout's tile_px is an estimate (about +/-30%) unless calibrated. Blockers need Python confirmation,
-# so confirmation uses the conservative lower bound of each range.
+# Scout's tile_px is an estimate (about +/-30%, tends to under-estimate) unless the player calibrated it.
+# Blockers need Python confirmation, so an estimated scale uses the conservative lower bound of each range;
+# a calibrated scale uses full ranges.
 RANGE_LOWER_BOUND = 0.7
+
+
+def range_factor(cmap: ConfirmedMap) -> float:
+    return 1.0 if cmap.tile_px_calibrated else RANGE_LOWER_BOUND
 
 
 def range_px(m: Marker, cmap: ConfirmedMap) -> float | None:
@@ -251,7 +256,7 @@ def threat_overlaps(cmap: ConfirmedMap, radius: float = OVERLAP_RADIUS) -> list[
             ra, rb = range_px(a, cmap), range_px(b, cmap)
             if ra is not None and rb is not None:
                 d = _dist_px(a, b, cmap)
-                if d <= RANGE_LOWER_BOUND * (ra + rb):
+                if d <= range_factor(cmap) * (ra + rb):
                     out.append({"a": a.id, "b": b.id, "types": [a.type.value, b.type.value],
                                 "distance_px": round(d, 1), "basis": "range_tiles"})
             else:
@@ -265,7 +270,7 @@ def threat_overlaps(cmap: ConfirmedMap, radius: float = OVERLAP_RADIUS) -> list[
 def _covers(threat: Marker, point: Marker, cmap: ConfirmedMap, radius: float) -> bool:
     r = range_px(threat, cmap)
     if r is not None:
-        return _dist_px(threat, point, cmap) <= RANGE_LOWER_BOUND * r
+        return _dist_px(threat, point, cmap) <= range_factor(cmap) * r
     return _dist(threat, point) <= radius
 
 
@@ -278,7 +283,7 @@ def check_entry_threats(plan: Plan, cmap: ConfirmedMap, radius: float = OVERLAP_
     heavy = [m for m in near if m.type in (MarkerType.scattershot, MarkerType.inferno_tower)]
     if len(near) >= 2 and heavy:
         names = ", ".join(f"{m.id} ({m.type.value})" for m in near)
-        basis = "range_tiles scale (approximate, about +/-30%)" if cmap.tile_px else "uncalibrated heuristic"
+        basis = ("range_tiles scale (calibrated)" if cmap.tile_px_calibrated else "range_tiles scale (estimated, about +/-30%)") if cmap.tile_px else "uncalibrated heuristic"
         return [
             _issue(
                 "ENTRY_OVERLAPPING_THREATS",
