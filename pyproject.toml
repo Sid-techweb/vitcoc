@@ -1,0 +1,21 @@
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "S", "UP", "SIM"]
+ignore = [
+    "E501",    # long lines: formatting is not enforced
+    "UP017",   # datetime.UTC needs Python 3.11; local dev runs 3.10
+    "UP042",   # str+Enum is deliberate: members serialise as plain strings
+    "B008",    # FastAPI Depends/File/Body in defaults is the framework's idiom
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106", "B017", "E731", "SIM117"]
+"**/tools/**" = ["S310", "S603", "S607", "B007"]   # offline build/dev scripts with fixed https URLs
+"**/scripts/**" = ["S310", "S101"]
+"backend/projects/build.py" = ["S311"]              # random layout shuffling, not security
+
+[tool.pytest.ini_options]
+testpaths = ["backend"]

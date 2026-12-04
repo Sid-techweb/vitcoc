@@ -1,0 +1,142 @@
+// Village Planner client: types for the /api/village endpoints plus the pure input rules the screen relies on.
+
+export type War = { start: string; end: string };
+export type Resources = { gold: number; elixir: number; dark_elixir: number };
+export type Job = {
+  id: string;
+  name: string;
+  kind: string;
+  worker: string | null;
+  resource: string;
+  cost: number;
+  start: string | null;
+  finish: string | null;
+  status: "scheduled" | "waiting";
+  reason: string;
+  preview: boolean;
+};
+export type Schedule = { created_at: string; jobs: Job[]; remaining: Resources; assumptions: string[] };
+export type Issue = { job_id: string; code: string; reason: string; severity: "blocking" | "warning" };
+export type Review = { status: "approved" | "rejected"; issues: Issue[]; checks: string[] };
+export type Hero = { item: string; available_for_war: boolean; reason: string };
+export type PlanResult = {
+  mode: "live" | "fixture";
+  status: "approved" | "rejected";
+  schedule: Schedule | null;
+  proposal: Schedule;
+  review: Review;
+  revision: Schedule | null;
+  revision_review: Review | null;
+  hero_availability: Hero[];
+  timings_ms: Record<string, number>;
+};
+export type Snapshot = {
+  sample: boolean;
+  source: string;
+  taken_at: string;
+  town_hall?: number;
+  resources?: Resources;
+};
+export type Unmapped = { section: string; data: number; lvl: number };
+export type Sample = { export: unknown; snapshot: Snapshot; war: War; war_earlier: War };
+export type ImportResult = { snapshot: Snapshot; unmapped: Unmapped[]; notes: string[] };
+
+/* ---------------------------------------------------------------- input rules */
+
+export type Balance = { ok: true; value: number } | { ok: false; error: string };
+
+/** A blank field is a missing balance. An explicitly typed 0 is a real balance. */
+export function parseBalance(label: string, text: string): Balance {
+  const t = text.trim().replace(/[,\s]/g, "");
+  if (t === "") return { ok: false, error: `${label} is empty. Enter your balance, or 0 if you have none.` };
+  if (!/^\d+$/.test(t)) return { ok: false, error: `${label} must be a whole number, with no minus sign or decimals.` };
+  const value = Number(t);
+  if (!Number.isSafeInteger(value)) return { ok: false, error: `${label} is too large.` };
+  return { ok: true, value };
+}
+
+export function parseBalances(raw: { gold: string; elixir: string; dark_elixir: string }):
+  | { ok: true; value: Resources }
+  | { ok: false; errors: Record<keyof Resources, string | null> } {
+  const g = parseBalance("Gold", raw.gold);
+  const e = parseBalance("Elixir", raw.elixir);
+  const d = parseBalance("Dark Elixir", raw.dark_elixir);
+  if (g.ok && e.ok && d.ok) return { ok: true, value: { gold: g.value, elixir: e.value, dark_elixir: d.value } };
+  return { ok: false, errors: { gold: g.ok ? null : g.error, elixir: e.ok ? null : e.error, dark_elixir: d.ok ? null : d.error } };
+}
+
+/** Both times are required and the end must be after the start. Returns a message, or null when valid. */
+export function warWindowError(startLocal: string, endLocal: string): string | null {
+  if (!startLocal || !endLocal) return "Enter both the war start and the war end.";
+  const start = new Date(startLocal).getTime();
+  const end = new Date(endLocal).getTime();
+  if (Number.isNaN(start) || Number.isNaN(end)) return "The war start or end is not a valid date and time.";
+  if (end <= start) return "The war end must be after the war start.";
+  return null;
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** ISO instant -> the `YYYY-MM-DDTHH:mm` string a datetime-local input wants, in the browser's time zone. */
+export function toLocalInput(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** datetime-local value (browser time zone) -> timezone-aware ISO instant, which the API requires. */
+export function fromLocalInput(local: string): string {
+  return new Date(local).toISOString();
+}
+
+export function timeZoneLabel(at: Date = new Date()): string {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "local time";
+  const offset = new Intl.DateTimeFormat(undefined, { timeZoneName: "shortOffset" })
+    .formatToParts(at)
+    .find((p) => p.type === "timeZoneName")?.value;
+  return offset ? `${zone} (${offset})` : zone;
+}
+
+/** Local date and time including the zone name. (`timeStyle` cannot be combined with `timeZoneName`.) */
+export const when = (value: string | null): string =>
+  value ? new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "long" }) : "waiting for funds";
+
+/* ---------------------------------------------------------------- API */
+
+async function send<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
+    });
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "AbortError") throw e;
+    throw new Error("The server is not responding. Check that the backend is running and try again.");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(describeError(data, res.status));
+  return data as T;
+}
+
+/** FastAPI errors are either a string or a list of {loc,msg}; turn both into one readable sentence. */
+export function describeError(data: unknown, status: number): string {
+  const detail = (data as { detail?: unknown })?.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail) && detail.length) {
+    return detail
+      .map((d: { loc?: unknown[]; msg?: string }) => `${(d.loc ?? []).filter((x) => x !== "body").join(".")}: ${d.msg ?? "invalid"}`)
+      .join("; ");
+  }
+  if (detail && typeof detail === "object" && "message" in detail) return String((detail as { message: unknown }).message);
+  return status === 429 ? "Too many requests. Wait a moment and try again." : `The request failed (HTTP ${status}).`;
+}
+
+export const getSample = (signal?: AbortSignal) => send<Sample>("/api/village/sample", undefined, signal);
+
+export const importVillage = (exportJson: unknown, resources: Resources, source: "export" | "sample") =>
+  send<ImportResult>("/api/village/import", { export: exportJson, resources, source });
+
+export const planVillage = (snapshot: unknown, war: War, previous?: Schedule | null) =>
+  send<PlanResult>("/api/village/plan", { snapshot, war, ...(previous ? { previous } : {}) });

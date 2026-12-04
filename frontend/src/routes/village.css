@@ -1,0 +1,95 @@
+.village {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+  padding-bottom: 3rem;
+}
+.village h2 {
+  font-size: 1.15rem;
+}
+.vp-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0;
+  color: var(--mute);
+}
+.vp-source.is-sample {
+  color: var(--gold-hi);
+}
+.vp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.9rem 1rem;
+  align-items: start;
+}
+.vp-wide {
+  grid-column: 1 / -1;
+}
+.vp-area {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--mute);
+}
+.vp-area textarea {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  font: 500 0.85rem/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color: var(--parchment);
+  background: var(--ink-deep);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  resize: vertical;
+}
+.vp-area textarea:focus-visible,
+.village input[type="file"]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+.vp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.vp-error {
+  color: #ff9d94; /* readable on the dark slate (contrast above 7:1) */
+  font-weight: 600;
+  margin: 0;
+}
+.vp-ok {
+  color: var(--grass);
+}
+.vp-bad {
+  color: #ff9d94;
+}
+.vp-verdict {
+  margin: 0 0 0.8rem;
+}
+.vp-card {
+  margin: 0 0 0.8rem;
+  padding: 0.8rem 1rem;
+  background: var(--slate-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.vp-card h3 {
+  font-size: 1rem;
+  margin: 0 0 0.35rem;
+}
+.vp-card ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+.vp-card p {
+  margin: 0.2rem 0;
+}
+.vp-jobs {
+  display: grid;
+  gap: 0;
+}
+#vp-result-h:focus {
+  outline: none;
+}

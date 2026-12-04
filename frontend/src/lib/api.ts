@@ -22,7 +22,7 @@ export interface Project {
   army: ProjectArmy | null;
 }
 
-/* ---- the player's own army (validated on the server against TH7 data) ---- */
+/* ---- the player's own army (validated on the server against the Town Hall data) ---- */
 export interface Slot {
   id: string;
   count: number;
@@ -37,12 +37,14 @@ export interface ArmyBuildings {
 }
 export interface Army {
   name: string;
+  town_hall: number;
   buildings: ArmyBuildings;
   troops: Slot[];
   spells: Slot[];
   cc_troops: Slot[];
   cc_spells: Slot[];
   king_level: number | null;
+  heroes: Record<string, number>;
 }
 export interface Issue {
   severity: "error" | "warning";

@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import ValidationError
@@ -15,7 +14,8 @@ from pydantic import ValidationError
 from .adapters import NotReadyForBattle, to_battle_confirmed_map
 from .edits import EditError, apply_edits
 from .schemas import Calibration, ConfirmedMap, ConfirmRequest, ScoutResult
-from .service import BadImage, scan
+from .service import MAX_BYTES, BadImage, scan
+from ..uploads import UploadTooLarge, read_limited
 
 router = APIRouter(prefix="/api/scout", tags=["scout"])
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
@@ -24,7 +24,7 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 @router.post("/scan", response_model=ScoutResult)
 async def scan_route(
     image: UploadFile = File(...),
-    calibration: Optional[str] = Form(default=None, description="optional Calibration JSON"),
+    calibration: str | None = Form(default=None, description="optional Calibration JSON"),
 ) -> ScoutResult:
     from .detector import DetectorUnavailable
 
@@ -34,7 +34,10 @@ async def scan_route(
             cal = Calibration.model_validate(json.loads(calibration))
         except (ValueError, ValidationError) as exc:
             raise HTTPException(422, f"invalid calibration: {exc}") from exc
-    data = await image.read()
+    try:
+        data = await read_limited(image, MAX_BYTES)
+    except UploadTooLarge as exc:
+        raise HTTPException(413, f"image is larger than {MAX_BYTES // (1024 * 1024)} MB") from exc
     try:
         return scan(data, calibration=cal)
     except BadImage as exc:
@@ -52,7 +55,7 @@ def confirm_route(req: ConfirmRequest) -> ConfirmedMap:
 
 
 @router.post("/confirm/battle")
-def confirm_for_battle_route(req: ConfirmRequest, map_version: Optional[int] = None) -> dict:
+def confirm_for_battle_route(req: ConfirmRequest, map_version: int | None = None) -> dict:
     """Same as /confirm, returned in backend.battle ConfirmedMap shape (ready for /api/battle)."""
     try:
         return to_battle_confirmed_map(apply_edits(req), map_version=map_version)

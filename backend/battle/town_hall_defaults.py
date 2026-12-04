@@ -36,7 +36,7 @@ def player_state_for_town_hall(th: int) -> VillagePlayer:
     spells = [n for n, req in unlock["spells"].items() if req <= th and n in housing["spells"]]
 
     hall = items["hero-hall"]
-    hall_level = max((l["level"] for l in hall["levels"] if l.get("th", 99) <= th), default=0)
+    hall_level = max((lv["level"] for lv in hall["levels"] if lv.get("th", 99) <= th), default=0)
     heroes = {}
     for it in items.values():
         if it.get("kind") == "hero" and it["levels"] and it["levels"][0].get("hero_hall", 99) <= hall_level:

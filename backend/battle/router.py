@@ -8,18 +8,29 @@ Errors are explicit: an unavailable model is a 503 with a visible message, never
 from __future__ import annotations
 
 import os
-from typing import Callable
+from collections.abc import Callable
 
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
 
 from .agents import ModelOutputInvalid
 from .llm import LLMClient, LLMUnavailable, build_default_client
 from .pipeline import run_pipeline
+from .ratelimit import rate_limited
 from .schemas import BattleResponse, PlanRequest, ReviewRequest
 from .town_hall_defaults import player_state_for_town_hall
 from .village_adapter import PlayerStateIncomplete, VillagePlayer, player_state_from_village
 
 router = APIRouter(prefix="/api/battle", tags=["battle"])
+
+
+class VillageRequest(BaseModel):
+    """Body of /player-from-village. `snapshot` is validated by the adapter, which reports what is missing."""
+
+    model_config = ConfigDict(extra="forbid")
+    snapshot: dict
+    troop_capacity: int | None = Field(default=None, ge=0, le=1000)
+    spell_capacity: int | None = Field(default=None, ge=0, le=100)
 
 
 def get_llm_factory() -> Callable[[], LLMClient]:
@@ -31,9 +42,9 @@ def _run(factory: Callable[[], LLMClient], req: PlanRequest, plan=None) -> Battl
     try:
         return run_pipeline(factory(), req, existing_plan=plan)
     except ModelOutputInvalid as exc:
-        raise HTTPException(status_code=502, detail={"error": "model_output_invalid", "message": str(exc)})
+        raise HTTPException(status_code=502, detail={"error": "model_output_invalid", "message": str(exc)}) from exc
     except LLMUnavailable as exc:
-        raise HTTPException(status_code=503, detail={"error": "model_unavailable", "message": str(exc)})
+        raise HTTPException(status_code=503, detail={"error": "model_unavailable", "message": str(exc)}) from exc
 
 
 @router.get("/status")
@@ -48,13 +59,13 @@ def status() -> dict:
     }
 
 
-@router.post("/plan", response_model=BattleResponse)
+@router.post("/plan", response_model=BattleResponse, dependencies=[Depends(rate_limited)])
 def plan(req: PlanRequest, factory: Callable[[], LLMClient] = Depends(get_llm_factory)) -> BattleResponse:
     """Tactician -> Python checks -> Critic -> at most one revision."""
     return _run(factory, req)
 
 
-@router.post("/review", response_model=BattleResponse)
+@router.post("/review", response_model=BattleResponse, dependencies=[Depends(rate_limited)])
 def review(req: ReviewRequest, factory: Callable[[], LLMClient] = Depends(get_llm_factory)) -> BattleResponse:
     """Re-review an existing plan against changed state (e.g. a hero marked unavailable)."""
     base = PlanRequest(mode=req.mode, confirmed_map=req.confirmed_map, player=req.player, plan_version=req.plan_version)
@@ -62,21 +73,18 @@ def review(req: ReviewRequest, factory: Callable[[], LLMClient] = Depends(get_ll
 
 
 @router.post("/player-from-village", response_model=VillagePlayer)
-def player_from_village(body: dict) -> VillagePlayer:
+def player_from_village(body: VillageRequest) -> VillagePlayer:
     """Village snapshot -> Battle player state. Body: {snapshot, troop_capacity?, spell_capacity?}.
 
     A 422 lists exactly what the snapshot lacks (for example no Army Camp), so the screen can ask the player.
     """
-    snapshot = body.get("snapshot")
-    if not isinstance(snapshot, dict):
-        raise HTTPException(422, "snapshot is required")
     try:
         return player_state_from_village(
-            snapshot, troop_capacity=body.get("troop_capacity"), spell_capacity=body.get("spell_capacity")
+            body.snapshot, troop_capacity=body.troop_capacity, spell_capacity=body.spell_capacity
         )
     except PlayerStateIncomplete as exc:
         raise HTTPException(422, {"missing": exc.missing}) from exc
-    except (KeyError, ValueError, TypeError) as exc:
+    except (KeyError, ValueError, TypeError, AttributeError) as exc:
         raise HTTPException(422, f"invalid snapshot: {exc}") from exc
 
 

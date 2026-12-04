@@ -95,6 +95,22 @@ export default function Home() {
           </Link>
         </section>
 
+        <section className="village-entry" aria-labelledby="village-entry-h">
+          <Link to="/village" className="village-entry-link" data-testid="choose-village">
+            <img src="/game-assets/building/builders-hut/1.png" alt="" width={72} />
+            <div className="village-entry-body">
+              <h2 id="village-entry-h">Village Planner</h2>
+              <span className="village-entry-text">
+                Import your in-game village export, enter your real balances and war times, and get a builder and Laboratory upgrade
+                schedule that the Chief Reviewer checks. Move the war date and see its decision again.
+              </span>
+            </div>
+            <span className="btn btn-primary village-entry-cta">
+              Plan upgrades <ArrowRight size={18} />
+            </span>
+          </Link>
+        </section>
+
         <section className="home-status" aria-live="polite">
           {offline ? (
             <p>

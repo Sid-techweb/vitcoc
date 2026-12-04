@@ -55,6 +55,14 @@ def _extract_json(text: str) -> dict:
     return obj
 
 
+def _env_timeout(default: float = 90.0) -> float:
+    try:
+        value = float(os.environ.get("LLM_TIMEOUT_S", default))
+    except ValueError:
+        return default
+    return value if 0 < value <= 300 else default
+
+
 MAX_RATE_RETRIES = 3
 # Explicit caps: Groq reserves max_tokens against the output-tokens-per-minute quota (OTPM).
 MAX_TOKENS = {"tactician": 800, "revision": 800, "critic": 300}
@@ -70,6 +78,16 @@ def _retry_after_s(resp: httpx.Response) -> float:
         pass
     m = _RETRY_IN.search(resp.text)
     return min(float(m.group(1)) + 0.5, 30.0) if m else 5.0
+
+
+def _safe_detail(resp: httpx.Response) -> str:
+    """Short upstream error message for the player. Only the provider's `error.message` field, never raw bodies,
+    so an unexpected payload (or anything echoing a credential) cannot leak into an API response."""
+    try:
+        message = str(resp.json()["error"]["message"])
+    except (ValueError, KeyError, TypeError):
+        return "no details"
+    return re.sub(r"(?i)(bearer\s+|gsk_)[A-Za-z0-9._\-]+", "[redacted]", message)[:200]
 
 
 class GroqClient:
@@ -89,7 +107,7 @@ class GroqClient:
         else:
             self._key = os.environ.get("LLM_API_KEY", "") if base else os.environ.get("GROQ_API_KEY", "")
         self.model = model or os.environ.get("LLM_MODEL", "")
-        self._timeout = timeout_s or float(os.environ.get("LLM_TIMEOUT_S", "90"))
+        self._timeout = timeout_s or _env_timeout()
         self._effort = os.environ.get("LLM_REASONING_EFFORT")
         self._transport = transport
         if not self._key and not self._local:
@@ -122,7 +140,7 @@ class GroqClient:
             time.sleep(wait)
         if resp.status_code != 200:
             # Do not echo headers or the key; the body of an error response is safe and useful.
-            raise LLMUnavailable(f"GroqCloud returned HTTP {resp.status_code}: {resp.text[:300]}")
+            raise LLMUnavailable(f"GroqCloud returned HTTP {resp.status_code}: {_safe_detail(resp)}")
         try:
             body = resp.json()
             self.output_tokens += int((body.get("usage") or {}).get("completion_tokens", 0))

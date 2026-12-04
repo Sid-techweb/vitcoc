@@ -1,11 +1,18 @@
 """Village Planner contracts (Pydantic v2). All timestamps must carry a timezone."""
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 Resource = Literal["Gold", "Elixir", "Dark Elixir"]
+
+# Shared bounds for imported villages and snapshots supplied directly to the planner.
+MIN_BUILDERS, MAX_BUILDERS = 1, 8
+MAX_BUILDING_OBJECTS = 250
+MAX_ROSTER_ENTRIES = 500
+# The planner schedules up to three jobs per worker (including the Lab); allow room for manual plans.
+MAX_SCHEDULE_JOBS = 128
 
 
 class Strict(BaseModel):
@@ -30,20 +37,20 @@ class BuildingState(Strict):
 class HeroState(Strict):
     item: str = Field(description="'barbarian-king' | 'archer-queen' | 'grand-warden' | 'royal-champion'")
     level: int = Field(ge=1)
-    upgrading_until: Optional[AwareDatetime] = None  # confirmed in-progress upgrade
+    upgrading_until: AwareDatetime | None = None  # confirmed in-progress upgrade
     marked_unavailable: bool = False  # the player says this hero cannot be used
 
 
 class Builder(Strict):
     id: str = Field(description="e.g. 'Builder 1'")
-    busy_until: Optional[AwareDatetime] = None
-    busy_with: Optional[str] = None
+    busy_until: AwareDatetime | None = None
+    busy_with: str | None = None
 
 
 class LabState(Strict):
     level: int = Field(ge=1)
-    busy_until: Optional[AwareDatetime] = None
-    busy_with: Optional[str] = None
+    busy_until: AwareDatetime | None = None
+    busy_with: str | None = None
 
 
 class WarWindow(Strict):
@@ -66,12 +73,12 @@ class VillageSnapshot(Strict):
     town_hall: int = Field(ge=1, le=12)
     hero_hall: int = Field(default=0, ge=0, le=7)
     resources: Resources
-    builders: list[Builder] = Field(min_length=1)
+    builders: list[Builder] = Field(min_length=MIN_BUILDERS, max_length=MAX_BUILDERS)
     lab: LabState
-    buildings: list[BuildingState] = Field(default_factory=list)
-    research: dict[str, int] = Field(default_factory=dict, description="unit/spell/siege id -> level")
-    heroes: list[HeroState] = Field(default_factory=list)
-    army_focus: list[str] = Field(default_factory=list, description="unit/spell ids the player attacks with")
+    buildings: list[BuildingState] = Field(default_factory=list, max_length=MAX_BUILDING_OBJECTS)
+    research: dict[str, int] = Field(default_factory=dict, max_length=MAX_ROSTER_ENTRIES, description="unit/spell/siege id -> level")
+    heroes: list[HeroState] = Field(default_factory=list, max_length=MAX_ROSTER_ENTRIES)
+    army_focus: list[str] = Field(default_factory=list, max_length=MAX_ROSTER_ENTRIES, description="unit/spell ids the player attacks with")
     manual_fields: list[str] = Field(default_factory=list, description="fields the player typed in by hand")
 
     @model_validator(mode="after")
@@ -94,11 +101,11 @@ class Job(Strict):
     from_level: int = Field(ge=0)
     to_level: int = Field(ge=1)
     kind: Literal["building", "research", "hero"]
-    worker: Optional[str] = Field(description="'Builder N' or 'Laboratory'; None while waiting")
+    worker: str | None = Field(description="'Builder N' or 'Laboratory'; None while waiting")
     resource: Resource
     cost: int = Field(ge=0)
-    start: Optional[AwareDatetime] = None
-    finish: Optional[AwareDatetime] = None
+    start: AwareDatetime | None = None
+    finish: AwareDatetime | None = None
     status: JobStatus
     priority: int
     reason: str
@@ -116,7 +123,7 @@ class Job(Strict):
 
 class Schedule(Strict):
     created_at: AwareDatetime
-    jobs: list[Job]
+    jobs: list[Job] = Field(max_length=MAX_SCHEDULE_JOBS)
     remaining: Resources = Field(description="balance left after every scheduled job (no income assumed)")
     assumptions: list[str] = Field(default_factory=list)
 
@@ -164,10 +171,10 @@ class Review(Strict):
 class PlanResult(Strict):
     mode: Literal["live", "fixture"] = "live"
     status: Literal["approved", "rejected"]
-    schedule: Optional[Schedule] = Field(description="approved schedule; None when rejected")
+    schedule: Schedule | None = Field(description="approved schedule; None when rejected")
     proposal: Schedule
     review: Review
-    revision: Optional[Schedule] = None
-    revision_review: Optional[Review] = None
+    revision: Schedule | None = None
+    revision_review: Review | None = None
     hero_availability: list[HeroAvailability]
     timings_ms: dict[str, float] = Field(default_factory=dict)

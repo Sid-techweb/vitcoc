@@ -70,14 +70,22 @@ def test_naive_override_rejected():
         ImportRequest(export=export(), resources=RES, taken_at="2026-12-04T09:00:00")
 
 
-def test_real_import_refuses_sample_balances():
-    from backend.village.importer import sample_resources
+def test_real_import_accepts_any_balances_including_ones_equal_to_the_sample():
+    """Provenance is the explicit `source`, never a guess from the numbers: a player may really own 5.5M/9M/120k."""
+    same_as_sample = from_export(ImportRequest(export=export(), resources=RES, source="export"))
+    assert same_as_sample.snapshot.source == "export" and not same_as_sample.snapshot.sample
+    zeros = from_export(ImportRequest(export=export(), resources={"gold": 0, "elixir": 0, "dark_elixir": 0}, source="export"))
+    assert zeros.snapshot.resources.gold == 0 and not zeros.snapshot.sample
 
-    with pytest.raises(ValueError, match="sample village's balances"):
-        from_export(ImportRequest(export=export(), resources=sample_resources(), source="export"))
-    ok = from_export(ImportRequest(export=export(), resources={"gold": 1, "elixir": 2, "dark_elixir": 3},
-                                   source="export"))
-    assert ok.snapshot.source == "export" and not ok.snapshot.sample
+
+def test_sample_is_labelled_only_when_declared():
+    assert imp().snapshot.sample and imp().snapshot.source == "sample"
+
+
+def test_missing_balance_is_rejected_but_zero_is_valid():
+    with pytest.raises(ValidationError):
+        ImportRequest(export=export(), resources={"gold": 1, "elixir": 2}, source="export")  # dark_elixir missing
+    ImportRequest(export=export(), resources={"gold": 0, "elixir": 0, "dark_elixir": 0}, source="export")
 
 
 def test_real_village_on_sample_war_dates_is_flagged():
@@ -94,3 +102,101 @@ def test_real_village_on_sample_war_dates_is_flagged():
     assert not any(i.code == "SAMPLE_WAR_WINDOW" for i in review(s, own_war, plan(s, own_war)).issues)
     past = WarWindow(start="2026-12-01T15:00:00+05:30", end="2026-12-02T15:00:00+05:30")
     assert any(i.code == "WAR_ALREADY_STARTED" for i in review(s, past, plan(s, past)).issues)
+
+
+# ------------------------------------------------------------------ bounded expansion
+from fastapi import FastAPI  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from backend.village import importer  # noqa: E402
+from backend.village.router import router  # noqa: E402
+
+
+
+def _ad_id() -> int:
+    from backend.village import gamedata
+
+    return gamedata.load()["items"]["air-defense"]["data_id"]
+
+
+def _hut_id() -> int:
+    from backend.village import gamedata
+
+    return gamedata.load()["items"]["builders-hut"]["data_id"]
+
+
+def with_entry(**entry):
+    ex = export()
+    ex["buildings"].append({"data": _ad_id(), "lvl": 3, **entry})
+    return ex
+
+
+def test_omitted_cnt_still_means_one():
+    ex = export()
+    before = sum(b.item == "air-defense" for b in imp(ex).snapshot.buildings)
+    ex = with_entry()  # no "cnt"
+    assert sum(b.item == "air-defense" for b in imp(ex).snapshot.buildings) == before + 1
+
+
+@pytest.mark.parametrize("cnt", [0, -1, 1.5, "3", None, True, [], 10**9])
+def test_malformed_or_out_of_range_cnt_is_rejected(cnt):
+    with pytest.raises(ValueError, match="cnt"):
+        imp(with_entry(cnt=cnt))
+
+
+def test_cnt_limit_edge():
+    imp(with_entry(cnt=importer.MAX_ENTRY_COUNT))  # exactly at the limit is fine
+    with pytest.raises(ValueError):
+        imp(with_entry(cnt=importer.MAX_ENTRY_COUNT + 1))
+
+
+def test_aggregate_expansion_is_bounded_before_allocating(monkeypatch):
+    ex = export()
+    ex["buildings"] = [{"data": _ad_id(), "lvl": 1, "cnt": importer.MAX_ENTRY_COUNT} for _ in range(5)]
+    ex["buildings"] += [{"data": 1000001, "lvl": 12}, {"data": _hut_id(), "lvl": 1, "cnt": 5}]
+    built = []
+    real = importer.BuildingState
+    monkeypatch.setattr(importer, "BuildingState", lambda **kw: built.append(kw) or real(**kw))
+    with pytest.raises(ValueError, match="limit"):
+        imp(ex)
+    assert built == []  # nothing was allocated
+
+
+def test_huge_timer_is_a_clean_error_not_a_crash():
+    with pytest.raises(ValueError, match="timer"):
+        imp(with_entry(timer=10**15))
+
+
+@pytest.mark.parametrize("huts", [9, 100])
+def test_too_many_builders_huts_rejected(huts):
+    ex = export()
+    ex["buildings"] = [e for e in ex["buildings"] if e["data"] != _hut_id()] + [{"data": _hut_id(), "lvl": 1, "cnt": huts}]
+    with pytest.raises(ValueError, match="Builder"):
+        imp(ex)
+
+
+def test_builder_count_range_applies_to_override_and_inferred():
+    assert len(imp(builders=8).snapshot.builders) == 8
+    with pytest.raises(ValidationError):
+        ImportRequest(export=export(), resources=RES, builders=0)
+    with pytest.raises(ValidationError):
+        ImportRequest(export=export(), resources=RES, builders=9)
+    ex = export()
+    ex["buildings"] = [e for e in ex["buildings"] if e["data"] != _hut_id()]
+    with pytest.raises(ValueError, match="Builder"):
+        imp(ex)  # no huts and no override: zero builders
+
+
+def test_route_returns_422_for_each_rejection():
+    app = FastAPI()
+    app.include_router(router)
+    c = TestClient(app)
+    body = lambda ex: {"export": ex, "resources": RES, "source": "export"}  # noqa: E731
+    assert c.post("/api/village/import", json=body(export())).status_code == 200
+    for bad in (with_entry(cnt=0), with_entry(cnt=10**9), with_entry(cnt="x"), with_entry(timer=10**15)):
+        r = c.post("/api/village/import", json=body(bad))
+        assert r.status_code == 422, bad
+    too_many = export()
+    too_many["buildings"] = [{"data": _ad_id(), "lvl": 1, "cnt": importer.MAX_ENTRY_COUNT} for _ in range(5)]
+    assert c.post("/api/village/import", json=body(too_many)).status_code == 422
+    assert c.post("/api/village/import", json={**body(export()), "builders": 9}).status_code == 422

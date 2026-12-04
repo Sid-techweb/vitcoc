@@ -11,7 +11,6 @@ import os
 import threading
 import time
 from pathlib import Path
-from typing import Optional
 
 from .core import RawDetection
 from .schemas import ModelInfo
@@ -31,7 +30,7 @@ class DetectorUnavailable(RuntimeError):
 
 
 class Detector:
-    _instance: Optional["Detector"] = None
+    _instance: Detector | None = None
     _lock = threading.Lock()
 
     def __init__(self, weights: Path):
@@ -51,14 +50,14 @@ class Detector:
         self._infer_lock = threading.Lock()
 
     @classmethod
-    def get(cls) -> "Detector":
+    def get(cls) -> Detector:
         if cls._instance is None:
             with cls._lock:
                 if cls._instance is None:
                     cls._instance = cls(Path(os.getenv("SCOUT_WEIGHTS", str(DEFAULT_WEIGHTS))))
         return cls._instance
 
-    def info(self, latency_ms: Optional[float] = None) -> ModelInfo:
+    def info(self, latency_ms: float | None = None) -> ModelInfo:
         return ModelInfo(
             name=MODEL_NAME,
             revision=MODEL_REVISION,

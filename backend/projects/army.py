@@ -1,17 +1,12 @@
-"""Army validation against the pinned TH7 data (the server is the source of truth for the Army Builder)."""
+"""Army validation against the pinned game data for the chosen Town Hall (the server is the source of truth for the Army Builder)."""
 from __future__ import annotations
 
-import json
-from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
-TH7 = json.loads((Path(__file__).resolve().parent / "data" / "th7.json").read_text(encoding="utf-8"))
-A = TH7["army"]
-TROOPS = {t["id"]: t for t in TH7["troops"]}
-SPELLS = {s["id"]: s for s in TH7["spells"]}
-KING = TH7["heroes"][0]
+from .catalog import MAX_TH, MIN_TH, catalog
+from datetime import timezone
 
 
 class Slot(BaseModel):
@@ -30,12 +25,20 @@ class ArmyBuildings(BaseModel):
 
 class Army(BaseModel):
     name: str = "My army"
+    town_hall: int = 7
     buildings: ArmyBuildings
     troops: list[Slot] = Field(default_factory=list)
     spells: list[Slot] = Field(default_factory=list)
     cc_troops: list[Slot] = Field(default_factory=list)
     cc_spells: list[Slot] = Field(default_factory=list)
-    king_level: int | None = None
+    king_level: int | None = None  # legacy Town Hall 7 field, merged into `heroes`
+    heroes: dict[str, int] = Field(default_factory=dict)  # hero id -> level
+
+    @model_validator(mode="after")
+    def _merge_king(self):
+        if self.king_level and "barbarian-king" not in self.heroes:
+            self.heroes = {**self.heroes, "barbarian-king": self.king_level}
+        return self
 
 
 class Issue(BaseModel):
@@ -67,6 +70,7 @@ def lab_max(unit: dict, lab: int) -> int:
 
 
 def capacities(a: Army) -> tuple[int, int]:
+    A = catalog(a.town_hall)["army"]
     housing = sum(A["camp_capacity_by_level"].get(str(lv), 0) for lv in a.buildings.camp_levels)
     return housing, A["spell_capacity_by_factory"].get(str(a.buildings.spell_factory), 0)
 
@@ -77,6 +81,17 @@ def _space(slots: list[Slot], units: dict) -> int:
 
 def validate(a: Army) -> ArmyReport:
     issues: list[Issue] = []
+    if not MIN_TH <= a.town_hall <= MAX_TH:
+        issues.append(Issue(severity="error", code="town_hall", field="town_hall",
+                            message=f"Town Hall must be between {MIN_TH} and {MAX_TH}."))
+        return ArmyReport(valid=False, issues=issues, totals=Totals(housing_used=0, housing_cap=0, spell_used=0,
+                          spell_cap=0, cc_used=0, cc_cap=0, cc_spell_used=0, cc_spell_cap=0))
+    TH = catalog(a.town_hall)
+    A = TH["army"]
+    TROOPS = {t["id"]: t for t in TH["troops"]}
+    SPELLS = {s["id"]: s for s in TH["spells"]}
+    HEROES = {h["id"]: h for h in TH["heroes"]}
+    tn = f"Town Hall {a.town_hall}"
 
     def err(code: str, field: str, msg: str) -> None:
         issues.append(Issue(severity="error", code=code, field=field, message=msg))
@@ -96,11 +111,11 @@ def validate(a: Army) -> ArmyReport:
         ("laboratory", 0, A["laboratory_max"], "Laboratory"),
     ):
         if not lo <= getattr(b, key) <= hi:
-            err("building_range", f"buildings.{key}", f"{label} level must be between {lo} and {hi} at Town Hall 7.")
+            err("building_range", f"buildings.{key}", f"{label} level must be between {lo} and {hi} at {tn}.")
     if len(b.camp_levels) != A["camps"]:
-        err("camp_count", "buildings.camp_levels", f"Town Hall 7 has exactly {A['camps']} Army Camps.")
+        err("camp_count", "buildings.camp_levels", f"{tn} has exactly {A['camps']} Army Camps.")
     elif any(str(lv) not in A["camp_capacity_by_level"] for lv in b.camp_levels):
-        err("camp_level", "buildings.camp_levels", "An Army Camp level is outside the Town Hall 7 range.")
+        err("camp_level", "buildings.camp_levels", f"An Army Camp level is outside the {tn} range.")
 
     housing_cap, spell_cap = capacities(a) if not any(i.field.startswith("buildings") for i in issues) else (0, 0)
 
@@ -110,7 +125,7 @@ def validate(a: Army) -> ArmyReport:
             f = f"{group}.{s.id}"
             u = units.get(s.id)
             if u is None:
-                err("unknown_unit", f, f"'{s.id}' is not available at Town Hall 7.")
+                err("unknown_unit", f, f"'{s.id}' is not available at {tn}.")
                 continue
             if s.id in seen:
                 err("duplicate", f, f"{u['name']} is listed twice.")
@@ -136,9 +151,11 @@ def validate(a: Army) -> ArmyReport:
     check_slots("troops", a.troops, TROOPS, lambda u: lab_max(u, b.laboratory), troop_lock)
     check_slots("spells", a.spells, SPELLS, lambda u: lab_max(u, b.laboratory), spell_lock)
     check_slots("cc_troops", a.cc_troops, TROOPS, lambda u: min(u["cc_max_level"], A["cc_lab_cap"]), lambda u: None)
+    if a.cc_troops and A["cc_troop_capacity"] == 0:
+        err("cc_none", "cc_troops", f"Clan Castle troops are not modelled for {tn}.")
 
     if a.cc_spells:
-        err("cc_spells", "cc_spells", "A Town Hall 7 Clan Castle holds no spells.")
+        err("cc_spells", "cc_spells", f"A {tn} Clan Castle holds no spells.")
     used = _space(a.troops, TROOPS)
     sused = _space(a.spells, SPELLS)
     cused = _space(a.cc_troops, TROOPS)
@@ -148,8 +165,12 @@ def validate(a: Army) -> ArmyReport:
         err("spell_space", "spells", f"Spells need {sused} space but your Spell Factory holds {spell_cap}.")
     if cused > A["cc_troop_capacity"]:
         err("cc_space", "cc_troops", f"Clan Castle troops need {cused} space but it holds {A['cc_troop_capacity']}.")
-    if a.king_level is not None and not 1 <= a.king_level <= KING["max_level"]:
-        err("king_level", "king_level", f"Barbarian King level must be between 1 and {KING['max_level']}.")
+    for hid, lv in a.heroes.items():
+        h = HEROES.get(hid)
+        if h is None:
+            err("hero_unknown", f"heroes.{hid}", f"'{hid}' is not available at {tn}.")
+        elif not 1 <= lv <= h["max_level"]:
+            err("hero_level", f"heroes.{hid}", f"{h['name']} level must be between 1 and {h['max_level']}.")
     if not a.troops and not any(i.severity == "error" for i in issues):
         warn("no_troops", "troops", "No troops selected yet.")
     elif 0 < used < housing_cap and not any(i.severity == "error" for i in issues):
@@ -167,7 +188,12 @@ def validate(a: Army) -> ArmyReport:
 
 def to_player_state(a: Army) -> dict:
     """The player state the Battle planner expects: exactly this army, in live-inventory form."""
-    from datetime import datetime, timezone
+    from datetime import datetime
+
+    TH = catalog(a.town_hall)
+    TROOPS = {t["id"]: t for t in TH["troops"]}
+    SPELLS = {s["id"]: s for s in TH["spells"]}
+    HEROES = {h["id"]: h for h in TH["heroes"]}
 
     def counts(*groups: list[Slot], units: dict) -> dict[str, int]:
         out: dict[str, int] = {}
@@ -178,17 +204,17 @@ def to_player_state(a: Army) -> dict:
 
     troops = counts(a.troops, a.cc_troops, units=TROOPS)
     spells = counts(a.spells, units=SPELLS)
-    heroes = [KING["name"]] if a.king_level else []
+    names = [HEROES[h]["name"] for h in a.heroes if h in HEROES]
     housing_cap, spell_cap = capacities(a)
     return {
-        "attacker_town_hall": 7,
+        "attacker_town_hall": a.town_hall,
         "source": "manual",
         "snapshot_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "is_sample_data": False,
-        "troop_capacity": housing_cap + A["cc_troop_capacity"],
+        "troop_capacity": housing_cap + TH["army"]["cc_troop_capacity"],
         "spell_capacity": spell_cap,
         "unlocked_troops": sorted(troops),
         "unlocked_spells": sorted(spells),
-        "heroes": {KING["name"]: {"available": True, "level": a.king_level}} if a.king_level else {},
-        "live_inventory": {"troops": troops, "spells": spells, "heroes": heroes, "abilities": heroes},
+        "heroes": {HEROES[h]["name"]: {"available": True, "level": lv} for h, lv in a.heroes.items() if h in HEROES},
+        "live_inventory": {"troops": troops, "spells": spells, "heroes": names, "abilities": names},
     }

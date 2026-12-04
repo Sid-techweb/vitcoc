@@ -15,12 +15,17 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt ./
-RUN pip install -r requirements.txt
+RUN pip install -r requirements.txt && \
+    pip install "opentelemetry-api==1.45.0" "setuptools<81"
 COPY backend/ backend/
 COPY fixtures/ fixtures/
 # Pinned, SHA-256-checked Scout weights (outside Git, fetched at build time).
 RUN python backend/scout/tools/download_weights.py
 COPY --from=web /app/frontend/dist frontend/dist
 ENV BATTLE_FIXTURE_MODE=0 LLM_MODEL=qwen/qwen3.8-27b LLM_REASONING_EFFORT=none
+# Run as an unprivileged user; only the data directory (projects, saved armies) is writable.
+RUN useradd --system --no-create-home --uid 10001 orion && mkdir -p /app/data && chown -R orion /app/data
+USER orion
 EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3   CMD python -c "import os,urllib.request as u; u.urlopen('http://127.0.0.1:%s/api/health' % os.environ.get('PORT','8000'), timeout=3)"
 CMD ["sh", "-c", "uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

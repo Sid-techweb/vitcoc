@@ -9,17 +9,20 @@ import hashlib
 import io
 from typing import Literal
 
-from fastapi import APIRouter, Body, File, Form, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, Response, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import ValidationError
 
+from ..battle.ratelimit import rate_limited
 from . import build, store
 from .army import Army, ArmyReport, validate, to_player_state
+from ..uploads import UploadTooLarge, read_limited
 
 router = APIRouter(prefix="/api", tags=["projects"])
 
 MAX_BYTES = 15 * 1024 * 1024
+MAX_PIXELS = 40_000_000
 MIN_SIDE, MAX_SIDE = 480, 8192
 TYPES = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
 STEP_MILESTONES = {"strategy": "M4"}
@@ -33,34 +36,56 @@ def _get(pid: str) -> dict:
     return p
 
 
-def _inspect(data: bytes, content_type: str | None, filename: str) -> tuple[dict, str, bytes]:
+def _normalized_dimensions(width: int, height: int) -> tuple[int, int]:
+    """Check both the source and the proposed output before allocating pixel buffers."""
+    if width * height > MAX_PIXELS:
+        raise HTTPException(413, "This screenshot has too many pixels to process.")
+    shortest, longest = sorted((width, height))
+    scale = min(max(1.0, MIN_SIDE / shortest), MAX_SIDE / longest)
+    size = (max(1, round(width * scale)), max(1, round(height * scale)))
+    if min(size) < MIN_SIDE:
+        raise HTTPException(422, "Crop the screenshot to the base. Its aspect ratio is too wide or tall.")
+    if size[0] * size[1] > MAX_PIXELS:
+        raise HTTPException(413, "The resized screenshot has too many pixels to process.")
+    return size
+
+
+class _ScreenshotBuffer(io.BytesIO):
+    """Limit encoded PNG output to the same byte budget as a Scout upload."""
+
+    def write(self, chunk: bytes) -> int:
+        if self.tell() + len(chunk) > MAX_BYTES:
+            raise HTTPException(413, "The resized screenshot is too large. Crop the image and try again.")
+        return super().write(chunk)
+
+
+def _inspect(data: bytes, filename: str) -> tuple[dict, str, bytes]:
     if not data:
         raise HTTPException(400, "This file is empty.")
     if len(data) > MAX_BYTES:
         raise HTTPException(413, f"{filename} is larger than {MAX_BYTES // (1024 * 1024)} MB.")
     try:
         img = Image.open(io.BytesIO(data))
-        img.load()
         fmt = (img.format or "").upper()
+        ctype = {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp"}.get(fmt)
+        if ctype is None:
+            raise HTTPException(415, f"{filename} is not a PNG, JPEG or WebP image.")
+        source_size = (img.width, img.height)
+        size = _normalized_dimensions(*source_size)
+        img.load()
         img = ImageOps.exif_transpose(img)
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-        raise HTTPException(415, f"{filename} could not be read as a PNG, JPEG or WebP image.")
-    ctype = {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp"}.get(fmt)
-    if ctype is None:
-        raise HTTPException(415, f"{filename} is not a PNG, JPEG or WebP image.")
+        raise HTTPException(415, f"{filename} could not be read as a PNG, JPEG or WebP image.") from None
     w, h = img.size
-    scale = 1.0
-    if min(w, h) < MIN_SIDE:
-        scale = MIN_SIDE / min(w, h)  # small screenshots are enlarged to the minimum size
-    elif max(w, h) > MAX_SIDE:
-        scale = MAX_SIDE / max(w, h)  # huge ones are shrunk
-    if scale != 1.0:
+    if img.size != source_size:  # EXIF rotation swapped the axes.
+        size = (size[1], size[0])
+    if size != img.size:
+        w, h = size
         img = img.convert("RGBA" if img.mode in ("RGBA", "LA", "P") else "RGB")
-        w, h = max(1, round(w * scale)), max(1, round(h * scale))
         img = img.resize((w, h), Image.LANCZOS)
-        buf = io.BytesIO()
-        img.save(buf, "PNG")
-        data, ctype = buf.getvalue(), "image/png"
+        with _ScreenshotBuffer() as buf:
+            img.save(buf, "PNG")
+            data, ctype = buf.getvalue(), "image/png"
     sha = hashlib.sha256(data).hexdigest()
     return {
         "filename": filename or "screenshot", "content_type": ctype, "width": w, "height": h,
@@ -75,14 +100,17 @@ def _public(p: dict) -> dict:
     return out
 
 
-async def _store_shot(p: dict, file: UploadFile) -> None:
-    data = await file.read()
-    meta, ext, data = _inspect(data, file.content_type, file.filename or "screenshot")
-    store.write_screenshot(p["id"], data, ext)
-    p["screenshot"] = meta
-    p.pop("detection", None)  # a new image invalidates earlier detections and plans
-    p.pop("plan", None)
-    store.save_project(p)
+async def _read_shot(file: UploadFile) -> tuple[dict, str, bytes]:
+    try:
+        data = await read_limited(file, MAX_BYTES)
+    except UploadTooLarge as exc:
+        filename = file.filename or "screenshot"
+        raise HTTPException(413, f"{filename} is larger than {MAX_BYTES // (1024 * 1024)} MB.") from exc
+    return _inspect(data, file.filename or "screenshot")
+
+
+def _stale(what: str) -> HTTPException:
+    return HTTPException(409, f"The project changed while {what} was running, so that result was discarded. Run it again.")
 
 
 # ------------------------------------------------------------------ capabilities
@@ -103,11 +131,23 @@ def capabilities() -> dict:
     }
 
 
+@router.get("/catalog/{town_hall}")
+def army_catalog(town_hall: int) -> dict:
+    """Troops, spells, heroes and army-building limits for one Town Hall (1-12)."""
+    from .catalog import catalog
+
+    try:
+        return catalog(town_hall)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
 # ------------------------------------------------------------------ projects
 @router.post("/projects", status_code=201)
 async def create_project(file: UploadFile = File(...), kind: Literal["attack", "build"] = Form(...)) -> dict:
-    p = {"id": store.new_id(), "kind": kind, "created_at": store.now(), "screenshot": None, "army": None}
-    await _store_shot(p, file)
+    meta, ext, data = await _read_shot(file)
+    p = {"id": store.new_id(), "kind": kind, "created_at": store.now(), "screenshot": meta, "army": None}
+    store.create_project(p, data, ext)
     return _public(p)
 
 
@@ -125,8 +165,11 @@ def delete_project(pid: str) -> Response:
 
 @router.put("/projects/{pid}/screenshot")
 async def replace_screenshot(pid: str, file: UploadFile = File(...)) -> dict:
-    p = _get(pid)
-    await _store_shot(p, file)
+    _get(pid)
+    meta, ext, data = await _read_shot(file)
+    p = store.replace_screenshot(pid, data, ext, meta)  # also drops the detection, analysis and plan of the old image
+    if p is None:
+        raise HTTPException(404, "That project no longer exists.")
     return _public(p)
 
 
@@ -141,17 +184,17 @@ def get_screenshot(pid: str):
 
 @router.put("/projects/{pid}/army")
 def attach_army(pid: str, body: dict = Body(...)) -> dict:
-    p = _get(pid)
+    _get(pid)
     try:
         army = Army.model_validate(body.get("army"))
     except ValidationError:
-        raise HTTPException(422, "The army is not in the expected shape.")
+        raise HTTPException(422, "The army is not in the expected shape.") from None
     report = validate(army)
     if not report.valid:
         raise HTTPException(422, "The army has errors: " + "; ".join(i.message for i in report.issues if i.severity == "error"))
-    p["army"] = {"source_id": body.get("source_id"), "attached_at": store.now(), "army": army.model_dump()}
-    p.pop("plan", None)
-    store.save_project(p)
+    p = store.set_army(pid, {"source_id": body.get("source_id"), "attached_at": store.now(), "army": army.model_dump()})
+    if p is None:
+        raise HTTPException(404, "That project no longer exists.")
     return _public(p)
 
 
@@ -228,30 +271,31 @@ def detect(pid: str) -> dict:
     from ..scout.service import BadImage, scan
 
     p = _get(pid)
+    expect = store.versions(p, store.DERIVED_FROM["detection"])
     path = store.screenshot_path(pid)
     if path is None:
         raise HTTPException(409, "Upload a screenshot first.")
     try:
         result = scan(path.read_bytes())
     except BadImage as exc:
-        raise HTTPException(415, str(exc))
+        raise HTTPException(415, str(exc)) from exc
     except DetectorUnavailable as exc:
-        raise HTTPException(503, f"The building detector is unavailable: {exc}")
-    p["detection"] = result.model_dump(mode="json")
-    p.pop("plan", None)
-    store.save_project(p)
-    return p["detection"]
+        raise HTTPException(503, f"The building detector is unavailable: {exc}") from exc
+    saved = store.commit_result(pid, "detection", result.model_dump(mode="json"), expect)
+    if saved is None:
+        raise _stale("detection")
+    return saved["detection"]
 
 
 @router.get("/projects/{pid}/detect")
 def get_detection(pid: str) -> dict:
-    p = _get(pid)
-    if not p.get("detection"):
+    detection = store.current_result(_get(pid), "detection")
+    if not detection:
         raise HTTPException(404, "No detection has been run yet.")
-    return p["detection"]
+    return detection
 
 
-@router.post("/projects/{pid}/plan")
+@router.post("/projects/{pid}/plan", dependencies=[Depends(rate_limited)])
 def plan(pid: str, body: dict = Body(default={})) -> dict:
     from ..battle.agents import ModelOutputInvalid
     from ..battle.llm import LLMUnavailable, build_default_client
@@ -262,53 +306,53 @@ def plan(pid: str, body: dict = Body(default={})) -> dict:
     from ..scout.schemas import ConfirmRequest, ScoutResult
 
     p = _get(pid)
-    if not p.get("detection"):
+    detection = store.current_result(p, "detection")
+    if not detection:
         raise HTTPException(409, "Detect the buildings first.")
     if not p.get("army"):
         raise HTTPException(409, "Set your army first.")
+    expect = store.versions(p, store.DERIVED_FROM["plan"])  # the inputs this plan is computed from
     th = body.get("enemy_town_hall")
     try:
-        scout = ScoutResult.model_validate(p["detection"])
+        scout = ScoutResult.model_validate(detection)
         confirmed = apply_edits(ConfirmRequest(scout=scout, enemy_town_hall_level=th))
         battle_map = to_battle_confirmed_map(confirmed, map_version=version_number(confirmed.map_version))
         req = PlanRequest(mode="live", confirmed_map=battle_map, player=to_player_state(Army.model_validate(p["army"]["army"])),
                           plan_version=int(body.get("plan_version") or 1))
     except NotReadyForBattle as exc:
-        raise HTTPException(422, str(exc))
+        raise HTTPException(422, str(exc)) from exc
     except (EditError, ValidationError, ValueError) as exc:
-        raise HTTPException(422, f"The detected base cannot be planned yet: {exc}")
+        raise HTTPException(422, f"The detected base cannot be planned yet: {exc}") from exc
     try:
         result = run_pipeline(build_default_client(), req)
     except ModelOutputInvalid as exc:
-        raise HTTPException(502, f"The planner returned an unusable plan: {exc}")
+        raise HTTPException(502, f"The planner returned an unusable plan: {exc}") from exc
     except LLMUnavailable as exc:
-        raise HTTPException(503, str(exc))
+        raise HTTPException(503, str(exc)) from exc
     out = result.model_dump(mode="json")
-    p["plan"] = {"enemy_town_hall": th, "result": out}
-    store.save_project(p)
+    if store.commit_result(pid, "plan", {"enemy_town_hall": th, "result": out}, expect) is None:
+        raise _stale("planning")
     return out
 
 
 @router.get("/projects/{pid}/plan")
 def get_plan(pid: str) -> dict:
-    p = _get(pid)
-    if not p.get("plan"):
+    plan_record = store.current_result(_get(pid), "plan")
+    if not plan_record:
         raise HTTPException(404, "No plan has been generated yet.")
-    return p["plan"]["result"]
-
-
-def _detection_for(p: dict) -> dict:
-    """Detection for the stored screenshot, running the detector if it has not run yet."""
-    if p.get("detection"):
-        return p["detection"]
-    return detect(p["id"])
+    return plan_record["result"]
 
 
 @router.post("/projects/{pid}/analysis")
 def analyse_base(pid: str, body: dict = Body(default={})) -> dict:
     p = _get(pid)
-    det = _detection_for(p)
-    p = _get(pid)
+    if not store.current_result(p, "detection"):
+        detect(pid)  # runs the detector and stores it; raises 409 if the screenshot changed meanwhile
+        p = _get(pid)
+    det = store.current_result(p, "detection")
+    if not det:
+        raise _stale("detection")
+    expect = store.versions(p, store.DERIVED_FROM["analysis"])
     th = body.get("town_hall")
     out = build.evaluate(build.points_from_detection(det), walls_known=False)
     out["town_hall"] = th
@@ -316,17 +360,17 @@ def analyse_base(pid: str, body: dict = Body(default={})) -> dict:
         f"This is a Town Hall {th} base, but Clash AI only holds Town Hall 7 data, so the comparison below measures "
         "positions only and the generated base is a Town Hall 7 base." if th and th != 7 else "")
     out["detections"] = len(det["detections"])
-    p["analysis"] = out
-    store.save_project(p)
+    if store.commit_result(pid, "analysis", out, expect) is None:
+        raise _stale("analysis")
     return out
 
 
 @router.get("/projects/{pid}/analysis")
 def get_analysis(pid: str) -> dict:
-    p = _get(pid)
-    if not p.get("analysis"):
+    analysis = store.current_result(_get(pid), "analysis")
+    if not analysis:
         raise HTTPException(404, "No analysis yet.")
-    return p["analysis"]
+    return analysis
 
 
 @router.post("/projects/{pid}/layout")
@@ -335,8 +379,8 @@ def make_layout(pid: str, body: dict = Body(default={})) -> dict:
     seed = int(body.get("seed") or (p.get("layout", {}).get("seed", 0) + 1))
     layout = build.generate(seed)
     layout["analysis"] = build.evaluate(build.points_from_layout(layout), walls_known=True, walls=layout["report"]["walls"])
-    p["layout"] = layout
-    store.save_project(p)
+    if store.commit_result(pid, "layout", layout) is None:  # reloads, so a newer upload or army edit is not overwritten
+        raise HTTPException(404, "That project no longer exists.")
     return layout
 
 

@@ -13,7 +13,7 @@ from pathlib import Path
 
 from ..llm import ScriptedLLM
 from ..pipeline import run_pipeline
-from ..schemas import PlanRequest, ReviewRequest, Plan
+from ..schemas import PlanRequest, Plan
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures"
 

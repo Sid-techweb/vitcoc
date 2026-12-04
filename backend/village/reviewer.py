@@ -113,7 +113,7 @@ def review(snap: VillageSnapshot, war: WarWindow, schedule: Schedule) -> Review:
         by_worker.setdefault(j.worker, []).append(j)
     for worker, js in by_worker.items():
         js.sort(key=lambda j: j.start)
-        for a, b in zip(js, js[1:]):
+        for a, b in zip(js, js[1:], strict=False):
             if b.start < a.finish:
                 block(b.id, "WORKER_OVERLAP", f"{worker} is still on {a.id} until {a.finish.isoformat()}")
 
@@ -126,7 +126,10 @@ def review(snap: VillageSnapshot, war: WarWindow, schedule: Schedule) -> Review:
             continue
         balance[row["resource"]] -= row["cost"]
         if balance[row["resource"]] < 0:
-            earlier = ", ".join(spent_by[row["resource"]]) or "nothing else"
+            preceding = spent_by[row["resource"]]
+            earlier = ", ".join(job_id[:128] for job_id in preceding[-3:]) or "nothing else"
+            if len(preceding) > 3:
+                earlier += f" and {len(preceding) - 3} other jobs"
             block(j.id, "DOUBLE_SPEND", f"needs {row['cost']:,} {row['resource']} but only "
                                         f"{balance[row['resource']] + row['cost']:,} is left after {earlier}")
         spent_by[row["resource"]].append(j.id)

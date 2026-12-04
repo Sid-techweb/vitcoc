@@ -43,6 +43,34 @@ def test_naive_timestamp_rejected(client):
     assert client.post("/api/village/plan", json={"snapshot": sample["snapshot"], "war": war}).status_code == 422
 
 
+def test_direct_plan_enforces_imported_village_builder_limit(client):
+    sample = client.get("/api/village/sample").json()
+    sample["snapshot"]["builders"] = [{"id": f"Builder {i}"} for i in range(1, 10)]
+    body = {"snapshot": sample["snapshot"], "war": sample["war"]}
+    assert client.post("/api/village/plan", json=body).status_code == 422
+
+
+def test_previous_and_review_share_job_limit(client):
+    from backend.village.schemas import MAX_SCHEDULE_JOBS
+
+    sample = client.get("/api/village/sample").json()
+    body = {"snapshot": sample["snapshot"], "war": sample["war"]}
+    schedule = client.post("/api/village/plan", json=body).json()["schedule"]
+    schedule["jobs"] = [schedule["jobs"][0]] * (MAX_SCHEDULE_JOBS + 1)
+    assert client.post("/api/village/plan", json={**body, "previous": schedule}).status_code == 422
+    assert client.post("/api/village/review", json={**body, "schedule": schedule}).status_code == 422
+
+
+def test_invalid_item_id_is_a_validation_error(client):
+    sample = client.get("/api/village/sample").json()
+    sample["export"]["buildings"][0]["data"] = {}
+    response = client.post("/api/village/import", json={
+        "export": sample["export"], "resources": sample["snapshot"]["resources"],
+    })
+    assert response.status_code == 422
+    assert "buildings[0]" in response.json()["detail"]
+
+
 def test_import_route(client):
     sample = client.get("/api/village/sample").json()
     res = {"gold": 5500000, "elixir": 9000000, "dark_elixir": 120000}

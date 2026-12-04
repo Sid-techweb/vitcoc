@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import hashlib
 import io
-from typing import Optional
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -25,10 +24,12 @@ def load_image(data: bytes) -> tuple[Image.Image, str]:
         raise BadImage(f"image larger than {MAX_BYTES // (1024 * 1024)} MB")
     try:
         img = Image.open(io.BytesIO(data))
+        if (img.format or "").upper() not in {"PNG", "JPEG", "WEBP"}:
+            raise BadImage("file is not a PNG, JPEG or WebP image")
         if img.width * img.height > MAX_PIXELS:
             raise BadImage("image has too many pixels")
         img = ImageOps.exif_transpose(img).convert("RGB")
-    except (UnidentifiedImageError, OSError) as exc:
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise BadImage("file is not a readable PNG/JPEG/WebP image") from exc
     return img, hashlib.sha256(data).hexdigest()
 
@@ -40,7 +41,7 @@ def warm_up() -> None:
     Detector.get()
 
 
-def scan(data: bytes, calibration: Optional[Calibration] = None, detector=None) -> ScoutResult:
+def scan(data: bytes, calibration: Calibration | None = None, detector=None) -> ScoutResult:
     """Run the detector on an uploaded screenshot. `detector` is injectable for tests;
     by default the worker-wide singleton is used (raises DetectorUnavailable if missing)."""
     img, sha = load_image(data)

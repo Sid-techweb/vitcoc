@@ -129,6 +129,15 @@ a.step:hover {
 .steprail-mobile {
   display: none;
 }
+@media (max-width: 1100px) {
+  .steprail-mobile {
+    display: block;
+    overflow-x: auto;
+    padding: 0.5rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--ink-deep);
+  }
+}
 @media (max-width: 720px) {
   .steprail-mobile {
     display: block;

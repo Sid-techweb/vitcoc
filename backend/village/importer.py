@@ -9,15 +9,16 @@ Unknown dataIds are reported, never guessed. The player's personal export must n
 """
 from __future__ import annotations
 
-import json
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from . import gamedata
-from .schemas import Builder, BuildingState, HeroState, LabState, Resources, VillageSnapshot
+from .schemas import (
+    MAX_BUILDERS, MAX_BUILDING_OBJECTS, MAX_ROSTER_ENTRIES, MIN_BUILDERS,
+    Builder, BuildingState, HeroState, LabState, Resources, VillageSnapshot,
+)
 
 TOWN_HALL_DATA_ID = 1000001  # Town Hall; not in the pinned data files (standard game id)
 BUILDERS_HUT = "builders-hut"
@@ -25,17 +26,26 @@ LAB = "laboratory"
 HERO_HALL = "hero-hall"
 SECTIONS = ("buildings", "units", "spells", "siege_machines", "heroes", "pets")  # pets: reported only
 
+# Expansion limits. `cnt` expands into that many building objects, so counts are validated, and their total checked,
+# before anything is allocated. Sizing: the pinned game data lists at most 64 buildings in a supported (TH1-12)
+# village, the largest single kind is 8, and a village has 1-8 builders. The limits leave about 4x headroom, so
+# every real export fits while an export that asks for millions of objects is refused with a 422.
+MAX_ENTRY_COUNT = 100  # `cnt` of one entry
+MAX_ENTRIES_PER_SECTION = MAX_ROSTER_ENTRIES
+MAX_LEVEL = 100
+MAX_TIMER_S = 10 * 365 * 24 * 3600
+
 
 class ImportRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     export: dict[str, Any]
     resources: Resources = Field(description="from the game screen; the export does not contain balances")
-    taken_at: Optional[AwareDatetime] = Field(
-        default=None, description="override; default = export timestamp (UTC)")
+    taken_at: AwareDatetime | None = Field(
+        default=None, description="override; default = export timestamp (timezone.utc)")
     source: str = Field(default="export", pattern="^(export|sample)$")
-    army_focus: list[str] = Field(default_factory=list)
-    builders: Optional[int] = Field(default=None, ge=1, le=8, description="override the Builder's Hut count")
+    army_focus: list[str] = Field(default_factory=list, max_length=MAX_ROSTER_ENTRIES)
+    builders: int | None = Field(default=None, ge=MIN_BUILDERS, le=MAX_BUILDERS, description="override the Builder's Hut count")
 
 
 class ImportResult(BaseModel):
@@ -48,21 +58,72 @@ def _by_data_id() -> dict[int, str]:
     return {it["data_id"]: key for key, it in gamedata.load()["items"].items() if it.get("data_id")}
 
 
-def sample_resources() -> dict:
-    path = Path(__file__).resolve().parent / "fixtures" / "snapshot_th12_sample.json"
-    return json.loads(path.read_text(encoding="utf-8"))["resources"]
+def _count(entry: dict, where: str) -> int:
+    """`cnt` of one export entry. Omitted means one; anything else must be an integer from 1 to MAX_ENTRY_COUNT."""
+    if "cnt" not in entry:
+        return 1
+    cnt = entry["cnt"]
+    if isinstance(cnt, bool) or not isinstance(cnt, int):
+        raise ValueError(f"{where}: 'cnt' must be a whole number, got {cnt!r}")
+    if not 1 <= cnt <= MAX_ENTRY_COUNT:
+        raise ValueError(f"{where}: 'cnt' must be between 1 and {MAX_ENTRY_COUNT}, got {cnt}")
+    return cnt
+
+
+def _whole(value: Any, name: str, low: int, high: int, where: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high or value != int(value):
+        raise ValueError(f"{where}: '{name}' must be a whole number from {low} to {high}")
+    return int(value)
+
+
+def _validate_export(ex: dict, ids: dict[int, str]) -> None:
+    """Check every count, level and timer, and the total expansion, before any object is built."""
+    buildings = 0
+    huts = 0
+    for section in SECTIONS:
+        entries = ex.get(section) or []
+        if not isinstance(entries, list):
+            raise ValueError(f"export section '{section}' must be a list")
+        if len(entries) > MAX_ENTRIES_PER_SECTION:
+            raise ValueError(f"export section '{section}' has {len(entries)} entries; the limit is {MAX_ENTRIES_PER_SECTION}")
+        for n, e in enumerate(entries):
+            where = f"{section}[{n}]"
+            if not isinstance(e, dict):
+                raise ValueError(f"{where} must be an object")
+            cnt = _count(e, where)
+            if e.get("lvl") is not None:
+                _whole(e["lvl"], "lvl", 0, MAX_LEVEL, where)
+            if e.get("timer") is not None:
+                _whole(e["timer"], "timer", 0, MAX_TIMER_S, where)
+            did = e.get("data")
+            if did is not None and (isinstance(did, bool) or not isinstance(did, int)):
+                raise ValueError(f"{where}: 'data' must be an integer building or unit ID")
+            key = ids.get(did)
+            if section == "buildings" and e.get("data") == TOWN_HALL_DATA_ID or key is None or section == "heroes":
+                continue
+            if gamedata.item(key)["kind"] == "research":
+                continue
+            if key == BUILDERS_HUT:
+                huts += cnt
+            else:
+                buildings += cnt
+    if buildings > MAX_BUILDING_OBJECTS:
+        raise ValueError(f"export describes {buildings} buildings; the limit is {MAX_BUILDING_OBJECTS}")
+    if huts > MAX_BUILDERS:
+        raise ValueError(f"export has {huts} Builder's Huts; a village has {MIN_BUILDERS}-{MAX_BUILDERS} builders")
 
 
 def from_export(req: ImportRequest) -> ImportResult:
     ex = req.export
-    if req.source == "export" and req.resources.model_dump() == sample_resources():
-        raise ValueError("these are the sample village's balances; enter your own current Gold, Elixir "
-                         "and Dark Elixir before importing a real village")
     ids = _by_data_id()
+    _validate_export(ex, ids)
     if req.taken_at is not None:
         taken_at = req.taken_at
-    elif isinstance(ex.get("timestamp"), (int, float)):
-        taken_at = datetime.fromtimestamp(ex["timestamp"], tz=timezone.utc)
+    elif isinstance(ex.get("timestamp"), (int, float)) and not isinstance(ex["timestamp"], bool):
+        try:
+            taken_at = datetime.fromtimestamp(ex["timestamp"], tz=timezone.utc)
+        except (OverflowError, OSError, ValueError) as exc:
+            raise ValueError("export timestamp is outside the supported date range") from exc
     else:
         raise ValueError("export has no numeric 'timestamp'; send taken_at")
     notes: list[str] = []
@@ -73,14 +134,14 @@ def from_export(req: ImportRequest) -> ImportResult:
     hut_count = 0
     buildings: list[BuildingState] = []
     busy_builder_jobs: list[tuple[datetime, str]] = []
-    lab_busy: Optional[tuple[datetime, str]] = None
+    lab_busy: tuple[datetime, str] | None = None
     research: dict[str, int] = {}
     heroes: list[HeroState] = []
     counters: dict[str, int] = {}
 
     for section in SECTIONS:
         for e in ex.get(section, []) or []:
-            did, lvl, cnt, timer = e.get("data"), e.get("lvl"), int(e.get("cnt", 1) or 1), e.get("timer")
+            did, lvl, cnt, timer = e.get("data"), e.get("lvl"), _count(e, section), e.get("timer")
             if section == "buildings" and did == TOWN_HALL_DATA_ID:
                 town_hall = lvl
                 if timer:
@@ -121,9 +182,11 @@ def from_export(req: ImportRequest) -> ImportResult:
         raise ValueError(f"Town Hall {town_hall} is outside the supported TH1-12 range")
     if lab_level is None:
         raise ValueError("export has no Laboratory entry")
-    n_builders = req.builders or hut_count
+    n_builders = req.builders if req.builders is not None else hut_count
     if n_builders == 0:
         raise ValueError("no Builder's Huts in the export; send 'builders'")
+    if not MIN_BUILDERS <= n_builders <= MAX_BUILDERS:
+        raise ValueError(f"{n_builders} builders is outside the supported {MIN_BUILDERS}-{MAX_BUILDERS} range")
     if len(busy_builder_jobs) > n_builders:
         notes.append(f"{len(busy_builder_jobs)} upgrades in progress but only {n_builders} builders; "
                      "extra ones are assumed to use helpers or boosts")
