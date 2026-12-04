@@ -5,7 +5,6 @@ Run from the repo root:  python -m backend.battle.scripts.time_loop [runs]
 """
 from __future__ import annotations
 
-import json
 import os
 import statistics
 from pathlib import Path

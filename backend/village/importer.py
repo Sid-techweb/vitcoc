@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
@@ -31,11 +31,11 @@ class ImportRequest(BaseModel):
 
     export: dict[str, Any]
     resources: Resources = Field(description="from the game screen; the export does not contain balances")
-    taken_at: Optional[AwareDatetime] = Field(
-        default=None, description="override; default = export timestamp (UTC)")
+    taken_at: AwareDatetime | None = Field(
+        default=None, description="override; default = export timestamp (timezone.utc)")
     source: str = Field(default="export", pattern="^(export|sample)$")
     army_focus: list[str] = Field(default_factory=list)
-    builders: Optional[int] = Field(default=None, ge=1, le=8, description="override the Builder's Hut count")
+    builders: int | None = Field(default=None, ge=1, le=8, description="override the Builder's Hut count")
 
 
 class ImportResult(BaseModel):
@@ -73,7 +73,7 @@ def from_export(req: ImportRequest) -> ImportResult:
     hut_count = 0
     buildings: list[BuildingState] = []
     busy_builder_jobs: list[tuple[datetime, str]] = []
-    lab_busy: Optional[tuple[datetime, str]] = None
+    lab_busy: tuple[datetime, str] | None = None
     research: dict[str, int] = {}
     heroes: list[HeroState] = []
     counters: dict[str, int] = {}

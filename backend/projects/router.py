@@ -44,7 +44,7 @@ def _inspect(data: bytes, content_type: str | None, filename: str) -> tuple[dict
         fmt = (img.format or "").upper()
         img = ImageOps.exif_transpose(img)
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
-        raise HTTPException(415, f"{filename} could not be read as a PNG, JPEG or WebP image.")
+        raise HTTPException(415, f"{filename} could not be read as a PNG, JPEG or WebP image.") from None
     ctype = {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp"}.get(fmt)
     if ctype is None:
         raise HTTPException(415, f"{filename} is not a PNG, JPEG or WebP image.")
@@ -111,7 +111,7 @@ def army_catalog(town_hall: int) -> dict:
     try:
         return catalog(town_hall)
     except ValueError as exc:
-        raise HTTPException(422, str(exc))
+        raise HTTPException(422, str(exc)) from exc
 
 
 # ------------------------------------------------------------------ projects
@@ -156,7 +156,7 @@ def attach_army(pid: str, body: dict = Body(...)) -> dict:
     try:
         army = Army.model_validate(body.get("army"))
     except ValidationError:
-        raise HTTPException(422, "The army is not in the expected shape.")
+        raise HTTPException(422, "The army is not in the expected shape.") from None
     report = validate(army)
     if not report.valid:
         raise HTTPException(422, "The army has errors: " + "; ".join(i.message for i in report.issues if i.severity == "error"))
@@ -245,9 +245,9 @@ def detect(pid: str) -> dict:
     try:
         result = scan(path.read_bytes())
     except BadImage as exc:
-        raise HTTPException(415, str(exc))
+        raise HTTPException(415, str(exc)) from exc
     except DetectorUnavailable as exc:
-        raise HTTPException(503, f"The building detector is unavailable: {exc}")
+        raise HTTPException(503, f"The building detector is unavailable: {exc}") from exc
     p["detection"] = result.model_dump(mode="json")
     p.pop("plan", None)
     store.save_project(p)
@@ -285,15 +285,15 @@ def plan(pid: str, body: dict = Body(default={})) -> dict:
         req = PlanRequest(mode="live", confirmed_map=battle_map, player=to_player_state(Army.model_validate(p["army"]["army"])),
                           plan_version=int(body.get("plan_version") or 1))
     except NotReadyForBattle as exc:
-        raise HTTPException(422, str(exc))
+        raise HTTPException(422, str(exc)) from exc
     except (EditError, ValidationError, ValueError) as exc:
-        raise HTTPException(422, f"The detected base cannot be planned yet: {exc}")
+        raise HTTPException(422, f"The detected base cannot be planned yet: {exc}") from exc
     try:
         result = run_pipeline(build_default_client(), req)
     except ModelOutputInvalid as exc:
-        raise HTTPException(502, f"The planner returned an unusable plan: {exc}")
+        raise HTTPException(502, f"The planner returned an unusable plan: {exc}") from exc
     except LLMUnavailable as exc:
-        raise HTTPException(503, str(exc))
+        raise HTTPException(503, str(exc)) from exc
     out = result.model_dump(mode="json")
     p["plan"] = {"enemy_town_hall": th, "result": out}
     store.save_project(p)

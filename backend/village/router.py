@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
 
 from fastapi import APIRouter, HTTPException
 
@@ -21,7 +20,7 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
 
 class PlanBody(PlanRequest):
-    previous: Optional[Schedule] = None  # re-check an existing schedule (e.g. war date moved)
+    previous: Schedule | None = None  # re-check an existing schedule (e.g. war date moved)
 
 
 @router.post("/plan", response_model=PlanResult)

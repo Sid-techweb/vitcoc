@@ -101,7 +101,7 @@ export function WorkflowLayout({ kind }: { kind: Kind }) {
         {p.state === "missing" && (
           <div className="state-block panel">
             <img src="/game-assets/building/builders-hut/1.png" alt="" width={96} />
-            <h2>This upload no longer exists</h2>
+            <h1>This upload no longer exists</h1>
             <p className="muted">It may have been removed. Your screenshots are only kept until you remove them.</p>
             <Link to={`/${kind}`} className="btn btn-primary">
               Start a new upload
@@ -110,7 +110,7 @@ export function WorkflowLayout({ kind }: { kind: Kind }) {
         )}
         {p.state === "error" && (
           <div className="state-block panel">
-            <h2>Could not load this upload</h2>
+            <h1>Could not load this upload</h1>
             <p className="muted">{p.message}</p>
             <button className="btn" onClick={p.reload}>
               <RefreshCw size={18} /> Try again

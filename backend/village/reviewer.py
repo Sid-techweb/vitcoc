@@ -113,7 +113,7 @@ def review(snap: VillageSnapshot, war: WarWindow, schedule: Schedule) -> Review:
         by_worker.setdefault(j.worker, []).append(j)
     for worker, js in by_worker.items():
         js.sort(key=lambda j: j.start)
-        for a, b in zip(js, js[1:]):
+        for a, b in zip(js, js[1:], strict=False):
             if b.start < a.finish:
                 block(b.id, "WORKER_OVERLAP", f"{worker} is still on {a.id} until {a.finish.isoformat()}")
 

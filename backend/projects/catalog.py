@@ -9,7 +9,7 @@ per-troop Barracks unlock levels (a troop is unlocked by the Town Hall alone).
 from __future__ import annotations
 
 import json
-from functools import lru_cache
+from functools import lru_cache, cache
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -32,7 +32,7 @@ def _max_level(item: dict, th: int) -> int:
     return max([0] + [r["level"] for r in item["levels"] if r.get("th", 99) <= th])
 
 
-@lru_cache(maxsize=None)
+@cache
 def catalog(th: int) -> dict:
     if not MIN_TH <= th <= MAX_TH:
         raise ValueError(f"Town Hall must be between {MIN_TH} and {MAX_TH}")

@@ -428,7 +428,7 @@ export function AttackPlan() {
                   {result.blocker_reason && <p className="issue issue-error">{result.blocker_reason}</p>}
                   {current && (
                     <div className="plan-callout" aria-live="polite">
-                      <h3>{current.callout}</h3>
+                      <h2>{current.callout}</h2>
                       <p className="muted small">When: {current.trigger}</p>
                     </div>
                   )}

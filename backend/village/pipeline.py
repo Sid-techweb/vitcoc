@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import time
-from typing import Optional
 
 from .planner import plan
 from .reviewer import review
@@ -10,7 +9,7 @@ from .schemas import HeroAvailability, Job, PlanRequest, PlanResult, Schedule, V
 
 
 def hero_availability(
-    snap: VillageSnapshot, war: WarWindow, schedule: Optional[Schedule], confirmed_job_ids: list[str]
+    snap: VillageSnapshot, war: WarWindow, schedule: Schedule | None, confirmed_job_ids: list[str]
 ) -> list[HeroAvailability]:
     """Only confirmed facts change battle availability: an in-progress upgrade from the snapshot,
     a schedule job the player confirmed, or the player marking the hero unavailable. Suggestions don't."""
@@ -32,7 +31,7 @@ def hero_availability(
     return out
 
 
-def run(req: PlanRequest, previous: Optional[Schedule] = None) -> PlanResult:
+def run(req: PlanRequest, previous: Schedule | None = None) -> PlanResult:
     """previous: an existing schedule to re-check (e.g. after the war date moved)."""
     t0 = time.perf_counter()
     proposal = previous if previous is not None else plan(req.snapshot, req.war, req.horizon_hours)

@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import hashlib
 import io
-from typing import Optional
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
@@ -40,7 +39,7 @@ def warm_up() -> None:
     Detector.get()
 
 
-def scan(data: bytes, calibration: Optional[Calibration] = None, detector=None) -> ScoutResult:
+def scan(data: bytes, calibration: Calibration | None = None, detector=None) -> ScoutResult:
     """Run the detector on an uploaded screenshot. `detector` is injectable for tests;
     by default the worker-wide singleton is used (raises DetectorUnavailable if missing)."""
     img, sha = load_image(data)

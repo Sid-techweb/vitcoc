@@ -6,7 +6,7 @@ plain so they can be moved into the shared module without changes.
 from __future__ import annotations
 
 from enum import Enum
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field, model_validator
 
@@ -64,10 +64,10 @@ class RangeInfo(BaseModel):
     """Verified range in tiles (from pinned game data). radius_norm only when calibrated."""
 
     tiles: float
-    min_tiles: Optional[float] = None
+    min_tiles: float | None = None
     mode: str = "normal"
-    radius_norm_x: Optional[float] = None  # radius as a fraction of image width
-    radius_norm_y: Optional[float] = None  # radius as a fraction of image height
+    radius_norm_x: float | None = None  # radius as a fraction of image width
+    radius_norm_y: float | None = None  # radius as a fraction of image height
     source: str
 
 
@@ -75,21 +75,21 @@ class Detection(BaseModel):
     id: str
     building_type: BuildingType
     box: NormBox = Field(description="[x_min, y_min, x_max, y_max], normalized 0-1 to the original image")
-    confidence: Optional[float] = Field(default=None, ge=0.0, le=1.0)
-    raw_label: Optional[str] = None
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    raw_label: str | None = None
     origin: Literal["detector", "player"] = "detector"
     certainty: Certainty = Certainty.detected
     priority: bool = False
-    level: Optional[int] = Field(default=None, ge=1)
+    level: int | None = Field(default=None, ge=1)
     level_confirmed: bool = False
-    range: Optional[RangeInfo] = None
+    range: RangeInfo | None = None
 
 
 class UncertainZone(BaseModel):
     id: str
     kind: Literal["possible_traps", "clan_castle_troops"]
     box: NormBox
-    near_marker_id: Optional[str] = None
+    near_marker_id: str | None = None
     reason: str
     certainty: Literal[Certainty.uncertain] = Certainty.uncertain
 
@@ -98,23 +98,23 @@ class Calibration(BaseModel):
     """Image scale. Ranges are drawn only when calibrated is True."""
 
     calibrated: bool = False
-    tile_px: Optional[float] = Field(
+    tile_px: float | None = Field(
         default=None, gt=0, description="on-screen width of one tile diamond, original-image pixels"
     )
-    tile_height_px: Optional[float] = Field(
+    tile_height_px: float | None = Field(
         default=None, gt=0, description="on-screen height of one tile diamond; omitted = same as width"
     )
-    method: Optional[str] = None
+    method: str | None = None
     estimated: bool = Field(
         default=False,
         description="tile_px is an automatic estimate from building sizes (calibrated stays False)",
     )
-    spread: Optional[float] = Field(
+    spread: float | None = Field(
         default=None, ge=0, description="relative spread (MAD / median) of the per-building estimates"
     )
 
     @model_validator(mode="after")
-    def _consistent(self) -> "Calibration":
+    def _consistent(self) -> Calibration:
         if self.calibrated and self.tile_px is None:
             raise ValueError("calibrated=True requires tile_px")
         return self
@@ -127,19 +127,19 @@ class ImageInfo(BaseModel):
 
 
 class EnemyTownHall(BaseModel):
-    level: Optional[int] = Field(default=None, ge=1, le=17)
-    marker_id: Optional[str] = None
+    level: int | None = Field(default=None, ge=1, le=17)
+    marker_id: str | None = None
     confirmed: bool = False
-    hint: Optional[str] = None
+    hint: str | None = None
 
 
 class ModelInfo(BaseModel):
     name: str
-    revision: Optional[str] = None
+    revision: str | None = None
     conf_threshold: float
     iou_threshold: float
     input_size: int
-    latency_ms: Optional[float] = None
+    latency_ms: float | None = None
 
 
 class ScoutResult(BaseModel):
@@ -150,7 +150,7 @@ class ScoutResult(BaseModel):
     uncertain_zones: list[UncertainZone]
     enemy_town_hall: EnemyTownHall
     calibration: Calibration
-    model: Optional[ModelInfo] = None
+    model: ModelInfo | None = None
     warnings: list[str] = []
     credits: list[str] = []
 
@@ -162,7 +162,7 @@ class AddMarker(BaseModel):
     op: Literal["add"]
     building_type: BuildingType
     box: NormBox
-    level: Optional[int] = Field(default=None, ge=1)
+    level: int | None = Field(default=None, ge=1)
 
 
 class MoveMarker(BaseModel):
@@ -202,8 +202,8 @@ MarkerEdit = Annotated[
 class ConfirmRequest(BaseModel):
     scout: ScoutResult
     edits: list[MarkerEdit] = Field(default_factory=list)
-    enemy_town_hall_level: Optional[int] = Field(default=None, ge=1, le=17)
-    calibration: Optional[Calibration] = None
+    enemy_town_hall_level: int | None = Field(default=None, ge=1, le=17)
+    calibration: Calibration | None = None
 
 
 class EditRecord(BaseModel):

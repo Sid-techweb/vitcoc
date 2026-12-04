@@ -97,6 +97,7 @@ export function DropZone({ kind, tips }: { kind: Kind; tips: ReactNode }) {
           accept={ACCEPT}
           className="sr-only"
           id={`file-${kind}`}
+          aria-label="Choose a screenshot to upload"
           data-testid="file-input"
           onChange={(e) => {
             accept(e.target.files?.[0]);
@@ -221,6 +222,7 @@ export function StoredScreenshot({
             type="file"
             accept={ACCEPT}
             className="sr-only"
+            aria-label="Choose a replacement screenshot"
             data-testid="replace-input"
             onChange={(e) => {
               accept(e.target.files?.[0]);

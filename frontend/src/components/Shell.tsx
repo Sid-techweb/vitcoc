@@ -52,9 +52,9 @@ export function Header({ children }: { children?: ReactNode }) {
   const { caps, offline } = useCaps();
   return (
     <header className="site-header">
-      <Link to="/" className="brand" aria-label="Clash AI home">
+      <Link to="/" className="brand" aria-label="Clash AI TH7 home">
         <img src="/game-assets/building/town-hall/7.png" alt="" width={36} height={40} />
-        <span className="brand-name display">Clash AI</span>
+        <span className="brand-name display">Clash AI</span>{" "}
         <span className="brand-th">TH7</span>
       </Link>
       <div className="header-mid">{children}</div>
@@ -101,7 +101,7 @@ export function Upcoming({
       {art && <div className="upcoming-art">{art}</div>}
       <div>
         <div className="upcoming-title">
-          <h3>{title}</h3>
+          <h2>{title}</h2>
           <span className="badge badge-gold">Coming in {milestone}</span>
         </div>
         <div className="upcoming-text">{children}</div>

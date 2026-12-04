@@ -19,7 +19,6 @@ from ..schemas import (
     BattleResponse,
     ConfirmedMap,
     CriticOutput,
-    Inventory,
     Plan,
     PlanRequest,
     PlayerState,

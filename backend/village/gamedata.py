@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Optional
 
 from .schemas import VillageSnapshot
 
@@ -22,11 +21,11 @@ def source() -> str:
     return f"{g['source']}@{g['commit'][:12]}"
 
 
-def item(item_id: str) -> Optional[dict]:
+def item(item_id: str) -> dict | None:
     return load()["items"].get(item_id)
 
 
-def level_row(item_id: str, level: int) -> Optional[dict]:
+def level_row(item_id: str, level: int) -> dict | None:
     it = item(item_id)
     if it is None:
         return None
@@ -39,7 +38,7 @@ def hero_cap(hero_id: str, hero_hall: int) -> int:
     return int(caps.get(it.get("cap_key") or "", 0)) if it else 0
 
 
-def requirement_error(item_id: str, to_level: int, snap: VillageSnapshot) -> Optional[str]:
+def requirement_error(item_id: str, to_level: int, snap: VillageSnapshot) -> str | None:
     """Why `item_id` cannot be upgraded to `to_level` in this village, or None if allowed."""
     it = item(item_id)
     if it is None:

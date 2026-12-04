@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 from .catalog import MAX_TH, MIN_TH, catalog
+from datetime import timezone
 
 
 class Slot(BaseModel):
@@ -187,7 +188,7 @@ def validate(a: Army) -> ArmyReport:
 
 def to_player_state(a: Army) -> dict:
     """The player state the Battle planner expects: exactly this army, in live-inventory form."""
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     TH = catalog(a.town_hall)
     TROOPS = {t["id"]: t for t in TH["troops"]}

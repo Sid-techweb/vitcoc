@@ -6,7 +6,6 @@
 """
 from __future__ import annotations
 
-from typing import Optional
 
 from .schemas import BuildingType, Certainty, ConfirmedMap, ScoutResult
 
@@ -50,7 +49,7 @@ def version_number(map_version: str) -> int:
 
 
 def to_battle_confirmed_map(
-    cm: ConfirmedMap, map_version: Optional[int] = None, scale_fields: Optional[bool] = None
+    cm: ConfirmedMap, map_version: int | None = None, scale_fields: bool | None = None
 ) -> dict:
     """Shape of backend.battle.schemas.ConfirmedMap. Pass `map_version` if the frontend keeps its own counter.
 

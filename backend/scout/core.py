@@ -9,7 +9,7 @@ import statistics
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterable, Optional
+from collections.abc import Iterable
 
 from .schemas import (
     PRIORITY_TYPES,
@@ -99,7 +99,7 @@ def gamedata_source() -> str:
     return f"{g['source']}@{g['commit'][:12]}"
 
 
-def normalise_box(raw: RawDetection, width: int, height: int) -> Optional[tuple[float, float, float, float]]:
+def normalise_box(raw: RawDetection, width: int, height: int) -> tuple[float, float, float, float] | None:
     x0 = min(max(raw.x0 / width, 0.0), 1.0)
     y0 = min(max(raw.y0 / height, 0.0), 1.0)
     x1 = min(max(raw.x1 / width, 0.0), 1.0)
@@ -131,7 +131,7 @@ def assign_ids(items: list[tuple[BuildingType, tuple[float, float, float, float]
 
 def range_for(
     building_type: BuildingType, calibration: Calibration, width: int, height: int
-) -> Optional[RangeInfo]:
+) -> RangeInfo | None:
     """Verified range in tiles from pinned data. Normalised radii only when calibrated.
 
     Calibration: tile_px = on-screen width of one tile diamond (corner to corner);
@@ -217,14 +217,14 @@ def sanity_warnings(markers: list[Detection], th: EnemyTownHall) -> list[str]:
     return warnings
 
 
-def footprint_tiles(t: BuildingType) -> Optional[int]:
+def footprint_tiles(t: BuildingType) -> int | None:
     if t in EXTRA_FOOTPRINT:
         return EXTRA_FOOTPRINT[t]
     gid = GAMEDATA_ID.get(t)
     return int(load_gamedata()["defenses"][gid]["size"].split("x")[0]) if gid else None
 
 
-def estimate_scale(markers: Iterable[Detection], width: int) -> Optional[Calibration]:
+def estimate_scale(markers: Iterable[Detection], width: int) -> Calibration | None:
     """Approximate on-screen tile width = median(box width px / footprint tiles).
 
     Measured on 13 real TH13 scans: per-image spread (MAD/median) 9-14%. Boxes hug the drawn
@@ -247,7 +247,7 @@ def estimate_scale(markers: Iterable[Detection], width: int) -> Optional[Calibra
     )
 
 
-def scale_warning(cal: Calibration) -> Optional[str]:
+def scale_warning(cal: Calibration) -> str | None:
     if cal.calibrated:
         return None
     if cal.estimated and cal.tile_px:
@@ -261,9 +261,9 @@ def build_result(
     width: int,
     height: int,
     image_sha256: str,
-    model: Optional[ModelInfo],
+    model: ModelInfo | None,
     mode: str = "model",
-    calibration: Optional[Calibration] = None,
+    calibration: Calibration | None = None,
 ) -> ScoutResult:
     calibration = calibration or Calibration()
     kept: list[tuple[BuildingType, tuple, RawDetection]] = []
@@ -287,7 +287,7 @@ def build_result(
             priority=t in PRIORITY_TYPES,
             range=range_for(t, calibration, width, height),
         )
-        for i, (t, b, r) in zip(ids, kept)
+        for i, (t, b, r) in zip(ids, kept, strict=True)
     ]
     dets.sort(key=lambda d: d.id)
     th_dets = sorted((d for d in dets if d.building_type == BuildingType.town_hall), key=lambda d: -(d.confidence or 0))

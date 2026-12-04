@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Iterable, Optional
+from collections.abc import Iterable
 
 from . import gamedata
 from .schemas import Job, Resources, Schedule, VillageSnapshot, WarWindow
@@ -106,8 +106,8 @@ def plan(
         free_at, name, wtype = workers.pop(0)
         if free_at >= horizon_end or counts[name] >= MAX_JOBS_PER_WORKER:
             continue
-        chosen: Optional[Candidate] = None
-        unaffordable: Optional[Candidate] = None
+        chosen: Candidate | None = None
+        unaffordable: Candidate | None = None
         for c in pool:
             if c.target in used or gamedata.item(c.item)["worker"] != wtype:
                 continue

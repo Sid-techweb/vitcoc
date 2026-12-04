@@ -8,7 +8,7 @@ Errors are explicit: an unavailable model is a 503 with a visible message, never
 from __future__ import annotations
 
 import os
-from typing import Callable
+from collections.abc import Callable
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
@@ -42,9 +42,9 @@ def _run(factory: Callable[[], LLMClient], req: PlanRequest, plan=None) -> Battl
     try:
         return run_pipeline(factory(), req, existing_plan=plan)
     except ModelOutputInvalid as exc:
-        raise HTTPException(status_code=502, detail={"error": "model_output_invalid", "message": str(exc)})
+        raise HTTPException(status_code=502, detail={"error": "model_output_invalid", "message": str(exc)}) from exc
     except LLMUnavailable as exc:
-        raise HTTPException(status_code=503, detail={"error": "model_unavailable", "message": str(exc)})
+        raise HTTPException(status_code=503, detail={"error": "model_unavailable", "message": str(exc)}) from exc
 
 
 @router.get("/status")
