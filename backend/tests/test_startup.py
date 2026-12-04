@@ -26,3 +26,12 @@ def test_missing_detector_keeps_battle_available_and_logs(monkeypatch, caplog):
 
 def test_all_agent_routers_are_registered():
     assert {"/api/battle/plan", "/api/village/plan", "/api/scout/scan"} <= set(app.openapi()["paths"])
+
+
+def test_security_headers_are_set():
+    response = TestClient(app).get("/api/health")
+    assert response.status_code == 200
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["referrer-policy"] == "strict-origin-when-cross-origin"
+    assert response.headers["permissions-policy"] == "camera=(), microphone=(), geolocation=()"

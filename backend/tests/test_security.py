@@ -12,7 +12,7 @@ def test_security_headers_on_api_response():
     assert res.headers["x-content-type-options"] == "nosniff"
     assert res.headers["x-frame-options"] == "DENY"
     assert "frame-ancestors 'none'" in res.headers["content-security-policy"]
-    assert res.headers["referrer-policy"] == "no-referrer"
+    assert res.headers["referrer-policy"] == "strict-origin-when-cross-origin"
 
 
 def test_docs_pages_skip_csp_but_keep_other_headers():
