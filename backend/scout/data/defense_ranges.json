@@ -1,0 +1,314 @@
+{
+  "source": "https://github.com/chiefpansancolt/clash-of-clans-data",
+  "licence": "MIT",
+  "commit": "7afaa0375e5865c04021836a3a4192ffcfea092d",
+  "files": [
+    "data/home/defenses/air-defense.json",
+    "data/home/defenses/air-sweeper.json",
+    "data/home/defenses/bomb-tower.json",
+    "data/home/defenses/cannon.json",
+    "data/home/defenses/eagle-artillery.json",
+    "data/home/defenses/inferno-tower.json",
+    "data/home/defenses/mortar.json",
+    "data/home/defenses/scattershot.json",
+    "data/home/defenses/wizard-tower.json",
+    "data/home/defenses/x-bow.json"
+  ],
+  "units": "tiles",
+  "defenses": {
+    "air-defense": {
+      "name": "Air Defense",
+      "size": "3x3",
+      "target_type": "air",
+      "modes": {
+        "normal": {
+          "range": 10
+        }
+      },
+      "max_level_per_th": {
+        "4": 2,
+        "5": 3,
+        "6": 4,
+        "7": 5,
+        "8": 6,
+        "9": 7,
+        "10": 8,
+        "11": 9,
+        "12": 10,
+        "13": 11
+      },
+      "count_per_th": {
+        "4": 1,
+        "5": 1,
+        "6": 2,
+        "7": 3,
+        "8": 3,
+        "9": 4,
+        "10": 4,
+        "11": 4,
+        "12": 4,
+        "13": 4
+      }
+    },
+    "air-sweeper": {
+      "name": "Air Sweeper",
+      "size": "2x2",
+      "target_type": "air",
+      "modes": {
+        "normal": {
+          "range": 15
+        }
+      },
+      "max_level_per_th": {
+        "6": 2,
+        "7": 3,
+        "8": 4,
+        "9": 5,
+        "10": 6,
+        "11": 7,
+        "12": 7,
+        "13": 7
+      },
+      "count_per_th": {
+        "6": 1,
+        "7": 1,
+        "8": 1,
+        "9": 2,
+        "10": 2,
+        "11": 2,
+        "12": 2,
+        "13": 2
+      }
+    },
+    "bomb-tower": {
+      "name": "Bomb Tower",
+      "size": "3x3",
+      "target_type": "ground",
+      "modes": {
+        "normal": {
+          "range": 6
+        }
+      },
+      "max_level_per_th": {
+        "8": 2,
+        "9": 3,
+        "10": 4,
+        "11": 6,
+        "12": 7,
+        "13": 8
+      },
+      "count_per_th": {
+        "8": 1,
+        "9": 1,
+        "10": 2,
+        "11": 2,
+        "12": 2,
+        "13": 2
+      }
+    },
+    "cannon": {
+      "name": "Cannon",
+      "size": "3x3",
+      "target_type": "ground",
+      "modes": {
+        "normal": {
+          "range": 9
+        },
+        "gearedUpBurst": {
+          "range": 7
+        }
+      },
+      "max_level_per_th": {
+        "1": 2,
+        "2": 3,
+        "3": 4,
+        "4": 5,
+        "5": 6,
+        "6": 7,
+        "7": 8,
+        "8": 10,
+        "9": 11,
+        "10": 13,
+        "11": 15,
+        "12": 17,
+        "13": 19
+      },
+      "count_per_th": {
+        "1": 2,
+        "2": 2,
+        "3": 2,
+        "4": 2,
+        "5": 3,
+        "6": 3,
+        "7": 5,
+        "8": 5,
+        "9": 5,
+        "10": 6,
+        "11": 7,
+        "12": 7,
+        "13": 7
+      }
+    },
+    "eagle-artillery": {
+      "name": "Eagle Artillery",
+      "size": "4x4",
+      "target_type": "both",
+      "modes": {
+        "normal": {
+          "range": 50,
+          "minRange": 7
+        }
+      },
+      "max_level_per_th": {
+        "11": 2,
+        "12": 3,
+        "13": 4
+      },
+      "count_per_th": {
+        "11": 1,
+        "12": 1,
+        "13": 1
+      }
+    },
+    "inferno-tower": {
+      "name": "Inferno Tower",
+      "size": "2x2",
+      "target_type": "both",
+      "modes": {
+        "normal": {
+          "range": 9
+        },
+        "multiTarget": {
+          "range": 10
+        }
+      },
+      "max_level_per_th": {
+        "10": 3,
+        "11": 5,
+        "12": 6,
+        "13": 7
+      },
+      "count_per_th": {
+        "10": 2,
+        "11": 2,
+        "12": 3,
+        "13": 3
+      }
+    },
+    "mortar": {
+      "name": "Mortar",
+      "size": "3x3",
+      "target_type": "ground",
+      "modes": {
+        "normal": {
+          "range": 11
+        },
+        "gearedUpBurst": {
+          "range": 11
+        }
+      },
+      "max_level_per_th": {
+        "3": 1,
+        "4": 2,
+        "5": 3,
+        "6": 4,
+        "7": 5,
+        "8": 6,
+        "9": 7,
+        "10": 8,
+        "11": 10,
+        "12": 12,
+        "13": 13
+      },
+      "count_per_th": {
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 2,
+        "7": 3,
+        "8": 4,
+        "9": 4,
+        "10": 4,
+        "11": 4,
+        "12": 4,
+        "13": 4
+      }
+    },
+    "scattershot": {
+      "name": "Scattershot",
+      "size": "3x3",
+      "target_type": "both",
+      "modes": {
+        "normal": {
+          "range": 10,
+          "minRange": 3
+        }
+      },
+      "max_level_per_th": {
+        "13": 2
+      },
+      "count_per_th": {
+        "13": 2
+      }
+    },
+    "wizard-tower": {
+      "name": "Wizard Tower",
+      "size": "3x3",
+      "target_type": "both",
+      "modes": {
+        "normal": {
+          "range": 7
+        }
+      },
+      "max_level_per_th": {
+        "5": 2,
+        "6": 3,
+        "7": 4,
+        "8": 6,
+        "9": 7,
+        "10": 9,
+        "11": 10,
+        "12": 11,
+        "13": 13
+      },
+      "count_per_th": {
+        "5": 1,
+        "6": 2,
+        "7": 2,
+        "8": 3,
+        "9": 4,
+        "10": 4,
+        "11": 5,
+        "12": 5,
+        "13": 5
+      }
+    },
+    "x-bow": {
+      "name": "X-Bow",
+      "size": "4x4",
+      "target_type": "both",
+      "modes": {
+        "normal": {
+          "range": 14
+        },
+        "airAndGround": {
+          "range": 11.5
+        }
+      },
+      "max_level_per_th": {
+        "9": 3,
+        "10": 4,
+        "11": 5,
+        "12": 6,
+        "13": 8
+      },
+      "count_per_th": {
+        "9": 2,
+        "10": 3,
+        "11": 4,
+        "12": 4,
+        "13": 4
+      }
+    }
+  }
+}
