@@ -11,7 +11,8 @@ starts upgrades or spends resources in the game.
 | POST | `/api/village/plan` | `{snapshot, war, horizon_hours?, confirmed_job_ids?, previous?}` | `PlanResult` |
 | POST | `/api/village/plan/shared` | same | `backend/contracts.py::VillageReview` shape |
 | POST | `/api/village/review` | `{snapshot, war, schedule}` | Chief Reviewer `Review` only |
-| GET | `/api/village/sample` | — | labelled sample TH12 snapshot + `war` + `war_earlier` |
+| POST | `/api/village/import` | `{export, resources, taken_at?, source?, army_focus?, builders?}` | `{snapshot, unmapped, notes}` |
+| GET | `/api/village/sample` | — | labelled sample TH12 snapshot, `war`, `war_earlier`, synthetic `export` |
 
 `previous` re-checks an existing schedule (e.g. after the war date moved): the reviewer runs on it first,
 and if anything blocks, one revision is planned and reviewed again. Naive timestamps are rejected (422).
@@ -22,6 +23,15 @@ and if anything blocks, one revision is planned and reviewed again. Naive timest
 `lab {level, busy_until, busy_with}`, `buildings[{id, item, level}]`, `research {unit: level}`,
 `heroes[{item, level, upgrading_until, marked_unavailable}]`, `army_focus[]`, `manual_fields[]`.
 Item ids are the pinned game-data ids (`air-defense`, `archer-queen`, `balloon`, …).
+
+## Import from the in-game export (`importer.py`)
+Settings → More Settings → Data Export JSON. Entries `{data, lvl, cnt?, timer?}` are mapped by the
+pinned data's `dataId` (Town Hall = 1000001); `cnt` expands into instances (`air-defense#1..4`); `timer`
+means "upgrading now": building/hero timers occupy builders (earliest-free first), unit/spell/siege timers
+occupy the Laboratory, hero timers set `upgrading_until`. Snapshot time = export `timestamp` (UTC).
+The export has **no resource balances**, so `resources` is always entered by the player and listed in
+`manual_fields`. Unknown ids (pets, crafted defenses, new items) are returned in `unmapped`, never guessed;
+Town Hall above 12 is refused. Sample: `fixtures/export_th12_synthetic.json` (synthetic, not a real account).
 
 ## Upgrade & Economy Agent (`planner.py`)
 - Builders and the Laboratory are scheduled independently, each from the moment it is free.

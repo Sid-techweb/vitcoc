@@ -61,7 +61,7 @@ def convert(folder: str, d: dict) -> dict:
         if kind == "hero" and row["hero_hall"] > 7:  # hall 7 = TH13
             continue
         rows.append(row)
-    item = {"name": d["name"], "kind": kind, "category": folder,
+    item = {"name": d["name"], "kind": kind, "category": folder, "data_id": d.get("dataId"),
             "worker": "lab" if kind == "research" else "builder", "levels": rows}
     if d.get("availablePerTownHall"):
         item["count_per_th"] = {str(x["townHallLevel"]): x["count"] for x in d["availablePerTownHall"]

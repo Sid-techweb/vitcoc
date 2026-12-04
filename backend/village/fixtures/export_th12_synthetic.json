@@ -1,0 +1,99 @@
+{
+  "_note": "SYNTHETIC sample in the in-game Data Export format. Not a real player account.",
+  "tag": "#SAMPLE0",
+  "timestamp": 1796355000,
+  "buildings": [
+    {
+      "data": 1000001,
+      "lvl": 12
+    },
+    {
+      "data": 1000015,
+      "lvl": 1,
+      "cnt": 2
+    },
+    {
+      "data": 1000007,
+      "lvl": 10
+    },
+    {
+      "data": 1000071,
+      "lvl": 6
+    },
+    {
+      "data": 1000012,
+      "lvl": 9,
+      "cnt": 4
+    },
+    {
+      "data": 1000027,
+      "lvl": 5,
+      "cnt": 3
+    },
+    {
+      "data": 1000021,
+      "lvl": 5,
+      "cnt": 2
+    },
+    {
+      "data": 1000021,
+      "lvl": 5,
+      "timer": 10800
+    },
+    {
+      "data": 1000000,
+      "lvl": 9,
+      "cnt": 4
+    },
+    {
+      "data": 1000014,
+      "lvl": 7,
+      "timer": 10800
+    }
+  ],
+  "units": [
+    {
+      "data": 4000005,
+      "lvl": 7
+    },
+    {
+      "data": 4000017,
+      "lvl": 4
+    }
+  ],
+  "spells": [
+    {
+      "data": 26000005,
+      "lvl": 6
+    },
+    {
+      "data": 26000000,
+      "lvl": 8
+    },
+    {
+      "data": 26000002,
+      "lvl": 5
+    }
+  ],
+  "siege_machines": [],
+  "heroes": [
+    {
+      "data": 28000000,
+      "lvl": 60
+    },
+    {
+      "data": 28000001,
+      "lvl": 60
+    },
+    {
+      "data": 28000002,
+      "lvl": 30
+    }
+  ],
+  "pets": [
+    {
+      "data": 73000000,
+      "lvl": 5
+    }
+  ]
+}

@@ -41,3 +41,16 @@ def test_naive_timestamp_rejected(client):
     sample = client.get("/api/village/sample").json()
     war = {"start": "2026-12-10T18:00:00", "end": "2026-12-11T18:00:00"}
     assert client.post("/api/village/plan", json={"snapshot": sample["snapshot"], "war": war}).status_code == 422
+
+
+def test_import_route(client):
+    sample = client.get("/api/village/sample").json()
+    res = {"gold": 5500000, "elixir": 9000000, "dark_elixir": 120000}
+    r = client.post("/api/village/import", json={"export": sample["export"], "resources": res, "source": "sample"})
+    assert r.status_code == 200, r.text
+    snap = r.json()["snapshot"]
+    assert snap["town_hall"] == 12 and r.json()["unmapped"]
+    plan = client.post("/api/village/plan", json={"snapshot": snap, "war": sample["war"]})
+    assert plan.json()["status"] == "approved"
+    bad = dict(sample["export"], buildings=[])
+    assert client.post("/api/village/import", json={"export": bad, "resources": res}).status_code == 422
