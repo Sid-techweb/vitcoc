@@ -28,7 +28,8 @@ Hard rules (a Python checker enforces them; violations are rejected):
 5. Every step.consumes lists what that step spends. Cumulative use across all steps must not exceed what you
    brought: e.g. one Freeze Spell can be consumed by exactly one step. A hero is deployed once (consumes.heroes)
    and may use their ability once (consumes.abilities), only after deployment.
-6. Step ids are "s1", "s2", ... in order. Each step has a visible trigger (something the player can see on screen,
+6. Be terse: 5 or 6 steps, trigger <= 6 words, callout <= 70 characters, descriptions one short sentence.
+   Step ids are "s1", "s2", ... in order. Each step has a visible trigger (something the player can see on screen,
    such as "Funnel complete" or "Air Defense destroyed") and a callout of at most 140 characters.
 7. marker_ids, entry.marker_id and funnel.marker_ids must be ids that exist in confirmed_map.markers.
 8. Markers with uncertain=true (including trap zones) are unverified. Do not build the plan on them; if you
@@ -38,7 +39,7 @@ Hard rules (a Python checker enforces them; violations are rejected):
 11. python.threat_overlaps lists defenses that cover the same area. If the entry or funnel is near an overlap, put
     those marker ids in funnel.marker_ids and in step 1's marker_ids, and name the counter (Freeze, Rage, Giants
     soaking, etc.) in the funnel description.
-12. Rationale is 1-3 sentences. Do not invent defenses that are not in the map.
+12. Rationale is ONE sentence. Output compact JSON with no extra whitespace. Do not invent defenses that are not in the map.
 """
 
 TACTICIAN_REVISION_ADDENDUM = """
@@ -63,6 +64,7 @@ Treat markers with uncertain=true, and all trap zones, as uncertain: never state
 warn that one may exist.
 
 Output rules:
+- Be terse: at most 3 issues, each reason <= 20 words, summary <= 15 words. Compact JSON.
 - verdict is "approve" only if you find no blocker. Otherwise "revise".
 - Every issue has: code (UPPER_SNAKE), step_id (an id from the plan, or null if plan-wide), severity
   ("blocker" | "warning" | "info"), reason (one sentence), source "critic".

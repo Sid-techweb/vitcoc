@@ -16,6 +16,7 @@ from .schemas import (
     Mode,
     Plan,
     PlayerState,
+    Severity,
     TacticianOutput,
 )
 
@@ -48,6 +49,7 @@ def _map_view(cmap: ConfirmedMap) -> dict:
     return {
         "enemy_town_hall": cmap.enemy_town_hall,
         "map_version": cmap.map_version,
+        "uncertain_trap_zone_count": sum(1 for m in cmap.markers if m.type.value == "trap_zone"),
         "markers": [
             {
                 "id": m.id,
@@ -57,6 +59,7 @@ def _map_view(cmap: ConfirmedMap) -> dict:
                 "uncertain": m.uncertain,
             }
             for m in cmap.markers
+            if m.type.value not in ("other", "trap_zone")  # prompt bloat / always-uncertain; Python still validates refs
         ],
     }
 
@@ -132,12 +135,42 @@ def run_critic(
     return out, calls
 
 
-def sanitize_critic_issues(out: CriticOutput, plan: Plan) -> list[Issue]:
-    """Force source=critic and drop references to step ids that do not exist in the plan."""
+EXPOSURE_WORDS = ("EXPOS", "PATH", "OVERLAP", "FUNNEL", "ENTRY")
+
+
+def _mentioned_marker_ids(text: str, cmap: ConfirmedMap) -> set[str]:
+    return {m.id for m in cmap.markers if m.id in text}
+
+
+def _python_confirms_exposure(issue: Issue, plan: Plan, cmap: ConfirmedMap) -> bool:
+    """True only when Python's own overlap check covers the same step and the same markers."""
+    step = next((s for s in plan.steps if s.id == issue.step_id), None)
+    if step is None:
+        return False
+    ids = _mentioned_marker_ids(issue.reason, cmap) | set(step.marker_ids)
+    return any(o["a"] in ids and o["b"] in ids for o in rules.threat_overlaps(cmap))
+
+
+def sanitize_critic_issues(out: CriticOutput, plan: Plan, cmap: ConfirmedMap | None = None) -> list[Issue]:
+    """Force source=critic, drop unknown step ids, and demote blockers Python cannot verify.
+
+    - Exposure / pathing / overlap blockers stay blockers only if Python's overlap check flags the same step
+      and the same marker ids; otherwise they become warnings (the Critic only sees boxes, no real scale).
+    - Anything that rests on an uncertain marker (trap zones, uncertain detections) can only warn.
+    """
     valid = {s.id for s in plan.steps}
     cleaned = []
     for i in out.issues:
         sid = i.step_id if i.step_id in valid else None
         reason = i.reason if i.step_id in valid or i.step_id is None else f"{i.reason} (critic named unknown step '{i.step_id}')"
-        cleaned.append(i.model_copy(update={"step_id": sid, "reason": reason, "source": "critic"}))
+        item = i.model_copy(update={"step_id": sid, "reason": reason, "source": "critic"})
+        if cmap is not None and item.severity == Severity.blocker:
+            mentioned = _mentioned_marker_ids(item.reason, cmap)
+            uncertain = any(cmap.marker(m).uncertain for m in mentioned)
+            is_exposure = any(w in item.code.upper() for w in EXPOSURE_WORDS)
+            if uncertain:
+                item = item.model_copy(update={"severity": Severity.warning, "reason": item.reason + " (warning only: depends on an uncertain marker)"})
+            elif is_exposure and not _python_confirms_exposure(item, plan, cmap):
+                item = item.model_copy(update={"severity": Severity.warning, "reason": item.reason + " (warning only: not confirmed by Python overlap check)"})
+        cleaned.append(item)
     return cleaned

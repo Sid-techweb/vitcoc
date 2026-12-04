@@ -55,7 +55,7 @@ def main() -> None:
         if res.status == "blocked":
             print(f"   blocker: {res.blocker_reason}")
         print(f"run {i + 1} [{label}] model={os.environ.get('LLM_MODEL') if label == 'REAL MODEL' else 'fixture'} status={res.status} revisions={res.revision_count} calls={t.model_calls} "
-              f"total={t.total_ms}ms critic={t.critic_ms}ms revision={t.revision_ms}ms rate_limit_wait={getattr(client, 'rate_limit_wait_s', 0):.1f}s")
+              f"total={t.total_ms}ms critic={t.critic_ms}ms revision={t.revision_ms}ms rate_limit_wait={getattr(client, 'rate_limit_wait_s', 0):.1f}s out_tokens={getattr(client, 'output_tokens', 0)}")
     print(f"{label}: median total {statistics.median(totals)} ms over {runs} runs; model={os.environ.get('LLM_MODEL') or 'n/a'}")
 
 

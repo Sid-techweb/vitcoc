@@ -29,7 +29,7 @@ def _evaluate(llm: LLMClient, req: PlanRequest, plan: Plan, label: str, skip_cri
         out, calls = run_critic(llm, req.mode, req.confirmed_map, req.player, plan, py_issues)
         secs = time.perf_counter() - t0
         verdict, summary = out.verdict, out.summary
-        critic_issues = sanitize_critic_issues(out, plan)
+        critic_issues = sanitize_critic_issues(out, plan, req.confirmed_map)
     issues = py_issues + critic_issues
     if verdict == "revise" and not rules.blockers(issues):
         issues.append(

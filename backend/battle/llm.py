@@ -55,7 +55,7 @@ def _extract_json(text: str) -> dict:
 
 MAX_RATE_RETRIES = 3
 # Explicit caps: Groq reserves max_tokens against the output-tokens-per-minute quota (OTPM).
-MAX_TOKENS = {"tactician": 900, "revision": 900, "critic": 350}
+MAX_TOKENS = {"tactician": 800, "revision": 800, "critic": 300}
 _RETRY_IN = re.compile(r"try again in ([0-9.]+)s", re.IGNORECASE)
 
 
@@ -73,6 +73,7 @@ def _retry_after_s(resp: httpx.Response) -> float:
 class GroqClient:
     source = "model"
     rate_limit_wait_s = 0.0
+    output_tokens = 0
 
     def __init__(self, api_key: str | None = None, model: str | None = None, timeout_s: float | None = None,
                  transport: httpx.BaseTransport | None = None):
@@ -112,7 +113,9 @@ class GroqClient:
             # Do not echo headers or the key; the body of an error response is safe and useful.
             raise LLMUnavailable(f"GroqCloud returned HTTP {resp.status_code}: {resp.text[:300]}")
         try:
-            content = resp.json()["choices"][0]["message"]["content"]
+            body = resp.json()
+            self.output_tokens += int((body.get("usage") or {}).get("completion_tokens", 0))
+            content = body["choices"][0]["message"]["content"]
             return _extract_json(content)
         except (KeyError, IndexError, ValueError, json.JSONDecodeError) as exc:
             raise LLMUnavailable("GroqCloud returned a response that is not valid JSON.") from exc

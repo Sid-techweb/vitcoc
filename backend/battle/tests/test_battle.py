@@ -439,3 +439,47 @@ def test_groq_gives_up_after_repeated_rate_limits(monkeypatch):
     monkeypatch.setattr(llm_mod.time, "sleep", lambda s: None)
     with pytest.raises(LLMUnavailable, match="429"):
         _groq(lambda r: httpx.Response(429, text="slow down")).complete_json("critic", "s", "u")
+
+
+# ------------------------------------------------------------------ exposure only blocks when Python confirms
+
+
+def _critic(code, step, reason, severity="blocker"):
+    return CriticOutput.model_validate({"verdict": "revise", "issues": [{"code": code, "step_id": step, "severity": severity, "reason": reason, "source": "critic"}]})
+
+
+def test_unconfirmed_exposure_blocker_becomes_warning():
+    cm = ConfirmedMap.model_validate(load("confirmed_map.json"))
+    out = _critic("FUNNEL_EXPOSURE", "s1", "Funnel exposed to m_ad3 near the town hall.")
+    issue = sanitize_critic_issues(out, plan("plan_queen.json"), cm)[0]
+    assert issue.severity == Severity.warning and issue.step_id == "s1" and "not confirmed by Python" in issue.reason
+
+
+def test_python_confirmed_exposure_stays_blocker():
+    cm = load("confirmed_map.json")
+    for m in cm["markers"]:  # put m_inf1 and m_ad1 within the overlap radius
+        if m["id"] == "m_inf1":
+            m["box"] = [0.24, 0.38, 0.30, 0.42]
+        if m["id"] == "m_ad1":
+            m["box"] = [0.18, 0.40, 0.24, 0.44]
+    cm = ConfirmedMap.model_validate(cm)
+    out = _critic("ENTRY_EXPOSURE", "s1", "Entry exposed to m_inf1 and m_ad1.")
+    assert sanitize_critic_issues(out, plan("plan_queen.json"), cm)[0].severity == Severity.blocker
+
+
+def test_uncertain_marker_issue_can_only_warn():
+    cm = ConfirmedMap.model_validate(load("confirmed_map.json"))
+    out = _critic("ROUTE_UNSAFE", "s1", "Hidden trap at m_trap1 blocks the route.")
+    assert sanitize_critic_issues(out, plan("plan_queen.json"), cm)[0].severity == Severity.warning
+
+
+def test_non_exposure_critic_blocker_is_kept():
+    cm = ConfirmedMap.model_validate(load("confirmed_map.json"))
+    out = _critic("TRIGGER_NOT_VISIBLE", "s2", "Trigger cannot be seen by the player.")
+    assert sanitize_critic_issues(out, plan("plan_queen.json"), cm)[0].severity == Severity.blocker
+
+
+def test_python_blockers_unaffected_by_demotion():
+    llm = ScriptedLLM({"critic": [CRITIC_OK], "revision": [{"plan": load("plan_queen.json")}]})
+    res = run_pipeline(llm, base_request(queen_available=False), existing_plan=plan("plan_queen.json"))
+    assert res.status == "blocked"

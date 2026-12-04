@@ -43,6 +43,7 @@ class Marker(Strict):
     confidence: float | None = Field(default=None, ge=0, le=1)
     uncertain: bool = False
     player_edited: bool = False
+    range_tiles: float | None = Field(default=None, gt=0)  # verified range in tiles (pinned game data), optional
 
     @field_validator("box")
     @classmethod
@@ -72,6 +73,7 @@ class ConfirmedMap(Strict):
     enemy_town_hall: int = Field(ge=1, le=18)
     markers: list[Marker]
     map_version: int = Field(default=1, ge=1)
+    tile_px: float | None = Field(default=None, gt=0)  # estimated screen px per tile (calibration), optional
 
     @model_validator(mode="after")
     def _unique_ids(self):
