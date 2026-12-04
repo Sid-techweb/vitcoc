@@ -16,6 +16,7 @@ from .agents import ModelOutputInvalid
 from .llm import LLMClient, LLMUnavailable, build_default_client
 from .pipeline import run_pipeline
 from .schemas import BattleResponse, PlanRequest, ReviewRequest
+from .town_hall_defaults import player_state_for_town_hall
 from .village_adapter import PlayerStateIncomplete, VillagePlayer, player_state_from_village
 
 router = APIRouter(prefix="/api/battle", tags=["battle"])
@@ -40,8 +41,10 @@ def status() -> dict:
     """Reports configuration state only. Never returns the key."""
     return {
         "fixture_mode": os.environ.get("BATTLE_FIXTURE_MODE") == "1",
-        "model_configured": bool(os.environ.get("GROQ_API_KEY")) and bool(os.environ.get("LLM_MODEL")),
+        "model_configured": bool(os.environ.get("GROQ_API_KEY") or os.environ.get("LLM_BASE_URL"))
+        and bool(os.environ.get("LLM_MODEL")),
         "model": os.environ.get("LLM_MODEL") or None,
+        "server": "local" if os.environ.get("LLM_BASE_URL") else "groq",
     }
 
 
@@ -75,3 +78,13 @@ def player_from_village(body: dict) -> VillagePlayer:
         raise HTTPException(422, {"missing": exc.missing}) from exc
     except (KeyError, ValueError, TypeError) as exc:
         raise HTTPException(422, f"invalid snapshot: {exc}") from exc
+
+
+@router.get("/player-for-town-hall/{town_hall}", response_model=VillagePlayer)
+def player_for_town_hall(town_hall: int) -> VillagePlayer:
+    """Default attacker state for a Town Hall (TH1-TH12): the troops, spells, heroes and capacity that Town Hall can
+    field, from the pinned game data. An assumption, not a real account; the response notes say so."""
+    try:
+        return player_state_for_town_hall(town_hall)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc

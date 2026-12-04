@@ -33,11 +33,14 @@ export default function BattleRoom() {
   const [map, setMap] = useState(() => format(sample.confirmed_map));
   const [player, setPlayer] = useState(() => format(sample.player));
   const [mode, setMode] = useState("prep");
+  const [townHall, setTownHall] = useState("sample");
+  const [armyNotes, setArmyNotes] = useState<string[]>([]);
   const [result, setResult] = useState<BattleResult>();
   // Retain the candidate for re-review without carrying forward its approval.
   const candidate = useRef<BattleResult["plan"] | undefined>(undefined);
   const version = useRef(0);
   const pending = useRef<AbortController | undefined>(undefined);
+  const resultsRef = useRef<HTMLElement>(null);
   const [canReview, setCanReview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -45,6 +48,7 @@ export default function BattleRoom() {
   const [scoutPending, setScoutPending] = useState(false);
 
   useEffect(() => () => pending.current?.abort(), []);
+  useEffect(() => { if (result) resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [result]);
 
   function invalidate() {
     pending.current?.abort();
@@ -54,6 +58,21 @@ export default function BattleRoom() {
     setError("");
     setBusy(false);
     return version.current;
+  }
+
+  async function chooseTownHall(value: string) {
+    invalidate();
+    setTownHall(value);
+    if (value === "sample") { setPlayer(format(sample.player)); setArmyNotes([]); return; }
+    try {
+      const response = await fetch("/api/battle/player-for-town-hall/" + value);
+      const data = await response.json();
+      if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Could not load Town Hall " + value + ".");
+      setPlayer(format(data.player));
+      setArmyNotes(data.notes);
+    } catch (cause) {
+      setError((cause as Error).message);
+    }
   }
 
   function removeQueen() {
@@ -126,6 +145,11 @@ export default function BattleRoom() {
       }}
       onSample={() => { invalidate(); setMap(format(sample.confirmed_map)); setScoutPending(false); }}/>
     </div><section className="strategy-panel" aria-label="Attack preparation"><div className="panel-heading"><span className="panel-icon" aria-hidden="true">⚔</span><div><p className="eyebrow">YOUR ATTACK, REFINED</p><h2>Forge your strategy</h2></div></div><p className="panel-description">Choose your mode, check your army, and let the Tactician and Critic build your battle plan.</p>
+    <label>Your Town Hall <select value={townHall} onChange={event => void chooseTownHall(event.target.value)}>
+      <option value="sample">Sample player (Town Hall 12)</option>
+      {Array.from({ length: 12 }, (_, index) => index + 1).map(level => <option key={level} value={level}>Town Hall {level}</option>)}
+    </select></label>
+    {armyNotes.length > 0 && <small role="note">{armyNotes[0]} {armyNotes[1]}</small>}
     <label>Planning mode <select value={mode} onChange={event => { invalidate(); setMode(event.target.value); }}>
       <option value="prep">War prep</option>
       <option value="live">Live inventory</option>
@@ -145,9 +169,10 @@ export default function BattleRoom() {
     <p className="latency-note">Good strategy takes a moment. Allow around 11 seconds; repeated free-tier requests can take 40 seconds or more.</p>
     {busy && <p role="status" className="loading-message">The war council is reviewing your plan…</p>}
     {error && <p role="alert">{error}</p>}
+    {result && !busy && <p role="status" className="loading-message">{result.status === "approved" ? "✓ Plan ready — see your attack blueprint below." : "Plan blocked — see the details below."}</p>}
     </section>
     {!result && <div className="empty-plan"><span aria-hidden="true">◇</span><div><h3>Your next victory starts here</h3><p>Generate a plan to reveal your attack blueprint, army composition, and raid callouts.</p></div><small>AWAITING STRATEGY</small></div>}
-    {result && <section className="battle-results" aria-label="Battle review">
+    {result && <section className="battle-results" aria-label="Battle review" ref={resultsRef}>
       <p className="verdict">{result.status === "approved" ? "✓ Approved" : "Plan blocked"} · {result.output_source === "fixture" ? "Fixture output" : "Model output"}</p>
       {result.blocker_reason && <p>{result.blocker_reason}</p>}
       <Issues items={result.issues}/>

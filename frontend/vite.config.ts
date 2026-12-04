@@ -1,3 +1,11 @@
 import { defineConfig } from "vite";
-import tailwindcss from "@tailwindcss/vite";
-export default defineConfig({ plugins: [tailwindcss()], server: { proxy: { "/api": "http://127.0.0.1:8000" } } });
+import react from "@vitejs/plugin-react";
+
+const api = process.env.CLASH_API ?? "http://127.0.0.1:8000";
+
+export default defineConfig({
+  plugins: [react()],
+  server: { port: 5173, strictPort: true, proxy: { "/api": api } },
+  preview: { port: 4173, strictPort: true, proxy: { "/api": api } },
+  test: { environment: "jsdom", include: ["src/**/*.test.ts"], css: false },
+});

@@ -1,0 +1,72 @@
+.armycard {
+  display: grid;
+  gap: 0.7rem;
+}
+.armycard.is-empty {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+.armycard.is-empty .btn {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.armycard-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.armycard-units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.armycard-units li {
+  position: relative;
+  width: 58px;
+  height: 58px;
+}
+.armycard-units img {
+  width: 100%;
+  height: 100%;
+  border-radius: 9px;
+  border: 2px solid var(--outline);
+  object-fit: cover;
+}
+.ac-count {
+  position: absolute;
+  left: 4px;
+  top: 2px;
+  font: 0.95rem/1 var(--font-display);
+  color: #fff;
+  text-shadow: 0 1px 0 var(--outline), 0 0 4px #000;
+}
+.ac-level {
+  position: absolute;
+  left: 3px;
+  bottom: 3px;
+  min-width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  font: 0.75rem/1 var(--font-display);
+  color: #fff;
+  background: #3b2a7a;
+  border: 1.5px solid var(--outline);
+  border-radius: 5px;
+}
+.ac-cc {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  padding: 1px 4px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--sky);
+  border-radius: 4px;
+}

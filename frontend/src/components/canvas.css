@@ -1,0 +1,121 @@
+.tcanvas {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--ink-deep);
+  overflow: hidden;
+  box-shadow: var(--shadow-panel);
+}
+.tcanvas.is-full {
+  border-radius: 0;
+}
+.tcanvas-view {
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16'%3E%3Cpath d='M0 8 16 0 32 8 16 16Z' fill='none' stroke='%23ffffff' stroke-opacity='.04'/%3E%3C/svg%3E"),
+    #0b141b;
+}
+.tcanvas-view:active {
+  cursor: grabbing;
+}
+.tcanvas-view:focus-visible {
+  outline-offset: -3px;
+}
+.tcanvas-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.tcanvas-stage img {
+  display: block;
+  max-width: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  box-shadow: 0 0 0 1px #ffffff14, 0 20px 50px -20px #000;
+}
+.tcanvas-overlay {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.tcanvas-status {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+}
+.tcanvas-status > * {
+  pointer-events: auto;
+}
+.tcanvas-failed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #ffc9c4;
+}
+.tcanvas-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.6rem;
+  border-top: 1px solid var(--line);
+  background: var(--slate);
+}
+.tool-group {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+.zoom-readout {
+  min-width: 3.4rem;
+  text-align: center;
+  font-weight: 600;
+  color: var(--mute);
+}
+.tool-sep {
+  width: 1px;
+  height: 24px;
+  background: var(--line);
+  margin: 0 0.25rem;
+}
+.layer-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.3rem 0.65rem;
+  font: 600 0.85rem/1 var(--font-text);
+  color: var(--mute);
+  background: var(--ink-deep);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  cursor: pointer;
+}
+.layer-toggle[aria-pressed="true"] {
+  color: var(--parchment);
+  border-color: var(--line-strong);
+}
+.layer-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.layer-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}

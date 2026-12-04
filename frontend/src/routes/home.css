@@ -1,0 +1,247 @@
+.home {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 3.5rem 1.5rem 0;
+}
+.home-hero {
+  text-align: center;
+  margin-bottom: 2.6rem;
+  animation: rise 0.45s var(--ease) both;
+}
+.home-hero h1 {
+  font-size: clamp(2.5rem, 5.6vw, 4.4rem);
+  text-shadow: 0 3px 0 var(--outline), 0 10px 30px #0008;
+}
+.home-lead {
+  max-width: 58ch;
+  margin: 1rem auto 0;
+  color: var(--mute);
+  font-size: 1.1rem;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+.choice {
+  --tint: #3a1712;
+  --tint-2: #1a0d0b;
+  position: relative;
+  display: grid;
+  grid-template-rows: 280px auto;
+  color: var(--parchment);
+  text-decoration: none;
+  border: 2px solid var(--outline);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--slate);
+  box-shadow: inset 0 0 0 1px #ffffff12, 0 24px 48px -24px #000;
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  animation: rise 0.5s var(--ease) both;
+}
+.choice-build {
+  --tint: #173a1f;
+  --tint-2: #0c1d10;
+  animation-delay: 0.08s;
+}
+.choice:hover {
+  transform: translateY(-4px);
+  box-shadow: inset 0 0 0 2px var(--gold), 0 32px 60px -24px #000;
+}
+.choice:focus-visible {
+  outline-offset: 4px;
+  border-radius: 20px;
+}
+.choice-art {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 90% at 50% 100%, var(--tint) 0%, var(--tint-2) 60%, #0f1513 100%);
+  border-bottom: 2px solid var(--outline);
+}
+.choice-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cpath d='M0 12 24 0 48 12 24 24Z' fill='none' stroke='%23ffffff' stroke-opacity='.06'/%3E%3C/svg%3E");
+  mask-image: linear-gradient(to top, #000 10%, transparent 90%);
+  pointer-events: none;
+}
+.choice-art img {
+  position: absolute;
+  z-index: 1;
+  transition: transform 0.35s var(--ease);
+  filter: drop-shadow(0 10px 14px #000a);
+}
+
+/* attack art: a hand of troop cards over a defending cannon */
+.choice-attack .card-a,
+.choice-attack .card-b,
+.choice-attack .card-c {
+  width: 150px;
+  border-radius: 14px;
+  border: 3px solid var(--outline);
+  box-shadow: 0 0 0 2px #ffffff22 inset;
+}
+.choice-attack .card-a {
+  left: calc(50% - 175px);
+  top: 54px;
+  transform: rotate(-9deg);
+}
+.choice-attack .card-b {
+  left: calc(50% - 60px);
+  top: 34px;
+  width: 168px;
+  z-index: 2;
+  transform: rotate(3deg);
+}
+.choice-attack .card-c {
+  left: calc(50% + 78px);
+  top: 70px;
+  width: 112px;
+  transform: rotate(11deg);
+}
+.choice-attack .sprite-cannon {
+  width: 120px;
+  right: 6%;
+  bottom: 6px;
+  z-index: 0;
+  opacity: 0.85;
+}
+.choice-attack:hover .card-a {
+  transform: rotate(-13deg) translate(-8px, -6px);
+}
+.choice-attack:hover .card-b {
+  transform: rotate(1deg) translateY(-10px) scale(1.03);
+}
+.choice-attack:hover .card-c {
+  transform: rotate(15deg) translate(8px, -4px);
+}
+
+/* build art: TH7 behind a wall line, Air Defense on the flank */
+.choice-build .th {
+  width: 236px;
+  left: calc(50% - 118px);
+  top: 18px;
+}
+.choice-build .wall-row {
+  position: absolute;
+  z-index: 2;
+  left: calc(50% - 170px);
+  bottom: 10px;
+  width: 340px;
+  height: 80px;
+}
+.choice-build .wall-row img {
+  width: 62px;
+  left: calc(var(--i) * 54px);
+  bottom: calc(var(--i) * -1px + 8px);
+}
+.choice-build .sprite-ad {
+  width: 96px;
+  left: 7%;
+  bottom: 28px;
+  z-index: 0;
+  opacity: 0.9;
+}
+.choice-build:hover .th {
+  transform: translateY(-8px) scale(1.03);
+}
+
+.choice-body {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+  padding: 1.4rem 1.6rem 1.6rem;
+}
+.choice-title {
+  font-size: clamp(1.9rem, 3vw, 2.5rem);
+}
+.choice-text {
+  color: var(--mute);
+  font-size: 1.02rem;
+  max-width: 52ch;
+}
+.choice-points {
+  list-style: none;
+  margin: 0.2rem 0 0.4rem;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.95rem;
+}
+.choice-points li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.choice-points svg {
+  flex-shrink: 0;
+  color: var(--grass);
+}
+.choice-cta {
+  justify-self: start;
+  margin-top: 0.3rem;
+}
+
+.home-status {
+  max-width: 900px;
+  margin: 2rem auto 0;
+  text-align: center;
+  color: var(--mute);
+  font-size: 0.93rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.home-status .badge {
+  margin-right: 0.15rem;
+}
+.home-resume a {
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .choices {
+    grid-template-columns: 1fr;
+  }
+  .home {
+    padding-top: 2rem;
+  }
+}
+@media (max-width: 480px) {
+  .choice {
+    grid-template-rows: 220px auto;
+  }
+  .choice-attack .card-a,
+  .choice-attack .card-c {
+    width: 112px;
+  }
+  .choice-attack .card-a {
+    left: calc(50% - 140px);
+  }
+  .choice-attack .card-b {
+    width: 132px;
+    left: calc(50% - 66px);
+  }
+  .choice-attack .card-c {
+    left: calc(50% + 50px);
+    width: 90px;
+  }
+  .choice-build .th {
+    width: 180px;
+    left: calc(50% - 90px);
+  }
+  .choice-build .wall-row {
+    transform: scale(0.8);
+    transform-origin: bottom center;
+  }
+  .choice-body {
+    padding: 1.1rem 1.1rem 1.3rem;
+  }
+  .choice-cta {
+    justify-self: stretch;
+  }
+}

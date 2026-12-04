@@ -371,8 +371,9 @@ def test_route_rejects_extra_fields(client):
 def test_status_endpoint_never_returns_key(client, monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", "gsk_super_secret")
     monkeypatch.setenv("LLM_MODEL", "qwen/qwen3-32b")
+    monkeypatch.delenv("LLM_BASE_URL", raising=False)
     r = client.get("/api/battle/status")
-    assert r.json() == {"fixture_mode": False, "model_configured": True, "model": "qwen/qwen3-32b"}
+    assert r.json() == {"fixture_mode": False, "model_configured": True, "model": "qwen/qwen3-32b", "server": "groq"}
     assert "gsk_super_secret" not in r.text
 
 
@@ -610,3 +611,20 @@ def test_unaddressed_threat_blocker_needs_python_confirmation():
     cm = ConfirmedMap.model_validate(load("confirmed_map.json"))
     out = _critic("UNADDRESSED_THREAT", "s5", "Inferno Tower 1 overlaps Air Defense 1 but is not addressed.")
     assert sanitize_critic_issues(out, plan("plan_queen.json"), cm)[0].severity == Severity.warning
+
+
+def test_local_base_url_needs_no_groq_key_and_never_sends_it(monkeypatch):
+    monkeypatch.setenv("LLM_BASE_URL", "http://localhost:11434/v1/")
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_must_not_be_sent")
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    seen = {}
+
+    def handler(request):
+        seen["url"] = str(request.url)
+        seen["auth"] = request.headers.get("authorization")
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{\"ok\": true}"}}]})
+
+    c = GroqClient(model="qwen2.5:7b", transport=httpx.MockTransport(handler))
+    assert c.complete_json("critic", "s", "u") == {"ok": True}
+    assert seen["url"] == "http://localhost:11434/v1/chat/completions"
+    assert seen["auth"] is None

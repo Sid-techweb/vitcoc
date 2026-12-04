@@ -10,6 +10,7 @@ from starlette.concurrency import run_in_threadpool
 from .battle.router import router as battle_router
 from .scout.router import router as scout_router
 from .village.router import router as village_router
+from .projects.router import router as projects_router
 from .scout import service as scout_service
 from .scout.detector import DetectorUnavailable
 from .contracts import BattleReview, VillageReview
@@ -31,6 +32,7 @@ app = FastAPI(title="ORION War Room", lifespan=lifespan)
 app.include_router(battle_router)
 app.include_router(scout_router)
 app.include_router(village_router)
+app.include_router(projects_router)
 Outcome = Literal["approved", "rejected"]
 
 
@@ -51,4 +53,15 @@ def village(outcome: Outcome):
 
 dist = ROOT / "frontend" / "dist"
 if dist.is_dir():
-    app.mount("/", StaticFiles(directory=dist, html=True), name="frontend")
+    from fastapi import HTTPException
+    from fastapi.responses import FileResponse
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def frontend(path: str):
+        """Serve built files; any other non-API path is a frontend route (/attack/<id>/army ...), so send index.html."""
+        if path.startswith("api/"):
+            raise HTTPException(404)
+        target = (dist / path).resolve()
+        if path and target.is_file() and dist.resolve() in target.parents:
+            return FileResponse(target)
+        return FileResponse(dist / "index.html")

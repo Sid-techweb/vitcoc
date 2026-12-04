@@ -4,6 +4,8 @@ The Tactician and Critic share one model. Key and model id come from server-side
   GROQ_API_KEY   required for model mode (never logged, never returned to the browser)
   LLM_MODEL      a Qwen model id available to the team's Groq account (e.g. qwen/qwen3.8-27b)
   LLM_TIMEOUT_S  optional, default 90
+  LLM_BASE_URL   optional; an OpenAI-compatible server such as local Ollama (http://localhost:11434/v1). When set,
+                 GROQ_API_KEY is not used and not sent anywhere.
   LLM_REASONING_EFFORT  optional; passed through as `reasoning_effort` (Qwen3 on Groq accepts "none"/"default")
 
 If the model is unreachable we raise LLMUnavailable. There is no silent fallback to fixtures.
@@ -77,12 +79,20 @@ class GroqClient:
 
     def __init__(self, api_key: str | None = None, model: str | None = None, timeout_s: float | None = None,
                  transport: httpx.BaseTransport | None = None):
-        self._key = api_key if api_key is not None else os.environ.get("GROQ_API_KEY", "")
+        # LLM_BASE_URL points at any OpenAI-compatible server (for example local Ollama at http://localhost:11434/v1).
+        # Then no Groq key is needed or sent; LLM_API_KEY is used only if that server wants one.
+        base = os.environ.get("LLM_BASE_URL", "").strip()
+        self._url = base.rstrip("/") + "/chat/completions" if base else GROQ_URL
+        self._local = bool(base)
+        if api_key is not None:
+            self._key = api_key
+        else:
+            self._key = os.environ.get("LLM_API_KEY", "") if base else os.environ.get("GROQ_API_KEY", "")
         self.model = model or os.environ.get("LLM_MODEL", "")
         self._timeout = timeout_s or float(os.environ.get("LLM_TIMEOUT_S", "90"))
         self._effort = os.environ.get("LLM_REASONING_EFFORT")
         self._transport = transport
-        if not self._key:
+        if not self._key and not self._local:
             raise LLMUnavailable("GROQ_API_KEY is not configured on the server.")
         if not self.model:
             raise LLMUnavailable("LLM_MODEL is not configured on the server.")
@@ -101,7 +111,8 @@ class GroqClient:
         for attempt in range(MAX_RATE_RETRIES + 1):
             try:
                 with httpx.Client(timeout=self._timeout, transport=self._transport) as client:
-                    resp = client.post(GROQ_URL, json=payload, headers={"Authorization": f"Bearer {self._key}"})
+                    resp = client.post(self._url, json=payload,
+                                       headers={"Authorization": f"Bearer {self._key}"} if self._key else {})
             except httpx.HTTPError as exc:
                 raise LLMUnavailable(f"GroqCloud request failed: {type(exc).__name__}") from exc
             if resp.status_code != 429 or attempt == MAX_RATE_RETRIES:

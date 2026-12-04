@@ -1,0 +1,914 @@
+{
+ "commit": "7afaa0375e5865c04021836a3a4192ffcfea092d",
+ "town_hall": 7,
+ "assets": {
+  "building": {
+   "town-hall/7": {
+    "src": "/game-assets/building/town-hall/7.png",
+    "width": 801,
+    "height": 883,
+    "source": "images/home/town-hall/normal/level-7.png"
+   },
+   "air-defense/1": {
+    "src": "/game-assets/building/air-defense/1.png",
+    "width": 165,
+    "height": 225,
+    "source": "images/home/defenses/air-defense/normal/level-1.png"
+   },
+   "air-defense/2": {
+    "src": "/game-assets/building/air-defense/2.png",
+    "width": 165,
+    "height": 225,
+    "source": "images/home/defenses/air-defense/normal/level-2.png"
+   },
+   "air-defense/3": {
+    "src": "/game-assets/building/air-defense/3.png",
+    "width": 165,
+    "height": 225,
+    "source": "images/home/defenses/air-defense/normal/level-3.png"
+   },
+   "air-defense/4": {
+    "src": "/game-assets/building/air-defense/4.png",
+    "width": 165,
+    "height": 225,
+    "source": "images/home/defenses/air-defense/normal/level-4.png"
+   },
+   "air-defense/5": {
+    "src": "/game-assets/building/air-defense/5.png",
+    "width": 165,
+    "height": 225,
+    "source": "images/home/defenses/air-defense/normal/level-5.png"
+   },
+   "air-sweeper/1": {
+    "src": "/game-assets/building/air-sweeper/1.png",
+    "width": 145,
+    "height": 156,
+    "source": "images/home/defenses/air-sweeper/normal/level-1.png"
+   },
+   "air-sweeper/2": {
+    "src": "/game-assets/building/air-sweeper/2.png",
+    "width": 145,
+    "height": 156,
+    "source": "images/home/defenses/air-sweeper/normal/level-2.png"
+   },
+   "air-sweeper/3": {
+    "src": "/game-assets/building/air-sweeper/3.png",
+    "width": 145,
+    "height": 156,
+    "source": "images/home/defenses/air-sweeper/normal/level-3.png"
+   },
+   "archer-tower/1": {
+    "src": "/game-assets/building/archer-tower/1.png",
+    "width": 190,
+    "height": 245,
+    "source": "images/home/defenses/archer-tower/normal/level-1.png"
+   },
+   "archer-tower/2": {
+    "src": "/game-assets/building/archer-tower/2.png",
+    "width": 190,
+    "height": 245,
+    "source": "images/home/defenses/archer-tower/normal/level-2.png"
+   },
+   "archer-tower/3": {
+    "src": "/game-assets/building/archer-tower/3.png",
+    "width": 190,
+    "height": 245,
+    "source": "images/home/defenses/archer-tower/normal/level-3.png"
+   },
+   "archer-tower/4": {
+    "src": "/game-assets/building/archer-tower/4.png",
+    "width": 190,
+    "height": 245,
+    "source": "images/home/defenses/archer-tower/normal/level-4.png"
+   },
+   "archer-tower/5": {
+    "src": "/game-assets/building/archer-tower/5.png",
+    "width": 190,
+    "height": 245,
+    "source": "images/home/defenses/archer-tower/normal/level-5.png"
+   },
+   "archer-tower/6": {
+    "src": "/game-assets/building/archer-tower/6.png",
+    "width": 190,
+    "height": 245,
+    "source": "images/home/defenses/archer-tower/normal/level-6.png"
+   },
+   "archer-tower/7": {
+    "src": "/game-assets/building/archer-tower/7.png",
+    "width": 190,
+    "height": 245,
+    "source": "images/home/defenses/archer-tower/normal/level-7.png"
+   },
+   "archer-tower/8": {
+    "src": "/game-assets/building/archer-tower/8.png",
+    "width": 190,
+    "height": 245,
+    "source": "images/home/defenses/archer-tower/normal/level-8.png"
+   },
+   "builders-hut/1": {
+    "src": "/game-assets/building/builders-hut/1.png",
+    "width": 101,
+    "height": 128,
+    "source": "images/home/defenses/builders-hut/normal/level-1.png"
+   },
+   "cannon/1": {
+    "src": "/game-assets/building/cannon/1.png",
+    "width": 238,
+    "height": 195,
+    "source": "images/home/defenses/cannon/normal/level-1.png"
+   },
+   "cannon/2": {
+    "src": "/game-assets/building/cannon/2.png",
+    "width": 238,
+    "height": 195,
+    "source": "images/home/defenses/cannon/normal/level-2.png"
+   },
+   "cannon/3": {
+    "src": "/game-assets/building/cannon/3.png",
+    "width": 238,
+    "height": 195,
+    "source": "images/home/defenses/cannon/normal/level-3.png"
+   },
+   "cannon/4": {
+    "src": "/game-assets/building/cannon/4.png",
+    "width": 238,
+    "height": 195,
+    "source": "images/home/defenses/cannon/normal/level-4.png"
+   },
+   "cannon/5": {
+    "src": "/game-assets/building/cannon/5.png",
+    "width": 238,
+    "height": 195,
+    "source": "images/home/defenses/cannon/normal/level-5.png"
+   },
+   "cannon/6": {
+    "src": "/game-assets/building/cannon/6.png",
+    "width": 238,
+    "height": 195,
+    "source": "images/home/defenses/cannon/normal/level-6.png"
+   },
+   "cannon/7": {
+    "src": "/game-assets/building/cannon/7.png",
+    "width": 238,
+    "height": 195,
+    "source": "images/home/defenses/cannon/normal/level-7.png"
+   },
+   "cannon/8": {
+    "src": "/game-assets/building/cannon/8.png",
+    "width": 238,
+    "height": 195,
+    "source": "images/home/defenses/cannon/normal/level-8.png"
+   },
+   "hidden-tesla/1": {
+    "src": "/game-assets/building/hidden-tesla/1.png",
+    "width": 135,
+    "height": 200,
+    "source": "images/home/defenses/hidden-tesla/normal/level-1.png"
+   },
+   "hidden-tesla/2": {
+    "src": "/game-assets/building/hidden-tesla/2.png",
+    "width": 135,
+    "height": 200,
+    "source": "images/home/defenses/hidden-tesla/normal/level-2.png"
+   },
+   "hidden-tesla/3": {
+    "src": "/game-assets/building/hidden-tesla/3.png",
+    "width": 135,
+    "height": 200,
+    "source": "images/home/defenses/hidden-tesla/normal/level-3.png"
+   },
+   "mortar/1": {
+    "src": "/game-assets/building/mortar/1.png",
+    "width": 180,
+    "height": 180,
+    "source": "images/home/defenses/mortar/normal/level-1.png"
+   },
+   "mortar/2": {
+    "src": "/game-assets/building/mortar/2.png",
+    "width": 180,
+    "height": 180,
+    "source": "images/home/defenses/mortar/normal/level-2.png"
+   },
+   "mortar/3": {
+    "src": "/game-assets/building/mortar/3.png",
+    "width": 180,
+    "height": 180,
+    "source": "images/home/defenses/mortar/normal/level-3.png"
+   },
+   "mortar/4": {
+    "src": "/game-assets/building/mortar/4.png",
+    "width": 180,
+    "height": 180,
+    "source": "images/home/defenses/mortar/normal/level-4.png"
+   },
+   "mortar/5": {
+    "src": "/game-assets/building/mortar/5.png",
+    "width": 180,
+    "height": 180,
+    "source": "images/home/defenses/mortar/normal/level-5.png"
+   },
+   "wizard-tower/1": {
+    "src": "/game-assets/building/wizard-tower/1.png",
+    "width": 172,
+    "height": 205,
+    "source": "images/home/defenses/wizard-tower/normal/level-1.png"
+   },
+   "wizard-tower/2": {
+    "src": "/game-assets/building/wizard-tower/2.png",
+    "width": 172,
+    "height": 205,
+    "source": "images/home/defenses/wizard-tower/normal/level-2.png"
+   },
+   "wizard-tower/3": {
+    "src": "/game-assets/building/wizard-tower/3.png",
+    "width": 172,
+    "height": 205,
+    "source": "images/home/defenses/wizard-tower/normal/level-3.png"
+   },
+   "wizard-tower/4": {
+    "src": "/game-assets/building/wizard-tower/4.png",
+    "width": 172,
+    "height": 205,
+    "source": "images/home/defenses/wizard-tower/normal/level-4.png"
+   },
+   "army-camp/1": {
+    "src": "/game-assets/building/army-camp/1.png",
+    "width": 192,
+    "height": 166,
+    "source": "images/home/army-buildings/army-camp/normal/level-1.png"
+   },
+   "army-camp/2": {
+    "src": "/game-assets/building/army-camp/2.png",
+    "width": 192,
+    "height": 166,
+    "source": "images/home/army-buildings/army-camp/normal/level-2.png"
+   },
+   "army-camp/3": {
+    "src": "/game-assets/building/army-camp/3.png",
+    "width": 192,
+    "height": 166,
+    "source": "images/home/army-buildings/army-camp/normal/level-3.png"
+   },
+   "army-camp/4": {
+    "src": "/game-assets/building/army-camp/4.png",
+    "width": 192,
+    "height": 166,
+    "source": "images/home/army-buildings/army-camp/normal/level-4.png"
+   },
+   "army-camp/5": {
+    "src": "/game-assets/building/army-camp/5.png",
+    "width": 192,
+    "height": 166,
+    "source": "images/home/army-buildings/army-camp/normal/level-5.png"
+   },
+   "army-camp/6": {
+    "src": "/game-assets/building/army-camp/6.png",
+    "width": 192,
+    "height": 166,
+    "source": "images/home/army-buildings/army-camp/normal/level-6.png"
+   },
+   "barracks/1": {
+    "src": "/game-assets/building/barracks/1.png",
+    "width": 215,
+    "height": 256,
+    "source": "images/home/army-buildings/barracks/normal/level-1.png"
+   },
+   "barracks/2": {
+    "src": "/game-assets/building/barracks/2.png",
+    "width": 215,
+    "height": 256,
+    "source": "images/home/army-buildings/barracks/normal/level-2.png"
+   },
+   "barracks/3": {
+    "src": "/game-assets/building/barracks/3.png",
+    "width": 215,
+    "height": 256,
+    "source": "images/home/army-buildings/barracks/normal/level-3.png"
+   },
+   "barracks/4": {
+    "src": "/game-assets/building/barracks/4.png",
+    "width": 215,
+    "height": 256,
+    "source": "images/home/army-buildings/barracks/normal/level-4.png"
+   },
+   "barracks/5": {
+    "src": "/game-assets/building/barracks/5.png",
+    "width": 215,
+    "height": 256,
+    "source": "images/home/army-buildings/barracks/normal/level-5.png"
+   },
+   "barracks/6": {
+    "src": "/game-assets/building/barracks/6.png",
+    "width": 215,
+    "height": 256,
+    "source": "images/home/army-buildings/barracks/normal/level-6.png"
+   },
+   "barracks/7": {
+    "src": "/game-assets/building/barracks/7.png",
+    "width": 215,
+    "height": 256,
+    "source": "images/home/army-buildings/barracks/normal/level-7.png"
+   },
+   "barracks/8": {
+    "src": "/game-assets/building/barracks/8.png",
+    "width": 215,
+    "height": 256,
+    "source": "images/home/army-buildings/barracks/normal/level-8.png"
+   },
+   "barracks/9": {
+    "src": "/game-assets/building/barracks/9.png",
+    "width": 215,
+    "height": 256,
+    "source": "images/home/army-buildings/barracks/normal/level-9.png"
+   },
+   "dark-barracks/1": {
+    "src": "/game-assets/building/dark-barracks/1.png",
+    "width": 248,
+    "height": 232,
+    "source": "images/home/army-buildings/dark-barracks/normal/level-1.png"
+   },
+   "dark-barracks/2": {
+    "src": "/game-assets/building/dark-barracks/2.png",
+    "width": 248,
+    "height": 232,
+    "source": "images/home/army-buildings/dark-barracks/normal/level-2.png"
+   },
+   "hero-hall/1": {
+    "src": "/game-assets/building/hero-hall/1.png",
+    "width": 360,
+    "height": 371,
+    "source": "images/home/army-buildings/hero-hall/normal/level-1.png"
+   },
+   "laboratory/1": {
+    "src": "/game-assets/building/laboratory/1.png",
+    "width": 210,
+    "height": 210,
+    "source": "images/home/army-buildings/laboratory/normal/level-1.png"
+   },
+   "laboratory/2": {
+    "src": "/game-assets/building/laboratory/2.png",
+    "width": 210,
+    "height": 210,
+    "source": "images/home/army-buildings/laboratory/normal/level-2.png"
+   },
+   "laboratory/3": {
+    "src": "/game-assets/building/laboratory/3.png",
+    "width": 210,
+    "height": 210,
+    "source": "images/home/army-buildings/laboratory/normal/level-3.png"
+   },
+   "laboratory/4": {
+    "src": "/game-assets/building/laboratory/4.png",
+    "width": 210,
+    "height": 210,
+    "source": "images/home/army-buildings/laboratory/normal/level-4.png"
+   },
+   "laboratory/5": {
+    "src": "/game-assets/building/laboratory/5.png",
+    "width": 210,
+    "height": 210,
+    "source": "images/home/army-buildings/laboratory/normal/level-5.png"
+   },
+   "spell-factory/1": {
+    "src": "/game-assets/building/spell-factory/1.png",
+    "width": 220,
+    "height": 220,
+    "source": "images/home/army-buildings/spell-factory/normal/level-1.png"
+   },
+   "spell-factory/2": {
+    "src": "/game-assets/building/spell-factory/2.png",
+    "width": 220,
+    "height": 220,
+    "source": "images/home/army-buildings/spell-factory/normal/level-2.png"
+   },
+   "spell-factory/3": {
+    "src": "/game-assets/building/spell-factory/3.png",
+    "width": 220,
+    "height": 220,
+    "source": "images/home/army-buildings/spell-factory/normal/level-3.png"
+   },
+   "clan-castle/1": {
+    "src": "/game-assets/building/clan-castle/1.png",
+    "width": 193,
+    "height": 192,
+    "source": "images/home/resource-buildings/clan-castle/normal/level-1.png"
+   },
+   "clan-castle/2": {
+    "src": "/game-assets/building/clan-castle/2.png",
+    "width": 189,
+    "height": 225,
+    "source": "images/home/resource-buildings/clan-castle/normal/level-2.png"
+   },
+   "clan-castle/3": {
+    "src": "/game-assets/building/clan-castle/3.png",
+    "width": 208,
+    "height": 245,
+    "source": "images/home/resource-buildings/clan-castle/normal/level-3.png"
+   },
+   "dark-elixir-drill/1": {
+    "src": "/game-assets/building/dark-elixir-drill/1.png",
+    "width": 163,
+    "height": 197,
+    "source": "images/home/resource-buildings/dark-elixir-drill/normal/level-1.png"
+   },
+   "dark-elixir-drill/2": {
+    "src": "/game-assets/building/dark-elixir-drill/2.png",
+    "width": 163,
+    "height": 197,
+    "source": "images/home/resource-buildings/dark-elixir-drill/normal/level-2.png"
+   },
+   "dark-elixir-drill/3": {
+    "src": "/game-assets/building/dark-elixir-drill/3.png",
+    "width": 163,
+    "height": 197,
+    "source": "images/home/resource-buildings/dark-elixir-drill/normal/level-3.png"
+   },
+   "dark-elixir-storage/1": {
+    "src": "/game-assets/building/dark-elixir-storage/1.png",
+    "width": 201,
+    "height": 222,
+    "source": "images/home/resource-buildings/dark-elixir-storage/normal/level-1.png"
+   },
+   "dark-elixir-storage/2": {
+    "src": "/game-assets/building/dark-elixir-storage/2.png",
+    "width": 201,
+    "height": 222,
+    "source": "images/home/resource-buildings/dark-elixir-storage/normal/level-2.png"
+   },
+   "elixir-collector/1": {
+    "src": "/game-assets/building/elixir-collector/1.png",
+    "width": 167,
+    "height": 219,
+    "source": "images/home/resource-buildings/elixir-collector/normal/level-1.png"
+   },
+   "elixir-collector/2": {
+    "src": "/game-assets/building/elixir-collector/2.png",
+    "width": 167,
+    "height": 219,
+    "source": "images/home/resource-buildings/elixir-collector/normal/level-2.png"
+   },
+   "elixir-collector/3": {
+    "src": "/game-assets/building/elixir-collector/3.png",
+    "width": 167,
+    "height": 219,
+    "source": "images/home/resource-buildings/elixir-collector/normal/level-3.png"
+   },
+   "elixir-collector/4": {
+    "src": "/game-assets/building/elixir-collector/4.png",
+    "width": 167,
+    "height": 219,
+    "source": "images/home/resource-buildings/elixir-collector/normal/level-4.png"
+   },
+   "elixir-collector/5": {
+    "src": "/game-assets/building/elixir-collector/5.png",
+    "width": 167,
+    "height": 219,
+    "source": "images/home/resource-buildings/elixir-collector/normal/level-5.png"
+   },
+   "elixir-collector/6": {
+    "src": "/game-assets/building/elixir-collector/6.png",
+    "width": 167,
+    "height": 219,
+    "source": "images/home/resource-buildings/elixir-collector/normal/level-6.png"
+   },
+   "elixir-collector/7": {
+    "src": "/game-assets/building/elixir-collector/7.png",
+    "width": 167,
+    "height": 219,
+    "source": "images/home/resource-buildings/elixir-collector/normal/level-7.png"
+   },
+   "elixir-collector/8": {
+    "src": "/game-assets/building/elixir-collector/8.png",
+    "width": 167,
+    "height": 219,
+    "source": "images/home/resource-buildings/elixir-collector/normal/level-8.png"
+   },
+   "elixir-collector/9": {
+    "src": "/game-assets/building/elixir-collector/9.png",
+    "width": 167,
+    "height": 219,
+    "source": "images/home/resource-buildings/elixir-collector/normal/level-9.png"
+   },
+   "elixir-collector/10": {
+    "src": "/game-assets/building/elixir-collector/10.png",
+    "width": 167,
+    "height": 219,
+    "source": "images/home/resource-buildings/elixir-collector/normal/level-10.png"
+   },
+   "elixir-collector/11": {
+    "src": "/game-assets/building/elixir-collector/11.png",
+    "width": 167,
+    "height": 219,
+    "source": "images/home/resource-buildings/elixir-collector/normal/level-11.png"
+   },
+   "elixir-storage/1": {
+    "src": "/game-assets/building/elixir-storage/1.png",
+    "width": 280,
+    "height": 250,
+    "source": "images/home/resource-buildings/elixir-storage/normal/level-1.png"
+   },
+   "elixir-storage/2": {
+    "src": "/game-assets/building/elixir-storage/2.png",
+    "width": 280,
+    "height": 250,
+    "source": "images/home/resource-buildings/elixir-storage/normal/level-2.png"
+   },
+   "elixir-storage/3": {
+    "src": "/game-assets/building/elixir-storage/3.png",
+    "width": 280,
+    "height": 250,
+    "source": "images/home/resource-buildings/elixir-storage/normal/level-3.png"
+   },
+   "elixir-storage/4": {
+    "src": "/game-assets/building/elixir-storage/4.png",
+    "width": 280,
+    "height": 250,
+    "source": "images/home/resource-buildings/elixir-storage/normal/level-4.png"
+   },
+   "elixir-storage/5": {
+    "src": "/game-assets/building/elixir-storage/5.png",
+    "width": 280,
+    "height": 250,
+    "source": "images/home/resource-buildings/elixir-storage/normal/level-5.png"
+   },
+   "elixir-storage/6": {
+    "src": "/game-assets/building/elixir-storage/6.png",
+    "width": 280,
+    "height": 250,
+    "source": "images/home/resource-buildings/elixir-storage/normal/level-6.png"
+   },
+   "elixir-storage/7": {
+    "src": "/game-assets/building/elixir-storage/7.png",
+    "width": 280,
+    "height": 250,
+    "source": "images/home/resource-buildings/elixir-storage/normal/level-7.png"
+   },
+   "elixir-storage/8": {
+    "src": "/game-assets/building/elixir-storage/8.png",
+    "width": 280,
+    "height": 250,
+    "source": "images/home/resource-buildings/elixir-storage/normal/level-8.png"
+   },
+   "elixir-storage/9": {
+    "src": "/game-assets/building/elixir-storage/9.png",
+    "width": 280,
+    "height": 250,
+    "source": "images/home/resource-buildings/elixir-storage/normal/level-9.png"
+   },
+   "elixir-storage/10": {
+    "src": "/game-assets/building/elixir-storage/10.png",
+    "width": 280,
+    "height": 250,
+    "source": "images/home/resource-buildings/elixir-storage/normal/level-10.png"
+   },
+   "elixir-storage/11": {
+    "src": "/game-assets/building/elixir-storage/11.png",
+    "width": 280,
+    "height": 250,
+    "source": "images/home/resource-buildings/elixir-storage/normal/level-11.png"
+   },
+   "gold-mine/1": {
+    "src": "/game-assets/building/gold-mine/1.png",
+    "width": 188,
+    "height": 162,
+    "source": "images/home/resource-buildings/gold-mine/normal/level-1.png"
+   },
+   "gold-mine/2": {
+    "src": "/game-assets/building/gold-mine/2.png",
+    "width": 188,
+    "height": 162,
+    "source": "images/home/resource-buildings/gold-mine/normal/level-2.png"
+   },
+   "gold-mine/3": {
+    "src": "/game-assets/building/gold-mine/3.png",
+    "width": 188,
+    "height": 162,
+    "source": "images/home/resource-buildings/gold-mine/normal/level-3.png"
+   },
+   "gold-mine/4": {
+    "src": "/game-assets/building/gold-mine/4.png",
+    "width": 188,
+    "height": 162,
+    "source": "images/home/resource-buildings/gold-mine/normal/level-4.png"
+   },
+   "gold-mine/5": {
+    "src": "/game-assets/building/gold-mine/5.png",
+    "width": 188,
+    "height": 162,
+    "source": "images/home/resource-buildings/gold-mine/normal/level-5.png"
+   },
+   "gold-mine/6": {
+    "src": "/game-assets/building/gold-mine/6.png",
+    "width": 188,
+    "height": 162,
+    "source": "images/home/resource-buildings/gold-mine/normal/level-6.png"
+   },
+   "gold-mine/7": {
+    "src": "/game-assets/building/gold-mine/7.png",
+    "width": 188,
+    "height": 162,
+    "source": "images/home/resource-buildings/gold-mine/normal/level-7.png"
+   },
+   "gold-mine/8": {
+    "src": "/game-assets/building/gold-mine/8.png",
+    "width": 188,
+    "height": 162,
+    "source": "images/home/resource-buildings/gold-mine/normal/level-8.png"
+   },
+   "gold-mine/9": {
+    "src": "/game-assets/building/gold-mine/9.png",
+    "width": 188,
+    "height": 162,
+    "source": "images/home/resource-buildings/gold-mine/normal/level-9.png"
+   },
+   "gold-mine/10": {
+    "src": "/game-assets/building/gold-mine/10.png",
+    "width": 188,
+    "height": 162,
+    "source": "images/home/resource-buildings/gold-mine/normal/level-10.png"
+   },
+   "gold-mine/11": {
+    "src": "/game-assets/building/gold-mine/11.png",
+    "width": 188,
+    "height": 162,
+    "source": "images/home/resource-buildings/gold-mine/normal/level-11.png"
+   },
+   "gold-storage/1": {
+    "src": "/game-assets/building/gold-storage/1.png",
+    "width": 225,
+    "height": 235,
+    "source": "images/home/resource-buildings/gold-storage/normal/level-1.png"
+   },
+   "gold-storage/2": {
+    "src": "/game-assets/building/gold-storage/2.png",
+    "width": 225,
+    "height": 235,
+    "source": "images/home/resource-buildings/gold-storage/normal/level-2.png"
+   },
+   "gold-storage/3": {
+    "src": "/game-assets/building/gold-storage/3.png",
+    "width": 225,
+    "height": 235,
+    "source": "images/home/resource-buildings/gold-storage/normal/level-3.png"
+   },
+   "gold-storage/4": {
+    "src": "/game-assets/building/gold-storage/4.png",
+    "width": 225,
+    "height": 235,
+    "source": "images/home/resource-buildings/gold-storage/normal/level-4.png"
+   },
+   "gold-storage/5": {
+    "src": "/game-assets/building/gold-storage/5.png",
+    "width": 225,
+    "height": 235,
+    "source": "images/home/resource-buildings/gold-storage/normal/level-5.png"
+   },
+   "gold-storage/6": {
+    "src": "/game-assets/building/gold-storage/6.png",
+    "width": 225,
+    "height": 235,
+    "source": "images/home/resource-buildings/gold-storage/normal/level-6.png"
+   },
+   "gold-storage/7": {
+    "src": "/game-assets/building/gold-storage/7.png",
+    "width": 225,
+    "height": 235,
+    "source": "images/home/resource-buildings/gold-storage/normal/level-7.png"
+   },
+   "gold-storage/8": {
+    "src": "/game-assets/building/gold-storage/8.png",
+    "width": 225,
+    "height": 235,
+    "source": "images/home/resource-buildings/gold-storage/normal/level-8.png"
+   },
+   "gold-storage/9": {
+    "src": "/game-assets/building/gold-storage/9.png",
+    "width": 225,
+    "height": 235,
+    "source": "images/home/resource-buildings/gold-storage/normal/level-9.png"
+   },
+   "gold-storage/10": {
+    "src": "/game-assets/building/gold-storage/10.png",
+    "width": 225,
+    "height": 235,
+    "source": "images/home/resource-buildings/gold-storage/normal/level-10.png"
+   },
+   "gold-storage/11": {
+    "src": "/game-assets/building/gold-storage/11.png",
+    "width": 225,
+    "height": 235,
+    "source": "images/home/resource-buildings/gold-storage/normal/level-11.png"
+   },
+   "air-bomb/1": {
+    "src": "/game-assets/building/air-bomb/1.png",
+    "width": 100,
+    "height": 140,
+    "source": "images/home/traps/air-bomb/normal/level-1.png"
+   },
+   "air-bomb/2": {
+    "src": "/game-assets/building/air-bomb/2.png",
+    "width": 100,
+    "height": 140,
+    "source": "images/home/traps/air-bomb/normal/level-2.png"
+   },
+   "air-bomb/3": {
+    "src": "/game-assets/building/air-bomb/3.png",
+    "width": 100,
+    "height": 140,
+    "source": "images/home/traps/air-bomb/normal/level-3.png"
+   },
+   "bomb/1": {
+    "src": "/game-assets/building/bomb/1.png",
+    "width": 77,
+    "height": 77,
+    "source": "images/home/traps/bomb/normal/level-1.png"
+   },
+   "bomb/2": {
+    "src": "/game-assets/building/bomb/2.png",
+    "width": 77,
+    "height": 77,
+    "source": "images/home/traps/bomb/normal/level-2.png"
+   },
+   "bomb/3": {
+    "src": "/game-assets/building/bomb/3.png",
+    "width": 77,
+    "height": 77,
+    "source": "images/home/traps/bomb/normal/level-3.png"
+   },
+   "bomb/4": {
+    "src": "/game-assets/building/bomb/4.png",
+    "width": 77,
+    "height": 77,
+    "source": "images/home/traps/bomb/normal/level-4.png"
+   },
+   "giant-bomb/1": {
+    "src": "/game-assets/building/giant-bomb/1.png",
+    "width": 120,
+    "height": 101,
+    "source": "images/home/traps/giant-bomb/normal/level-1.png"
+   },
+   "giant-bomb/2": {
+    "src": "/game-assets/building/giant-bomb/2.png",
+    "width": 120,
+    "height": 101,
+    "source": "images/home/traps/giant-bomb/normal/level-2.png"
+   },
+   "seeking-air-mine/1": {
+    "src": "/game-assets/building/seeking-air-mine/1.png",
+    "width": 115,
+    "height": 156,
+    "source": "images/home/traps/seeking-air-mine/normal/level-1.png"
+   },
+   "spring-trap/1": {
+    "src": "/game-assets/building/spring-trap/1.png",
+    "width": 90,
+    "height": 90,
+    "source": "images/home/traps/spring-trap/normal/level-1.png"
+   },
+   "spring-trap/2": {
+    "src": "/game-assets/building/spring-trap/2.png",
+    "width": 90,
+    "height": 90,
+    "source": "images/home/traps/spring-trap/normal/level-2.png"
+   },
+   "wall/1": {
+    "src": "/game-assets/building/wall/1.png",
+    "width": 127,
+    "height": 121,
+    "source": "images/home/defenses/wall/normal/level-1.png"
+   },
+   "wall/2": {
+    "src": "/game-assets/building/wall/2.png",
+    "width": 127,
+    "height": 121,
+    "source": "images/home/defenses/wall/normal/level-2.png"
+   },
+   "wall/3": {
+    "src": "/game-assets/building/wall/3.png",
+    "width": 127,
+    "height": 121,
+    "source": "images/home/defenses/wall/normal/level-3.png"
+   },
+   "wall/4": {
+    "src": "/game-assets/building/wall/4.png",
+    "width": 127,
+    "height": 121,
+    "source": "images/home/defenses/wall/normal/level-4.png"
+   },
+   "wall/5": {
+    "src": "/game-assets/building/wall/5.png",
+    "width": 127,
+    "height": 121,
+    "source": "images/home/defenses/wall/normal/level-5.png"
+   },
+   "wall/6": {
+    "src": "/game-assets/building/wall/6.png",
+    "width": 127,
+    "height": 121,
+    "source": "images/home/defenses/wall/normal/level-6.png"
+   },
+   "wall/7": {
+    "src": "/game-assets/building/wall/7.png",
+    "width": 127,
+    "height": 121,
+    "source": "images/home/defenses/wall/normal/level-7.png"
+   }
+  },
+  "troop": {
+   "archer": {
+    "src": "/game-assets/troop/archer.png",
+    "width": 165,
+    "height": 165,
+    "source": "images/home/troops/archer/icon.png"
+   },
+   "balloon": {
+    "src": "/game-assets/troop/balloon.png",
+    "width": 165,
+    "height": 165,
+    "source": "images/home/troops/balloon/icon.png"
+   },
+   "barbarian": {
+    "src": "/game-assets/troop/barbarian.png",
+    "width": 165,
+    "height": 165,
+    "source": "images/home/troops/barbarian/icon.png"
+   },
+   "dragon": {
+    "src": "/game-assets/troop/dragon.png",
+    "width": 165,
+    "height": 165,
+    "source": "images/home/troops/dragon/icon.png"
+   },
+   "giant": {
+    "src": "/game-assets/troop/giant.png",
+    "width": 165,
+    "height": 165,
+    "source": "images/home/troops/giant/icon.png"
+   },
+   "goblin": {
+    "src": "/game-assets/troop/goblin.png",
+    "width": 165,
+    "height": 165,
+    "source": "images/home/troops/goblin/icon.png"
+   },
+   "healer": {
+    "src": "/game-assets/troop/healer.png",
+    "width": 120,
+    "height": 120,
+    "source": "images/home/troops/healer/icon.png"
+   },
+   "hog-rider": {
+    "src": "/game-assets/troop/hog-rider.png",
+    "width": 165,
+    "height": 165,
+    "source": "images/home/troops/hog-rider/icon.png"
+   },
+   "minion": {
+    "src": "/game-assets/troop/minion.png",
+    "width": 165,
+    "height": 165,
+    "source": "images/home/troops/minion/icon.png"
+   },
+   "wall-breaker": {
+    "src": "/game-assets/troop/wall-breaker.png",
+    "width": 165,
+    "height": 165,
+    "source": "images/home/troops/wall-breaker/icon.png"
+   },
+   "wizard": {
+    "src": "/game-assets/troop/wizard.png",
+    "width": 165,
+    "height": 165,
+    "source": "images/home/troops/wizard/icon.png"
+   }
+  },
+  "spell": {
+   "healing-spell": {
+    "src": "/game-assets/spell/healing-spell.png",
+    "width": 166,
+    "height": 166,
+    "source": "images/home/spells/healing-spell/icon.png"
+   },
+   "lightning-spell": {
+    "src": "/game-assets/spell/lightning-spell.png",
+    "width": 165,
+    "height": 165,
+    "source": "images/home/spells/lightning-spell/icon.png"
+   },
+   "rage-spell": {
+    "src": "/game-assets/spell/rage-spell.png",
+    "width": 166,
+    "height": 166,
+    "source": "images/home/spells/rage-spell/icon.png"
+   }
+  },
+  "hero": {
+   "barbarian-king": {
+    "src": "/game-assets/hero/barbarian-king.png",
+    "width": 165,
+    "height": 225,
+    "source": "images/home/heroes/barbarian-king/icon.png"
+   }
+  }
+ }
+}
