@@ -56,14 +56,14 @@ function Jobs({ schedule }: { schedule: Schedule }) {
           <h3>Equipment upgrades (paid in ore, instant, no builder)</h3>
           {schedule.equipment!.map((u) => (
             <article key={u.id} className="vp-card" data-testid="equipment-upgrade">
-              <small className="muted">Blacksmith · Suggestion only</small>
+              <small className="muted">Blacksmith Â· Suggestion only</small>
               <h3>{u.name}</h3>
               <p>{u.reason}</p>
-              <p className="num">{fmt(u.shiny)} shiny · {fmt(u.glowy)} glowy · {fmt(u.starry)} starry ore</p>
+              <p className="num">{fmt(u.shiny)} shiny Â· {fmt(u.glowy)} glowy Â· {fmt(u.starry)} starry ore</p>
             </article>
           ))}
           {schedule.ore_remaining && (
-            <p className="muted">Ore left: {fmt(schedule.ore_remaining.shiny)} shiny · {fmt(schedule.ore_remaining.glowy)} glowy · {fmt(schedule.ore_remaining.starry)} starry</p>
+            <p className="muted">Ore left: {fmt(schedule.ore_remaining.shiny)} shiny Â· {fmt(schedule.ore_remaining.glowy)} glowy Â· {fmt(schedule.ore_remaining.starry)} starry</p>
           )}
         </section>
       )}
@@ -72,7 +72,7 @@ function Jobs({ schedule }: { schedule: Schedule }) {
           <h3>Magic items from your inventory</h3>
           {schedule.magic_items!.map((m) => (
             <article key={m.id} className="vp-card" data-testid="magic-item-use">
-              <small className="muted">Use before {when(m.use_by)} · You do this in the game</small>
+              <small className="muted">Use before {when(m.use_by)} Â· You do this in the game</small>
               <h3>{m.name} on {m.target}</h3>
               <p>{m.reason}</p>
             </article>
