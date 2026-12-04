@@ -10,7 +10,65 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(os.environ.get("ORION_DATA_DIR") or Path(__file__).resolve().parents[2] / "data")
-_lock = threading.RLock()
+
+
+class _StoreLock:
+    """Re-entrant lock that also serialises separate PROCESSES (several uvicorn workers or replicas sharing one data
+    directory): a thread lock plus an advisory lock on <data>/.store.lock, held from the outermost acquire to its release."""
+
+    def __init__(self) -> None:
+        self._t = threading.RLock()
+        self._depth = 0
+        self._fh = None
+
+    def __enter__(self):
+        self._t.acquire()
+        if self._depth == 0:
+            ROOT.mkdir(parents=True, exist_ok=True)
+            self._fh = open(ROOT / ".store.lock", "a+b")  # noqa: SIM115 - held until __exit__
+            try:
+                if os.name == "nt":
+                    import msvcrt
+
+                    self._fh.seek(0)
+                    while True:
+                        try:
+                            msvcrt.locking(self._fh.fileno(), msvcrt.LK_LOCK, 1)
+                            break
+                        except OSError:
+                            continue
+                else:
+                    import fcntl
+
+                    fcntl.flock(self._fh, fcntl.LOCK_EX)
+            except Exception:
+                self._fh.close()
+                self._fh = None
+                self._t.release()
+                raise
+        self._depth += 1
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self._depth -= 1
+        if self._depth == 0 and self._fh is not None:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+
+                    self._fh.seek(0)
+                    msvcrt.locking(self._fh.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(self._fh, fcntl.LOCK_UN)
+            finally:
+                self._fh.close()
+                self._fh = None
+        self._t.release()
+
+
+_lock = _StoreLock()
 _ID = re.compile(r"^[0-9a-f]{32}$")
 
 

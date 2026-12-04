@@ -46,6 +46,8 @@ BACKOFF_S = _backoff()  # wait before attempt 2, 3 ... (a longer rate-limit Retr
 MAX_WAIT_S = 30.0
 INLINE = False  # tests run jobs on the calling thread
 
+LEASE_TTL_S = float(os.environ.get("ORION_LEASE_TTL_S", "20"))  # a worker that stops heartbeating loses its job after this
+_OWNER = f"{os.getpid()}-{uuid.uuid4().hex[:8]}"
 _pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="orion-job")
 _inflight: set[str] = set()  # project ids with a worker in THIS process
 _guard = threading.Lock()
@@ -189,10 +191,57 @@ def recover() -> int:
     return n
 
 
+# A job runs in exactly one process. _inflight only knows THIS process; the lease is a file next to the project, claimed
+# atomically and refreshed while the worker lives, so several workers or replicas on one data directory never run it twice.
+def _lease_path(pid: str):
+    return store.project_dir(pid) / "job.lease"
+
+
+def _claim(pid: str) -> bool:
+    path = _lease_path(pid)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with store._lock:
+        try:
+            age = time.time() - path.stat().st_mtime
+            owner = path.read_text(encoding="utf-8").strip()
+        except FileNotFoundError:
+            age, owner = None, ""
+        if age is not None and age < LEASE_TTL_S and owner != _OWNER:
+            return False  # another live process holds it
+        path.write_text(_OWNER, encoding="utf-8")
+        return True
+
+
+_last_beat: dict[str, float] = {}
+
+
+def _heartbeat(pid: str, force: bool = False) -> None:
+    now = time.monotonic()
+    if not force and now - _last_beat.get(pid, 0) < LEASE_TTL_S / 4:
+        return
+    _last_beat[pid] = now
+    try:
+        _lease_path(pid).write_text(_OWNER, encoding="utf-8")
+    except OSError:
+        log.warning("could not refresh the job lease for %s", pid)
+
+
+def _release(pid: str) -> None:
+    _last_beat.pop(pid, None)
+    try:
+        with store._lock:
+            if _lease_path(pid).read_text(encoding="utf-8").strip() == _OWNER:
+                _lease_path(pid).unlink()
+    except OSError:
+        pass
+
+
 def _submit(pid: str, job_id: str) -> None:
     with _guard:
         if pid in _inflight:
             return
+        if not _claim(pid):
+            return  # another process is running this project's job
         _inflight.add(pid)
     if INLINE:
         _worker(pid, job_id)
@@ -202,11 +251,19 @@ def _submit(pid: str, job_id: str) -> None:
 
 # --------------------------------------------------------------------------- the worker
 def _alive(pid: str, job_id: str) -> bool:
+    _heartbeat(pid)
     p = store.load_project(pid)
     return bool(p) and (p.get("job") or {}).get("id") == job_id and p["job"]["status"] in ACTIVE
 
 
 def _worker(pid: str, job_id: str) -> None:
+    stop = threading.Event()
+
+    def beat() -> None:  # keeps the lease fresh through a long model call, which blocks the worker itself
+        while not stop.wait(LEASE_TTL_S / 4):
+            _heartbeat(pid, force=True)
+
+    threading.Thread(target=beat, name=f"orion-lease-{pid[:6]}", daemon=True).start()
     try:
         _run(pid, job_id)
     except Exception as exc:  # noqa: BLE001 - never leave a job "running" because of a bug
@@ -214,8 +271,10 @@ def _worker(pid: str, job_id: str) -> None:
         _set(pid, job_id, status="failed", error=f"Unexpected error: {type(exc).__name__}. Your saved work is intact.",
              recoverable=True)
     finally:
+        stop.set()
         with _guard:
             _inflight.discard(pid)
+        _release(pid)
         # inputs may have changed while we worked: the project's newer job (or a new one) must not be left unstarted
         p = store.load_project(pid)
         job = (p or {}).get("job")
