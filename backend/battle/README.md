@@ -26,8 +26,11 @@ Examples (same inputs used by tests): `fixtures/request_plan.json`, `request_rev
 All fixtures are **sample data**; regenerate with `python -m backend.battle.scripts.generate_fixtures`.
 
 ## Config (server side only)
-`GROQ_API_KEY`, `LLM_MODEL` (a Qwen id on the team's Groq account, e.g. `qwen/qwen3-32b`), optional `LLM_TIMEOUT_S`,
-`LLM_REASONING_EFFORT`. `BATTLE_FIXTURE_MODE=1` replays recorded plans (labeled `fixture`).
+Set `GROQ_API_KEY`, `LLM_MODEL=qwen/qwen3.8-27b`, `LLM_REASONING_EFFORT=none`, and `BATTLE_FIXTURE_MODE=0` for this account. `LLM_TIMEOUT_S` is optional. `BATTLE_FIXTURE_MODE=1` replays recorded plans (labeled `fixture`).
+
+Locally, keep these settings in the gitignored `backend/battle/.env.local` and start from the repository root with `python -m uvicorn backend.main:app --env-file backend/battle/.env.local --port 8000`. Existing shell variables take precedence. Hosted deployments must set the same values in their backend environment and restart.
+
+On the free tier, the team's observed fresh review loop takes about 11 seconds. Back-to-back requests within a minute can wait 40 seconds or more.
 
 ## What Python decides (not the model)
 Unlocks, troop/spell housing (pinned `clash-of-clans-data` v0.19.1 via `data/housing.json`), hero availability

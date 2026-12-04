@@ -2,7 +2,7 @@
 
 The Tactician and Critic share one model. Key and model id come from server-side environment only:
   GROQ_API_KEY   required for model mode (never logged, never returned to the browser)
-  LLM_MODEL      a Qwen model id available to the team's Groq account (e.g. qwen/qwen3-32b)
+  LLM_MODEL      a Qwen model id available to the team's Groq account (e.g. qwen/qwen3.8-27b)
   LLM_TIMEOUT_S  optional, default 90
   LLM_REASONING_EFFORT  optional; passed through as `reasoning_effort` (Qwen3 on Groq accepts "none"/"default")
 
