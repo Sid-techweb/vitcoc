@@ -1,0 +1,12 @@
+.git
+.venv
+node_modules
+frontend/dist
+**/__pycache__
+**/.pytest_cache
+.env
+.env.*
+!.env.example
+backend/battle/.env.local
+backend/scout/weights
+*.pt
