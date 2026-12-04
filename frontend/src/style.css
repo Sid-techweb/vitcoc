@@ -326,6 +326,16 @@ details label{margin-top:.8rem}
   width:100%;
   height:100%;
   pointer-events:none}
+.scout-image svg.calibration-active{pointer-events:auto;cursor:crosshair}
+.tile-corner{position:absolute;width:13px;height:13px;border:2px solid #f7cd70;border-radius:50%;background:#243727;transform:translate(-50%,-50%);pointer-events:none}
+.calibration-tools{margin:1rem 0;padding:.9rem;border:1px solid #afaa714d;border-radius:6px;background:#1d2a205c}
+.calibration-tools p{font-size:.875rem;color:#c3cdb4;margin:.5rem 0 0}
+.scout-warnings,.scout-zones{margin:1rem 0;padding:1rem;border-radius:6px;background:#4a3c264d;border:1px solid #d7b36a66}
+.scout-zones{background:#283529;border-color:#a8b37d66}
+.scout-warnings h3,.scout-zones h3{font:700 1.05rem Georgia,serif;color:#f1d48f;margin:0 0 .5rem}
+.scout-zones h3{color:#d6dfb0}
+.scout-warnings ul,.scout-zones ul{margin:.4rem 0 0;padding-left:1.2rem}
+.scout-warnings li,.scout-zones li,.scout-zones p{font-size:.875rem;line-height:1.5;color:#e0d7be}
 .box-controls{display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:.5rem;

@@ -1,13 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 type Box = [number, number, number, number];
 type Marker = {
   id: string; building_type: string; box: Box; level: number | null;
   confidence: number | null; certainty: string; level_confirmed: boolean;
+  range?: { tiles: number; radius_norm_x: number | null; radius_norm_y: number | null } | null;
 };
+type Zone = { id: string; kind: "possible_traps" | "clan_castle_troops"; box: Box; reason: string };
+type Calibration = { calibrated: true; tile_px: number; method: "two_click" };
 type Scout = {
   image: { width: number; height: number }; detections: Marker[];
   enemy_town_hall: { level: number | null }; warnings: string[]; mode: "model" | "fixture";
+  uncertain_zones: Zone[];
 };
 type Edit = { op: string; id?: string; building_type?: string; box?: Box; level?: number };
 
@@ -37,6 +41,9 @@ export default function ScoutPanel({ invalidate, onMap, onSample }: {
   const [loading, setLoading] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [calibrating, setCalibrating] = useState(false);
+  const [firstCorner, setFirstCorner] = useState<[number, number] | null>(null);
+  const [calibration, setCalibration] = useState<Calibration | null>(null);
   const running = useRef<AbortController | undefined>(undefined);
   const nextId = useRef(0);
 
@@ -59,6 +66,7 @@ export default function ScoutPanel({ invalidate, onMap, onSample }: {
     setTownHall("");
     setSelected("");
     setWarnings([]);
+    setCalibrating(false); setFirstCorner(null); setCalibration(null);
     const controller = new AbortController();
     running.current = controller;
     setLoading("Scanning screenshot…");
@@ -81,6 +89,18 @@ export default function ScoutPanel({ invalidate, onMap, onSample }: {
   function update(id: string, fields: Partial<Marker>) {
     changed();
     setMarkers(old => old.map(marker => marker.id === id ? {...marker, ...fields} : marker));
+  }
+
+  function measureTile(event: MouseEvent<SVGSVGElement>) {
+    if (!calibrating || !scout) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const point: [number, number] = [(event.clientX - bounds.left) / bounds.width, (event.clientY - bounds.top) / bounds.height];
+    if (!firstCorner) { setFirstCorner(point); return; }
+    const width = Math.abs(point[0] - firstCorner[0]) * scout.image.width;
+    if (width < 2) { setError("Choose the left and right corners of one tile diamond, at least 2 image pixels apart."); return; }
+    changed();
+    setCalibration({ calibrated: true, tile_px: Math.round(width * 100) / 100, method: "two_click" });
+    setFirstCorner(null); setCalibrating(false);
   }
 
   async function confirm() {
@@ -108,6 +128,7 @@ export default function ScoutPanel({ invalidate, onMap, onSample }: {
     try {
       const result = await scoutRequest<object>("confirm/battle", JSON.stringify({
         scout, edits, enemy_town_hall_level: Number(townHall),
+        ...(calibration ? { calibration } : {}),
       }), controller.signal);
       if (controller.signal.aborted) return;
       onMap(result);
@@ -130,19 +151,32 @@ export default function ScoutPanel({ invalidate, onMap, onSample }: {
     }}/></label>
     {!imageUrl && <p className="sample-note"><span aria-hidden="true">◇</span> Sample map loaded · You can try planning right away.</p>}
     {imageUrl && <button onClick={() => {
-      changed(); setImageUrl(""); setScout(undefined); setWarnings([]); onSample();
+      changed(); setImageUrl(""); setScout(undefined); setWarnings([]); setCalibration(null); setCalibrating(false); setFirstCorner(null); onSample();
     }}>Use sample map</button>}
     {loading && <p role="status">{loading}</p>}
     {error && <p role="alert">{error}</p>}
+    {scout && <div className="calibration-tools"><button type="button" aria-pressed={calibrating} onClick={() => { setCalibrating(value => !value); setFirstCorner(null); }}>
+      {calibrating ? "Cancel calibration" : calibration ? "Measure tile again" : "Calibrate tile scale"}</button>
+      <p>{calibrating ? firstCorner ? "Now click the right corner of the same ground tile diamond." : "Click the left corner of one ground tile diamond in the screenshot." : calibration ? `Calibrated: ${calibration.tile_px} image pixels per tile.` : "Measure a tile to show verified defense ranges."}</p></div>}
     {imageUrl && <div className="scout-image"><img src={imageUrl} alt="Uploaded enemy base"/>
-      <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+      <svg className={calibrating ? "calibration-active" : ""} viewBox="0 0 1 1" preserveAspectRatio="none" aria-label={calibrating ? "Click two opposite horizontal corners of one ground tile diamond" : undefined} onClick={measureTile}>
+        {scout?.uncertain_zones.map(({id, box: [left, top, right, bottom]}) => <rect key={id} x={left} y={top} width={right-left} height={bottom-top} fill="#f5b95744" stroke="#f5b957" strokeDasharray="5 4" strokeWidth="2" vectorEffect="non-scaling-stroke"/>)}
+        {calibration && markers.filter(item => item.range && item.range.tiles).map(item => {
+          const [left, top, right, bottom] = item.box;
+          const radiusX = item.range?.tiles ? item.range.tiles * calibration.tile_px / Math.SQRT2 / scout!.image.width : 0;
+          const radiusY = item.range?.tiles ? item.range.tiles * calibration.tile_px / Math.SQRT2 / scout!.image.height : 0;
+          return <ellipse key={item.id} cx={(left+right)/2} cy={(top+bottom)/2} rx={radiusX} ry={radiusY} fill="#a9d98a18" stroke="#d6e5a2" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/>;
+        })}
         {markers.map(({id, box: [left, top, right, bottom]}) => <rect key={id}
           x={left} y={top} width={Math.max(0, right - left)} height={Math.max(0, bottom - top)}
           vectorEffect="non-scaling-stroke" stroke={id === selected ? "#ffc976" : "#bef4ba"} strokeWidth="2" fill="none"/>)}
       </svg>
+      {firstCorner && <span className="tile-corner" style={{left:`${firstCorner[0]*100}%`,top:`${firstCorner[1]*100}%`}} aria-hidden="true"/>}
     </div>}
     {scout && <>
       <p>{scout.mode === "fixture" ? "Fixture detections" : "Model detections"} · {markers.length} markers</p>
+      {warnings.length > 0 && <section className="scout-warnings" aria-label="Scout warnings"><h3>Check before planning</h3><ul>{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul></section>}
+      {scout.uncertain_zones.length > 0 && <section className="scout-zones" aria-label="Possible hidden threats"><h3>Possible hidden threats</h3><p>These shaded areas are estimates. Traps and Clan Castle troops cannot be detected from a screenshot.</p><ul>{scout.uncertain_zones.map(zone => <li key={zone.id}><strong>{zone.kind === "possible_traps" ? "Possible traps" : "Clan Castle troops"}</strong> · {zone.reason}</li>)}</ul></section>}
       <label>Enemy Town Hall <input type="number" min={1} max={17} value={townHall}
         placeholder={scout.enemy_town_hall.level?.toString()} onChange={event => { changed(); setTownHall(event.target.value); }}/></label>
       <label htmlFor="scout-marker">Marker <select id="scout-marker" value={selected} onChange={event => setSelected(event.target.value)}>
@@ -176,7 +210,6 @@ export default function ScoutPanel({ invalidate, onMap, onSample }: {
         <button disabled={!!loading || confirmed || !Number.isInteger(Number(townHall)) || Number(townHall) < 1 || Number(townHall) > 17}
           onClick={() => void confirm()}>{confirmed ? "Map confirmed" : "Confirm map for planning"}</button>
       </div>
-      {warnings.length > 0 && <details><summary>Initial scan warnings</summary><ul>{warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul></details>}
     </>}
   </article>;
 }

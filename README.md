@@ -44,6 +44,8 @@ The endpoint `/api/battle/status` reports model configuration without exposing c
 
 ## Scout screenshots
 
-Install the vision dependencies and download the weights using the [Scout setup](backend/scout/README.md#setup). In Battle Room, upload a screenshot, check the drawn boxes, and enter the defender’s Town Hall. Use the marker controls to correct the labels, positions, and verified building levels, then select **Confirm map for planning**. Editing a marker clears the reviewed plan. The **Use sample map** control restores the preloaded demo input.
+Prepare the backend before deployment with `python backend/tools/prepare_deploy.py` from the deployment environment. It installs the CPU detector dependencies and downloads the pinned, hash-checked weights outside Git. Run this during the host's build step, before starting Uvicorn. Scout warms the detector at API startup; if weights are missing, Battle remains available and Scout reports a visible 503. See the [Scout setup](backend/scout/README.md#setup) for details.
+
+In Battle Room, upload a screenshot, check the drawn boxes, warnings and shaded possible trap / Clan Castle troop areas, and enter the defender’s Town Hall. Use the marker controls to correct labels, positions, and verified building levels. To show defense ranges, select **Calibrate tile scale** and click the left and right corners of one ground tile diamond in the uploaded image; then select **Confirm map for planning**. Editing a marker clears the reviewed plan. **Use sample map** restores the preloaded demo input.
 
 Village import and scheduling and public deployment are pending. Keep model weights outside Git and Groq credentials on the server.
