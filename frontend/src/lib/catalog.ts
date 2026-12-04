@@ -53,6 +53,8 @@ export const TH7 = data as {
   heroes: { id: string; name: string; icon: string; max_level: number }[];
 };
 
+export type Catalog = Omit<typeof TH7, "buildings">;
+
 export const building = (id: string) => TH7.buildings.find((b) => b.id === id)!;
 export const troop = (id: string) => TH7.troops.find((t) => t.id === id)!;
 export const spell = (id: string) => TH7.spells.find((t) => t.id === id)!;

@@ -103,6 +103,17 @@ def capabilities() -> dict:
     }
 
 
+@router.get("/catalog/{town_hall}")
+def army_catalog(town_hall: int) -> dict:
+    """Troops, spells, heroes and army-building limits for one Town Hall (1-12)."""
+    from .catalog import catalog
+
+    try:
+        return catalog(town_hall)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+
+
 # ------------------------------------------------------------------ projects
 @router.post("/projects", status_code=201)
 async def create_project(file: UploadFile = File(...), kind: Literal["attack", "build"] = Form(...)) -> dict:

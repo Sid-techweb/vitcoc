@@ -11,7 +11,9 @@ import math
 import random
 from itertools import combinations
 
-from .army import TH7
+from .catalog import catalog
+
+TH7 = catalog(7)
 
 N = 44
 LO, HI = 3, 41  # buildable area: tiles 3..40

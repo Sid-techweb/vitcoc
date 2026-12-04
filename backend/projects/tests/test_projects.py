@@ -54,3 +54,14 @@ def test_unbuilt_steps_return_501():
     p = client.post("/api/projects", data={"kind": "build"}, files={"file": ("a.png", png(), "image/png")}).json()
     r = client.post(f"/api/projects/{p['id']}/strategy")
     assert r.status_code == 501 and r.json()["milestone"]
+
+
+def test_other_town_halls_have_their_own_catalog():
+    from backend.projects.catalog import catalog
+
+    c = catalog(10)
+    assert any(t["id"] == "pekka" for t in c["troops"]) and not any(t["id"] == "pekka" for t in catalog(7)["troops"])
+    a = Army(town_hall=10, buildings=ArmyBuildings(barracks=12, dark_barracks=7, spell_factory=5, laboratory=8, camp_levels=[8] * 4),
+             troops=[Slot(id="pekka", count=3, level=3)], heroes={"archer-queen": 20})
+    assert validate(a).valid
+    assert not validate(a.model_copy(update={"town_hall": 7})).valid

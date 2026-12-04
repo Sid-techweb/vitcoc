@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { Pencil } from "lucide-react";
 import type { Army } from "../lib/api";
-import { TH7 } from "../lib/catalog";
+import { catalogOr7 } from "../lib/catalogs";
+import { Icon } from "./Icon";
 import "./armycard.css";
 
 /** Read-only view of the army locked onto an attack. Used by Strategy and Attack plan. */
@@ -19,10 +20,13 @@ export function ArmyCard({ army, editTo }: { army: Army | null; editTo: string }
         </Link>
       </div>
     );
+  const cat = catalogOr7(army.town_hall);
+  const look = <T extends { id: string }>(list: (T & { name: string; icon: string })[], id: string) =>
+    list.find((t) => t.id === id) ?? { name: id, icon: "" };
   const rows = [
-    ...army.troops.map((s) => ({ ...s, u: TH7.troops.find((t) => t.id === s.id)!, cc: false })),
-    ...army.spells.map((s) => ({ ...s, u: TH7.spells.find((t) => t.id === s.id)!, cc: false })),
-    ...army.cc_troops.map((s) => ({ ...s, u: TH7.troops.find((t) => t.id === s.id)!, cc: true })),
+    ...army.troops.map((s) => ({ ...s, u: look(cat.troops, s.id), cc: false })),
+    ...army.spells.map((s) => ({ ...s, u: look(cat.spells, s.id), cc: false })),
+    ...army.cc_troops.map((s) => ({ ...s, u: look(cat.troops, s.id), cc: true })),
   ];
   return (
     <div className="armycard" data-testid="army-card">
@@ -35,18 +39,21 @@ export function ArmyCard({ army, editTo }: { army: Army | null; editTo: string }
       <ul className="armycard-units">
         {rows.map((r) => (
           <li key={(r.cc ? "cc-" : "") + r.id} data-tip={`${r.u.name}, level ${r.level}${r.cc ? ", Clan Castle" : ""}`}>
-            <img src={r.u.icon} alt={`${r.u.name} level ${r.level}`} />
+            <Icon src={r.u.icon} name={r.u.name} alt={`${r.u.name} level ${r.level}`} />
             <span className="ac-count num">x{r.count}</span>
             <span className="ac-level num">{r.level}</span>
             {r.cc && <span className="ac-cc">CC</span>}
           </li>
         ))}
-        {army.king_level !== null && (
-          <li data-tip={`${TH7.heroes[0].name}, level ${army.king_level}`}>
-            <img src={TH7.heroes[0].icon} alt={`${TH7.heroes[0].name} level ${army.king_level}`} />
-            <span className="ac-level num">{army.king_level}</span>
-          </li>
-        )}
+        {Object.entries(army.heroes ?? {}).map(([hid, lv]) => {
+          const h = look(cat.heroes, hid);
+          return (
+            <li key={hid} data-tip={`${h.name}, level ${lv}`}>
+              <Icon src={h.icon} name={h.name} alt={`${h.name} level ${lv}`} />
+              <span className="ac-level num">{lv}</span>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
