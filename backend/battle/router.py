@@ -16,6 +16,7 @@ from .agents import ModelOutputInvalid
 from .llm import LLMClient, LLMUnavailable, build_default_client
 from .pipeline import run_pipeline
 from .schemas import BattleResponse, PlanRequest, ReviewRequest
+from .village_adapter import PlayerStateIncomplete, VillagePlayer, player_state_from_village
 
 router = APIRouter(prefix="/api/battle", tags=["battle"])
 
@@ -55,3 +56,22 @@ def review(req: ReviewRequest, factory: Callable[[], LLMClient] = Depends(get_ll
     """Re-review an existing plan against changed state (e.g. a hero marked unavailable)."""
     base = PlanRequest(mode=req.mode, confirmed_map=req.confirmed_map, player=req.player, plan_version=req.plan_version)
     return _run(factory, base, plan=req.plan)
+
+
+@router.post("/player-from-village", response_model=VillagePlayer)
+def player_from_village(body: dict) -> VillagePlayer:
+    """Village snapshot -> Battle player state. Body: {snapshot, troop_capacity?, spell_capacity?}.
+
+    A 422 lists exactly what the snapshot lacks (for example no Army Camp), so the screen can ask the player.
+    """
+    snapshot = body.get("snapshot")
+    if not isinstance(snapshot, dict):
+        raise HTTPException(422, "snapshot is required")
+    try:
+        return player_state_from_village(
+            snapshot, troop_capacity=body.get("troop_capacity"), spell_capacity=body.get("spell_capacity")
+        )
+    except PlayerStateIncomplete as exc:
+        raise HTTPException(422, {"missing": exc.missing}) from exc
+    except (KeyError, ValueError, TypeError) as exc:
+        raise HTTPException(422, f"invalid snapshot: {exc}") from exc

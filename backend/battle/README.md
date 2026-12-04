@@ -43,3 +43,12 @@ the Critic cannot override a Python blocker.
 python -m pytest backend/battle/tests -q
 python -m backend.battle.scripts.time_loop 3     # real model if configured, else labeled fixture timings
 ```
+
+## Village snapshot -> Battle player state
+
+`POST /api/battle/player-from-village` with `{snapshot, troop_capacity?, spell_capacity?}` returns `{player, notes}` ready for
+`/api/battle/plan`. Capacities come from the snapshot's Army Camps and Spell Factories (pinned data in `data/capacity.json`);
+if the snapshot has none, the call returns 422 `{"detail": {"missing": [...]}}` and the screen must ask the player.
+A hero is unavailable only when the player marked it or the snapshot shows an upgrade still running; planner suggestions
+never change availability. After a new import, the screen must bump `plan_version` so old approvals and callouts clear.
+See `PROGRESSION_AUDIT.md` for which mechanics are and are not covered.
