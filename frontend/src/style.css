@@ -11,3 +11,10 @@ label {display:grid;gap:.4rem;max-width:24rem;color:#ccdcd7}
 .verdict {margin:1.5rem 0 .6rem;font-weight:600} article {background:#1b282a;padding:1.4rem;border:1px solid #415453;border-radius:.6rem;margin:.6rem 0}
 h2 {font-size:1.45rem;margin:.3rem 0 .6rem;font-weight:600} article p {margin:.4rem 0}
 :focus-visible {outline:3px solid #ffc976;outline-offset:3px}
+details {margin:1rem 0}
+summary {cursor:pointer}
+details label {max-width:100%;margin:.75rem 0}
+textarea {font:inherit;font-family:monospace;padding:.65rem;border:1px solid #536966;border-radius:.45rem;background:#203032}
+.actions {display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+button:disabled {opacity:.55;cursor:default}
+li {margin:.35rem 0}

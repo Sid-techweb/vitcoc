@@ -4,16 +4,18 @@ from typing import Literal
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from .battle.router import router as battle_router
 from .contracts import BattleReview, VillageReview
 
 ROOT = Path(__file__).resolve().parents[1]
 app = FastAPI(title="ORION War Room")
+app.include_router(battle_router)
 Outcome = Literal["approved", "rejected"]
 
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "mode": "fixtures"}
+    return {"status": "ok"}
 
 
 @app.get("/api/examples/battle/{outcome}", response_model=BattleReview)

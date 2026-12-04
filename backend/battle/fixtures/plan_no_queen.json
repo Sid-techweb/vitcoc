@@ -26,7 +26,7 @@
     "description": "Enter at the north-west corner by the left Scattershot."
   },
   "funnel": {
-    "description": "Giants and Wall Breakers peel the outer ring so the Queen lane runs toward the Town Hall.",
+    "description": "Giants and Wall Breakers clear a lane for the King toward the Town Hall.",
     "marker_ids": [
       "m_ss1",
       "m_inf1"
@@ -89,7 +89,7 @@
     {
       "id": "s4",
       "trigger": "Scattershot frozen",
-      "callout": "Rage the push, drop Healers behind the Queen.",
+      "callout": "Rage the push, drop Healers behind the King.",
       "marker_ids": [
         "m_inf1"
       ],

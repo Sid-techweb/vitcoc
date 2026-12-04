@@ -99,13 +99,13 @@ PLAN_QUEEN = {
 PLAN_NO_QUEEN = {
     "army": {**ARMY, "heroes": ["Barbarian King", "Grand Warden"]},
     "entry": ENTRY,
-    "funnel": PLAN_QUEEN["funnel"],
+    "funnel": {**PLAN_QUEEN["funnel"], "description": "Giants and Wall Breakers clear a lane for the King toward the Town Hall."},
     "rationale": "Queen is unavailable, so the King leads the lane and the Grand Warden's Eternal Tome covers the Freeze window.",
     "steps": [
         PLAN_QUEEN["steps"][0],
         step(2, "Funnel complete", "Deploy King, then Grand Warden, behind the Giants.", ["m_inf1"], heroes=["Barbarian King", "Grand Warden"]),
         step(3, "King enters the lane", "Eternal Tome the King, Freeze the left Scattershot.", ["m_ss1"], abilities=["Grand Warden"], spells={"Freeze Spell": 1}),
-        PLAN_QUEEN["steps"][3],
+        {**PLAN_QUEEN["steps"][3], "callout": "Rage the push, drop Healers behind the King."},
         PLAN_QUEEN["steps"][4],
         PLAN_QUEEN["steps"][5],
     ],
