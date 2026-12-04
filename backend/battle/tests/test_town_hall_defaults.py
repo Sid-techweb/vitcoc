@@ -23,7 +23,9 @@ def test_units_grow_with_town_hall_and_respect_unlock_levels():
 def test_heroes_follow_the_hero_hall():
     assert player_state_for_town_hall(6).player.heroes == {}
     assert set(player_state_for_town_hall(7).player.heroes) == {"Barbarian King"}
-    assert set(player_state_for_town_hall(12).player.heroes) == {"Barbarian King", "Archer Queen", "Grand Warden"}
+    assert set(player_state_for_town_hall(12).player.heroes) == {
+        "Barbarian King", "Archer Queen", "Grand Warden", "Minion Prince"}
+    assert "Royal Champion" in player_state_for_town_hall(13).player.heroes
     assert all(h.available for h in player_state_for_town_hall(12).player.heroes.values())
 
 
@@ -41,11 +43,19 @@ def test_result_is_labelled_as_an_assumption():
     assert any("Assumed from Town Hall 10" in n for n in r.notes)
 
 
-@pytest.mark.parametrize("bad", [0, 13])
+@pytest.mark.parametrize("bad", [0, 20])
 def test_out_of_range_town_hall_is_rejected(bad):
     with pytest.raises(ValueError):
         player_state_for_town_hall(bad)
     assert client.get(f"/api/battle/player-for-town-hall/{bad}").status_code == 422
+
+
+@pytest.mark.parametrize("th", range(1, 20))
+def test_every_town_hall_gets_a_player_the_planner_accepts(th):
+    r = player_state_for_town_hall(th)
+    assert r.player.attacker_town_hall == th and r.player.troop_capacity > 0
+    assert (th >= 7) == bool(r.player.heroes)
+    assert (th >= 5) == bool(r.player.unlocked_spells)
 
 
 def test_route_returns_a_player_the_planner_accepts():

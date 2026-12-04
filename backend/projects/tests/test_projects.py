@@ -68,10 +68,12 @@ def test_pixel_limit_is_checked_before_image_decode(monkeypatch):
     assert exc_info.value.status_code == 413
 
 
-def test_unbuilt_steps_return_501():
-    p = client.post("/api/projects", data={"kind": "build"}, files={"file": ("a.png", png(), "image/png")}).json()
-    r = client.post(f"/api/projects/{p['id']}/strategy")
-    assert r.status_code == 501 and r.json()["milestone"]
+def test_strategy_needs_its_inputs_and_has_no_placeholder_route():
+    """The old 501 placeholder is gone: a strategy is derived from the map, enemy Town Hall and army, never invented."""
+    p = client.post("/api/projects", data={"kind": "attack"}, files={"file": ("a.png", png(), "image/png")}).json()
+    r = client.get(f"/api/projects/{p['id']}/strategy")
+    assert r.status_code == 404 and "enemy Town Hall" in r.json()["detail"]
+    assert client.post(f"/api/projects/{p['id']}/strategy").status_code in (404, 405)
 
 
 def test_other_town_halls_have_their_own_catalog():
@@ -83,3 +85,20 @@ def test_other_town_halls_have_their_own_catalog():
              troops=[Slot(id="pekka", count=3, level=3)], heroes={"archer-queen": 20})
     assert validate(a).valid
     assert not validate(a.model_copy(update={"town_hall": 7})).valid
+
+
+def test_donated_freeze_reaches_the_battle_planner_as_the_only_freeze():
+    """A Clan Castle spell is a real spell in the raid: it must be in the player state and the spell capacity."""
+    from backend.projects.army import to_player_state
+
+    b = ArmyBuildings(barracks=11, dark_barracks=6, spell_factory=4, laboratory=7, camp_levels=[7, 7, 7, 7])
+    army = Army(town_hall=9, buildings=b, troops=[Slot(id="dragon", count=4, level=3)],
+                spells=[Slot(id="rage-spell", count=2, level=3)],
+                cc_spells=[Slot(id="freeze-spell", count=1, level=1)], heroes={"barbarian-king": 20})
+    report = validate(army)
+    assert report.valid, report.issues
+    state = to_player_state(army)
+    assert "Freeze Spell" in state["unlocked_spells"]
+    assert state["live_inventory"]["spells"]["Freeze Spell"] == 1  # the only Freeze, and it was donated
+    own_cap = report.totals.spell_cap
+    assert state["spell_capacity"] == own_cap + report.totals.cc_spell_cap  # capacity includes the donated slot

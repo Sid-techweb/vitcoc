@@ -10,12 +10,14 @@ import io
 from typing import Literal
 
 from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, Response, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import ValidationError
 
 from ..battle.ratelimit import rate_limited
-from . import build, store
+from ..rules import MAX_TH, MIN_TH, town_hall, valid_th
+from . import build, jobs, jobstages, store
+from .strategy import STYLES
 from .army import Army, ArmyReport, validate, to_player_state
 from ..uploads import UploadTooLarge, read_limited
 
@@ -25,7 +27,6 @@ MAX_BYTES = 15 * 1024 * 1024
 MAX_PIXELS = 40_000_000
 MIN_SIDE, MAX_SIDE = 480, 8192
 TYPES = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
-STEP_MILESTONES = {"strategy": "M4"}
 
 
 # ------------------------------------------------------------------ helpers
@@ -95,7 +96,7 @@ def _inspect(data: bytes, filename: str) -> tuple[dict, str, bytes]:
 
 def _public(p: dict) -> dict:
     shot = p.get("screenshot")
-    out = {k: p.get(k) for k in ("id", "kind", "created_at", "updated_at", "army")}
+    out = {k: p.get(k) for k in ("id", "kind", "created_at", "updated_at", "army", "town_hall", "enemy_town_hall", "war", "strategy_choice")}
     out["screenshot"] = {**shot, "url": f"/api/projects/{p['id']}/screenshot?v={shot['sha256'][:10]}"} if shot else None
     return out
 
@@ -121,12 +122,12 @@ def capabilities() -> dict:
         "upload": True,
         "army_builder": True,
         "detection": True,
-        "corrections": False,
+        "corrections": True,
         "analysis": True,
-        "strategy": False,
+        "strategy": True,
         "attack_plan": True,
         "layout_generation": True,
-        "upcoming": {"corrections": "M4", **STEP_MILESTONES},
+        "upcoming": {},
         "limits": {"max_bytes": MAX_BYTES, "min_side": MIN_SIDE, "max_side": MAX_SIDE, "types": list(TYPES)},
     }
 
@@ -144,10 +145,17 @@ def army_catalog(town_hall: int) -> dict:
 
 # ------------------------------------------------------------------ projects
 @router.post("/projects", status_code=201)
-async def create_project(file: UploadFile = File(...), kind: Literal["attack", "build"] = Form(...)) -> dict:
+async def create_project(file: UploadFile = File(...), kind: Literal["attack", "build"] = Form(...),
+                         town_hall: int | None = Form(None)) -> dict:
+    if town_hall is not None and not valid_th(town_hall):
+        raise HTTPException(422, f"Town Hall must be between {MIN_TH} and {MAX_TH}.")
     meta, ext, data = await _read_shot(file)
     p = {"id": store.new_id(), "kind": kind, "created_at": store.now(), "screenshot": meta, "army": None}
+    if town_hall is not None:  # Defense: the base's Town Hall. Attack keeps the enemy's Town Hall separate.
+        p["enemy_town_hall" if kind == "attack" else "town_hall"] = town_hall
     store.create_project(p, data, ext)
+    if kind == "attack":
+        jobs.kick(p["id"])  # start finding buildings straight away
     return _public(p)
 
 
@@ -170,6 +178,7 @@ async def replace_screenshot(pid: str, file: UploadFile = File(...)) -> dict:
     p = store.replace_screenshot(pid, data, ext, meta)  # also drops the detection, analysis and plan of the old image
     if p is None:
         raise HTTPException(404, "That project no longer exists.")
+    jobs.kick(pid)
     return _public(p)
 
 
@@ -195,6 +204,7 @@ def attach_army(pid: str, body: dict = Body(...)) -> dict:
     p = store.set_army(pid, {"source_id": body.get("source_id"), "attached_at": store.now(), "army": army.model_dump()})
     if p is None:
         raise HTTPException(404, "That project no longer exists.")
+    jobs.kick(pid)  # a new army means a new strategy and a new review
     return _public(p)
 
 
@@ -343,8 +353,38 @@ def get_plan(pid: str) -> dict:
     return plan_record["result"]
 
 
+@router.put("/projects/{pid}/town-hall")
+def set_town_hall(pid: str, body: dict = Body(...)) -> dict:
+    """Defense: the Town Hall of the base being analysed and generated. Changing it drops the old analysis and layout."""
+    _get(pid)
+    th = body.get("town_hall")
+    if not valid_th(th):
+        raise HTTPException(422, f"Town Hall must be a whole number from {MIN_TH} to {MAX_TH}.")
+    p = store.set_town_hall(pid, th)
+    if p is None:
+        raise HTTPException(404, "That project no longer exists.")
+    return _public(p)
+
+
+LEGACY_BUILD_TH = 7
+STYLE_IDS = frozenset(STYLES)
+
+
+def _build_th(p: dict, body: dict) -> int:
+    th = body.get("town_hall", p.get("town_hall"))
+    if th is None:
+        th = LEGACY_BUILD_TH  # projects saved before the Town Hall picker existed were all Town Hall 7
+    if not valid_th(th):
+        raise HTTPException(422, f"Town Hall must be a whole number from {MIN_TH} to {MAX_TH}.")
+    if th != p.get("town_hall"):
+        p = store.set_town_hall(p["id"], th) or p
+    return th
+
+
 @router.post("/projects/{pid}/analysis")
 def analyse_base(pid: str, body: dict = Body(default={})) -> dict:
+    p = _get(pid)
+    th = _build_th(p, body)
     p = _get(pid)
     if not store.current_result(p, "detection"):
         detect(pid)  # runs the detector and stores it; raises 409 if the screenshot changed meanwhile
@@ -353,12 +393,12 @@ def analyse_base(pid: str, body: dict = Body(default={})) -> dict:
     if not det:
         raise _stale("detection")
     expect = store.versions(p, store.DERIVED_FROM["analysis"])
-    th = body.get("town_hall")
-    out = build.evaluate(build.points_from_detection(det), walls_known=False)
+    pts = build.points_from_detection(det)
+    out = build.evaluate(pts, walls_known=False, th=th)
     out["town_hall"] = th
-    out["town_hall_note"] = (
-        f"This is a Town Hall {th} base, but Clash AI only holds Town Hall 7 data, so the comparison below measures "
-        "positions only and the generated base is a Town Hall 7 base." if th and th != 7 else "")
+    out["rules_status"] = town_hall(th)["status"]
+    out["defence_counts"] = build.compare_counts(th, pts)
+    out["town_hall_note"] = (f"Town Hall {th} data is provisional ({town_hall(th)['gaps'][0]})" if out["rules_status"] != "verified" else "")
     out["detections"] = len(det["detections"])
     if store.commit_result(pid, "analysis", out, expect) is None:
         raise _stale("analysis")
@@ -376,24 +416,214 @@ def get_analysis(pid: str) -> dict:
 @router.post("/projects/{pid}/layout")
 def make_layout(pid: str, body: dict = Body(default={})) -> dict:
     p = _get(pid)
-    seed = int(body.get("seed") or (p.get("layout", {}).get("seed", 0) + 1))
-    layout = build.generate(seed)
-    layout["analysis"] = build.evaluate(build.points_from_layout(layout), walls_known=True, walls=layout["report"]["walls"])
-    if store.commit_result(pid, "layout", layout) is None:  # reloads, so a newer upload or army edit is not overwritten
-        raise HTTPException(404, "That project no longer exists.")
+    th = _build_th(p, body)
+    p = _get(pid)
+    expect = store.versions(p, store.DERIVED_FROM["layout"])
+    seed = int(body.get("seed") or ((store.current_result(p, "layout") or {}).get("seed", 0) + 1))
+    layout = build.generate(th, seed)
+    layout["analysis"] = build.evaluate(build.points_from_layout(layout), walls_known=True, walls=layout["report"]["walls"], th=th)
+    uploaded = store.current_result(p, "analysis")  # same Town Hall: the analysis is dropped when it changes
+    layout["comparison"] = {"town_hall": th, "uploaded": uploaded, "generated": layout["analysis"],
+                            "same_town_hall": True if uploaded is None else uploaded.get("town_hall") == th}
+    if store.commit_result(pid, "layout", layout, expect) is None:  # reloads, so a newer upload or Town Hall change survives
+        raise _stale("layout generation")
     return layout
 
 
 @router.get("/projects/{pid}/layout")
 def get_layout(pid: str) -> dict:
-    p = _get(pid)
-    if not p.get("layout"):
+    layout = store.current_result(_get(pid), "layout")
+    if not layout:
         raise HTTPException(404, "No layout yet.")
-    return p["layout"]
+    return layout
 
 
-@router.post("/projects/{pid}/{step}")
-def not_implemented(pid: str, step: Literal["strategy"]):
-    _get(pid)
-    return JSONResponse(status_code=501, content={
-        "detail": f"The {step} step is not built yet.", "milestone": STEP_MILESTONES[step]})
+# ------------------------------------------------------------------ War Room (Attack): inputs the player supplies
+def _attack(pid: str) -> dict:
+    p = _get(pid)
+    if p.get("kind") != "attack":
+        raise HTTPException(409, "This is a Defense project; the War Room steps belong to Attack projects.")
+    return p
+
+
+@router.put("/projects/{pid}/enemy-town-hall")
+def set_enemy_town_hall(pid: str, body: dict = Body(...)) -> dict:
+    """The ENEMY base's Town Hall, entered by the player (the detector cannot read it). Separate from the player's own."""
+    _attack(pid)
+    th = body.get("town_hall")
+    if not valid_th(th):
+        raise HTTPException(422, f"Town Hall must be a whole number from {MIN_TH} to {MAX_TH}.")
+    p = store.set_enemy_town_hall(pid, th)
+    jobs.kick(pid)
+    return _public(p)
+
+
+@router.put("/projects/{pid}/map")
+def save_map_corrections(pid: str, body: dict = Body(...)) -> dict:
+    """Save the player's corrections to what Scout found (add a missed Town Hall or Clan Castle, move or delete boxes),
+    once, with the project. Optional `acknowledged_missing`: types the player says are not visible."""
+    from pydantic import TypeAdapter
+
+    from ..scout.edits import EditError, apply_edits
+    from ..scout.schemas import ConfirmRequest, MarkerEdit, ScoutResult
+
+    p = _attack(pid)
+    det = store.current_result(p, "detection")
+    if not det:
+        raise HTTPException(409, "The buildings have not been detected yet.")
+    try:
+        edits = TypeAdapter(list[MarkerEdit]).validate_python(body.get("edits", []))
+    except ValidationError:
+        raise HTTPException(422, "A correction is not in the expected shape.") from None
+    ack = [t for t in body.get("acknowledged_missing", []) if t in jobstages.PRIORITY_MISSING]
+    try:
+        apply_edits(ConfirmRequest(scout=ScoutResult.model_validate(det), edits=edits,
+                                   enemy_town_hall_level=p.get("enemy_town_hall") or None))  # dry run: refuses a bad edit
+    except EditError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    saved = {"edits": [e.model_dump(mode="json") for e in edits], "acknowledged_missing": ack,
+             "calibration": body.get("calibration"), "saved_at": store.now()}
+    p = store.set_map_edits(pid, saved)
+    jobs.kick(pid)
+    return _public(p)
+
+
+@router.get("/projects/{pid}/map")
+def get_map(pid: str) -> dict:
+    """The corrected enemy map: markers, ranges, warnings and possible trap zones. Works as soon as the buildings were
+    detected, even before the enemy Town Hall is set (then `ready` is false and `missing` says what is needed)."""
+    p = _attack(pid)
+    det = store.current_result(p, "detection")
+    if not det:
+        raise HTTPException(404, "The buildings have not been detected yet.")
+    saved = p.get("map_edits") or {}
+    cur = store.current_result(p, "map")
+    if cur:
+        return {**cur, "ready": not cur["missing"], "saved_edits": saved}
+    from ..scout.core import sanity_warnings  # noqa: F401
+    from ..scout.edits import apply_edits
+    from ..scout.schemas import ConfirmRequest, ScoutResult
+
+    cm = apply_edits(ConfirmRequest.model_validate({"scout": ScoutResult.model_validate(det), "edits": saved.get("edits", []),
+                                                    "enemy_town_hall_level": p.get("enemy_town_hall"),
+                                                    "calibration": saved.get("calibration")}))
+    present = {m.building_type.value for m in cm.markers}
+    ack = set(saved.get("acknowledged_missing", []))
+    missing = [t for t in jobstages.PRIORITY_MISSING if t not in present and t not in ack]
+    return {"confirmed": cm.model_dump(mode="json"), "battle_map": None, "missing": missing, "ready": False,
+            "needs": (["enemy_town_hall"] if not p.get("enemy_town_hall") else []) + missing,
+            "warnings": cm.warnings, "saved_edits": saved, "enemy_town_hall": p.get("enemy_town_hall")}
+
+
+@router.post("/projects/{pid}/detect/manual")
+def start_without_detector(pid: str) -> dict:
+    """The detector is unavailable or found nothing: start from an empty map the player fills in by hand."""
+    from ..scout.core import build_result
+
+    p = _attack(pid)
+    shot = p["screenshot"]
+    result = build_result([], shot["width"], shot["height"], shot["sha256"], None, mode="model")
+    result.warnings.insert(0, "No automatic detection: every marker on this map was placed by the player.")
+    expect = store.versions(p, store.DERIVED_FROM["detection"])
+    if store.commit_result(pid, "detection", result.model_dump(mode="json"), expect) is None:
+        raise _stale("manual start")
+    jobs.kick(pid)
+    return _public(_get(pid))
+
+
+@router.put("/projects/{pid}/strategy-choice")
+def choose_strategy(pid: str, body: dict = Body(...)) -> dict:
+    _attack(pid)
+    choice = body.get("strategy")
+    if choice is not None and (not isinstance(choice, str) or choice not in STYLE_IDS):
+        raise HTTPException(422, "That is not one of the attack styles.")
+    p = store.set_strategy_choice(pid, choice)
+    jobs.kick(pid)
+    return _public(p)
+
+
+@router.get("/projects/{pid}/strategy")
+def get_strategy(pid: str) -> dict:
+    strat = store.current_result(_attack(pid), "strategy")
+    if not strat:
+        raise HTTPException(404, "No strategy yet: it needs the corrected map, the enemy Town Hall and your army.")
+    return strat
+
+
+@router.put("/projects/{pid}/war")
+def set_war_facts(pid: str, body: dict = Body(...)) -> dict:
+    """Which heroes cannot fight (from the Village Planner or the player). A change re-reviews the existing plan."""
+    p = _attack(pid)
+    raw = body.get("unavailable_heroes") or {}
+    if not isinstance(raw, dict) or len(raw) > 8 or not all(isinstance(k, str) and isinstance(v, str) for k, v in raw.items()):
+        raise HTTPException(422, "unavailable_heroes must map hero ids to a reason.")
+    known = {h["id"] for h in town_hall(MAX_TH)["heroes"]}
+    heroes = {k: v[:200] for k, v in raw.items() if k in known}
+    war = {"unavailable_heroes": heroes, "source": str(body.get("source", "player"))[:40], "war_start": body.get("war_start"),
+           "war_end": body.get("war_end")}
+    if (p.get("war") or {}).get("unavailable_heroes") == heroes:
+        return _public(p)  # nothing changed: no new review
+    p = store.set_war(pid, war)
+    jobs.kick(pid)
+    return _public(p)
+
+
+# ------------------------------------------------------------------ War Room: the job and the current callout
+@router.post("/projects/{pid}/run")
+def run_war_room(pid: str) -> dict:
+    """Start (or reconnect to) the job for this project's current inputs. A second call returns the same job."""
+    _attack(pid)
+    return jobs.ensure(pid) or {}
+
+
+@router.get("/projects/{pid}/job")
+def get_job(pid: str) -> dict:
+    p = _attack(pid)
+    job = jobs.resume_if_orphaned(pid)  # a restarted server picks the job back up from the last safe stage
+    if job is None:
+        job = jobs.ensure(pid) if p.get("screenshot") else None
+    return {"job": job, "needs": _needs(_get(pid)), "stages": list(jobs.STAGES)}
+
+
+def _needs(p: dict) -> list[str]:
+    need = []
+    if not p.get("enemy_town_hall"):
+        need.append("enemy_town_hall")
+    if not p.get("army"):
+        need.append("army")
+    return need
+
+
+@router.post("/projects/{pid}/job/retry")
+def retry_job(pid: str) -> dict:
+    _attack(pid)
+    return jobs.retry(pid) or jobs.ensure(pid) or {}
+
+
+@router.put("/projects/{pid}/callout")
+def set_current_callout(pid: str, body: dict = Body(...)) -> dict:
+    """Remember which raid step the player has reached, so a refresh or restart resumes at the same callout."""
+    p = _attack(pid)
+    plan_rec = store.current_result(p, "plan")
+    if not plan_rec or not plan_rec["result"].get("live_script"):
+        raise HTTPException(409, "There is no approved plan with callouts yet.")
+    ids = [e["step_id"] for e in plan_rec["result"]["live_script"]["events"]]
+    step = body.get("step_id")
+    if step is not None and step not in ids:
+        raise HTTPException(422, "That step is not in the current plan.")
+    done = [s for s in body.get("done", []) if s in ids]
+    with store._lock:
+        p = store.load_project(pid)
+        p["live"] = {"step_id": step, "done": done, "plan_inputs": plan_rec["inputs"], "saved_at": store.now()}
+        store.save_project(p)
+    return p["live"]
+
+
+@router.get("/projects/{pid}/callout")
+def get_current_callout(pid: str) -> dict:
+    p = _attack(pid)
+    plan_rec = store.current_result(p, "plan")
+    live = p.get("live")
+    if not plan_rec or not live or live.get("plan_inputs") != plan_rec.get("inputs"):
+        return {"step_id": None, "done": []}  # a new plan starts again at its first callout
+    return live

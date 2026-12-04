@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
+from ..rules import MAX_TH
+
 Resource = Literal["Gold", "Elixir", "Dark Elixir"]
 
 # Shared bounds for imported villages and snapshots supplied directly to the planner.
@@ -70,8 +72,8 @@ class VillageSnapshot(Strict):
     taken_at: AwareDatetime
     source: Literal["export", "screenshot", "manual", "sample"]
     sample: bool = False
-    town_hall: int = Field(ge=1, le=12)
-    hero_hall: int = Field(default=0, ge=0, le=7)
+    town_hall: int = Field(ge=1, le=MAX_TH)
+    hero_hall: int = Field(default=0, ge=0, le=12)
     resources: Resources
     builders: list[Builder] = Field(min_length=MIN_BUILDERS, max_length=MAX_BUILDERS)
     lab: LabState
@@ -79,6 +81,7 @@ class VillageSnapshot(Strict):
     research: dict[str, int] = Field(default_factory=dict, max_length=MAX_ROSTER_ENTRIES, description="unit/spell/siege id -> level")
     heroes: list[HeroState] = Field(default_factory=list, max_length=MAX_ROSTER_ENTRIES)
     army_focus: list[str] = Field(default_factory=list, max_length=MAX_ROSTER_ENTRIES, description="unit/spell ids the player attacks with")
+    magic_items: dict[str, int] = Field(default_factory=dict, max_length=64, description="magic item id -> how many the player holds")
     manual_fields: list[str] = Field(default_factory=list, description="fields the player typed in by hand")
 
     @model_validator(mode="after")

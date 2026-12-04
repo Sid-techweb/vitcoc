@@ -92,6 +92,7 @@ def plan(
     horizon_end = now + timedelta(hours=horizon_hours)
     balance = {"Gold": snap.resources.gold, "Elixir": snap.resources.elixir, "Dark Elixir": snap.resources.dark_elixir}
     pool = candidates(snap, exclude_targets)
+    storage = gamedata.storage_capacity(snap)
     used: set[str] = set()
     jobs: list[Job] = []
     waiting_for: set[str] = set()  # worker types that already have a waiting job
@@ -115,6 +116,8 @@ def plan(
             finish = free_at + timedelta(seconds=row["seconds"])
             if c.kind == "hero" and _overlaps(free_at, finish, war):
                 continue
+            if row["cost"] > storage.get(row["resource"], 10**12):
+                continue  # could never be saved up for: skipped, not "waiting for income"
             if balance[row["resource"]] >= row["cost"]:
                 chosen = c
                 break
@@ -147,6 +150,7 @@ def plan(
         assumptions=[
             "No future income: every job is paid from the snapshot balance.",
             "Laboratory and Hero Hall upgrades are left to the player.",
+            "Upgrades that cost more than your storages can hold are skipped.",
             f"Hero upgrades overlapping the war window ({war.start.isoformat()} to {war.end.isoformat()}) "
             "are never proposed.",
             f"Game data: {gamedata.source()}.",

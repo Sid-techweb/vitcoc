@@ -58,12 +58,20 @@ def save_project(p: dict) -> None:
 #   shot_rev  bumped when the screenshot is replaced
 #   det_rev   bumped when a new detection is stored
 #   army_rev  bumped when the army is attached
-VERSION_KEYS = ("shot_rev", "det_rev", "army_rev")
+#   th_rev    bumped when the Defense Town Hall changes
+#   enemy_rev bumped when the enemy Town Hall (confirmed or corrected) changes
+#   map_rev   bumped when the player's Scout corrections change
+#   war_rev   bumped when the war window or hero availability the plan depends on changes
+VERSION_KEYS = ("shot_rev", "det_rev", "army_rev", "th_rev", "enemy_rev", "map_rev", "war_rev", "strat_rev")
 DERIVED_FROM = {  # result field -> input versions it depends on
     "detection": ("shot_rev",),
-    "analysis": ("shot_rev", "det_rev"),
-    "plan": ("shot_rev", "det_rev", "army_rev"),
+    "analysis": ("shot_rev", "det_rev", "th_rev"),
+    "layout": ("th_rev",),
+    "map": ("shot_rev", "det_rev", "enemy_rev", "map_rev"),
+    "strategy": ("shot_rev", "det_rev", "army_rev", "enemy_rev", "map_rev", "war_rev"),
+    "plan": ("shot_rev", "det_rev", "army_rev", "enemy_rev", "map_rev", "war_rev", "strat_rev"),
 }
+DOWNSTREAM_OF_DETECTION = ("analysis", "map", "strategy", "plan")
 
 
 def versions(p: dict, keys: tuple[str, ...] = VERSION_KEYS) -> dict[str, int]:
@@ -72,7 +80,7 @@ def versions(p: dict, keys: tuple[str, ...] = VERSION_KEYS) -> dict[str, int]:
 
 def create_project(p: dict, data: bytes, ext: str) -> None:
     """Store a brand-new project together with its first screenshot."""
-    p.update(shot_rev=1, det_rev=0, army_rev=0)
+    p.update(shot_rev=1, det_rev=0, army_rev=0, th_rev=0, enemy_rev=0, map_rev=0, war_rev=0, strat_rev=0)
     with _lock:
         write_screenshot(p["id"], data, ext)
         save_project(p)
@@ -87,11 +95,53 @@ def replace_screenshot(pid: str, data: bytes, ext: str, meta: dict) -> dict | No
         write_screenshot(pid, data, ext)
         p["screenshot"] = meta
         p["shot_rev"] = int(p.get("shot_rev", 0)) + 1
-        for field in ("detection", "analysis", "plan"):
+        for field in ("detection", "map", "strategy", "analysis", "plan", "job", "live"):
+            p.pop(field, None)
+            p.pop(field + "_inputs", None)
+        p.pop("map_edits", None)  # corrections belonged to the old image
+        save_project(p)
+        return p
+
+
+def _bump(pid: str, rev: str, changes: dict, drop: tuple[str, ...]) -> dict | None:
+    """Change one input, bump its version and drop everything derived from it, in one storage operation."""
+    with _lock:
+        p = load_project(pid)
+        if p is None:
+            return None
+        p.update(changes)
+        p[rev] = int(p.get(rev, 0)) + 1
+        for field in drop:
             p.pop(field, None)
             p.pop(field + "_inputs", None)
         save_project(p)
         return p
+
+
+def set_town_hall(pid: str, th: int) -> dict | None:
+    return _bump(pid, "th_rev", {"town_hall": th}, ("analysis", "layout"))
+
+
+def set_enemy_town_hall(pid: str, th: int | None) -> dict | None:
+    return _bump(pid, "enemy_rev", {"enemy_town_hall": th}, ("map", "strategy", "plan", "live"))
+
+
+def set_map_edits(pid: str, edits: dict) -> dict | None:
+    return _bump(pid, "map_rev", {"map_edits": edits}, ("map", "strategy", "plan", "live"))
+
+
+def set_war(pid: str, war: dict) -> dict | None:
+    """Hero availability and the war window. The plan is dropped so it is re-reviewed against the new facts."""
+    return _bump(pid, "war_rev", {"war": war}, ("live",))  # the old plan is kept: it is re-reviewed, not replanned
+
+
+def set_strategy_choice(pid: str, choice: str | None) -> dict | None:
+    return _bump(pid, "strat_rev", {"strategy_choice": choice}, ("plan", "live"))
+
+
+def list_project_ids() -> list[str]:
+    base = ROOT / "projects"
+    return sorted(d.name for d in base.iterdir() if d.is_dir() and valid_id(d.name)) if base.is_dir() else []
 
 
 def set_army(pid: str, army: dict) -> dict | None:
@@ -101,8 +151,9 @@ def set_army(pid: str, army: dict) -> dict | None:
             return None
         p["army"] = army
         p["army_rev"] = int(p.get("army_rev", 0)) + 1
-        p.pop("plan", None)
-        p.pop("plan_inputs", None)
+        for field in ("strategy", "plan", "live"):
+            p.pop(field, None)
+            p.pop(field + "_inputs", None)
         save_project(p)
         return p
 
@@ -123,7 +174,7 @@ def commit_result(pid: str, field: str, value: dict, expect: dict[str, int] | No
             p[field + "_inputs"] = dict(expect)
         if field == "detection":  # a new detection makes the old analysis and plan stale
             p["det_rev"] = int(p.get("det_rev", 0)) + 1
-            for dependent in ("analysis", "plan"):
+            for dependent in DOWNSTREAM_OF_DETECTION:
                 p.pop(dependent, None)
                 p.pop(dependent + "_inputs", None)
         save_project(p)

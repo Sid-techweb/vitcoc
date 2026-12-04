@@ -8,7 +8,7 @@ from pydantic import BaseModel, ValidationError
 
 from . import rules
 from .llm import LLMClient, LLMUnavailable
-from .prompts import CRITIC_SYSTEM, TACTICIAN_REVISION_ADDENDUM, TACTICIAN_SYSTEM
+from .prompts import CRITIC_SYSTEM, STRATEGY_ADDENDUM, TACTICIAN_REVISION_ADDENDUM, TACTICIAN_SYSTEM
 from .schemas import (
     ConfirmedMap,
     CriticOutput,
@@ -92,6 +92,7 @@ def run_tactician(
     player: PlayerState,
     previous_plan: Plan | None = None,
     issues: list[Issue] | None = None,
+    strategy_hint: dict[str, str] | None = None,
 ) -> tuple[Plan, int]:
     payload = {
         "mode": mode,
@@ -101,6 +102,9 @@ def run_tactician(
         "python": {"threat_overlaps": rules.threat_overlaps(cmap), "entry_side_exposure": rules.entry_side_exposure(cmap)},
     }
     system = TACTICIAN_SYSTEM
+    if strategy_hint:
+        payload["strategy_hint"] = {k: str(v)[:300] for k, v in strategy_hint.items()}
+        system += STRATEGY_ADDENDUM
     role = "tactician"
     if previous_plan is not None:
         role = "revision"

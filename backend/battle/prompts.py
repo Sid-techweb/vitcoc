@@ -45,6 +45,12 @@ Hard rules (a Python checker enforces them; violations are rejected):
 13. Rationale is ONE sentence. Output compact JSON with no extra whitespace. Do not invent defenses that are not in the map.
 """
 
+STRATEGY_ADDENDUM = """
+STYLE: strategy_hint names the attack style Python chose from the player's own roster and this map. Build the plan
+around it (entry, funnel, order of troops and spell timings) using only units the player has. If a Python rule makes
+it impossible, say so in the rationale and pick the closest legal plan.
+"""
+
 TACTICIAN_REVISION_ADDENDUM = """
 REVISION: your previous plan was rejected. previous_plan and issues are provided. Produce a corrected full plan
 that fixes every blocker issue while keeping what was already legal. If an issue names step_id, change or replace

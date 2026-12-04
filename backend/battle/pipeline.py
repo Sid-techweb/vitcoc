@@ -51,7 +51,7 @@ def run_pipeline(llm: LLMClient, req: PlanRequest, existing_plan: Plan | None = 
 
     if existing_plan is None:
         t0 = time.perf_counter()
-        plan, n = run_tactician(llm, req.mode, req.confirmed_map, req.player)
+        plan, n = run_tactician(llm, req.mode, req.confirmed_map, req.player, strategy_hint=req.strategy_hint)
         tactician_s = time.perf_counter() - t0
         calls += n
     else:
@@ -68,7 +68,8 @@ def run_pipeline(llm: LLMClient, req: PlanRequest, existing_plan: Plan | None = 
     if rules.blockers(first.issues) and revisions < MAX_REVISIONS:
         t0 = time.perf_counter()
         revised, n = run_tactician(
-            llm, req.mode, req.confirmed_map, req.player, previous_plan=plan, issues=first.issues
+            llm, req.mode, req.confirmed_map, req.player, previous_plan=plan, issues=first.issues,
+            strategy_hint=req.strategy_hint,
         )
         revision_s = time.perf_counter() - t0
         calls += n

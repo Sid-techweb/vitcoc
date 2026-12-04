@@ -62,7 +62,9 @@ def test_priority_and_town_hall_needs_player_confirmation(png_bytes, fake_detect
     pri = {d.building_type for d in res.detections if d.priority}
     assert pri == {BuildingType.air_defense, BuildingType.inferno_tower, BuildingType.scattershot,
                    BuildingType.clan_castle}
-    assert res.enemy_town_hall.level == 13 and res.enemy_town_hall.confirmed is False
+    # One detector class "th13" covers every Town Hall look: a box locates the Town Hall, never gives its level.
+    assert res.enemy_town_hall.level is None and res.enemy_town_hall.confirmed is False
+    assert res.enemy_town_hall.marker_id == "town_hall-1" and "Enter the enemy Town Hall level" in res.enemy_town_hall.hint
     assert any("not confirmed" in w for w in res.warnings)
     assert all(d.level is None and not d.level_confirmed for d in res.detections)
 
@@ -203,3 +205,17 @@ def test_deleting_town_hall_marker_clears_link(png_bytes, fake_detector):
     res = scan(png_bytes, detector=fake_detector)
     cm = _confirm(res, [{"op": "delete", "id": "town_hall-1"}])
     assert cm.enemy_town_hall.marker_id is None
+
+
+def test_benchmark_coverage_marks_untested_town_halls_and_separates_the_three_measures():
+    import importlib.util
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location("scout_evaluate", Path(__file__).resolve().parents[1] / "tools" / "evaluate.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    table = mod.coverage_table({13: {"images": 13, "th_found": 13, "th_gt": 13, "prio_tp": 130, "prio_gt": 130}})
+    rows = {int(r.split("|")[1]): r for r in table.splitlines()[2:]}
+    assert len(rows) == 19 and "untested" in rows[7] and "untested" in rows[19]  # no number is invented for unlabelled Town Halls
+    assert "13 / 13 (100%)" in rows[13] and "130 / 130" in rows[13]
+    assert "level is never inferred" in rows[13]  # exact level is not claimed from a single Town Hall class

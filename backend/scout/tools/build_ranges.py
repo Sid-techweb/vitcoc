@@ -16,8 +16,11 @@ DATA_COMMIT = "7afaa0375e5865c04021836a3a4192ffcfea092d"
 DATA_IDS = [
     "air-defense", "air-sweeper", "bomb-tower", "cannon", "eagle-artillery",
     "inferno-tower", "mortar", "scattershot", "wizard-tower", "x-bow",
+    # added for TH14-18 enemies (the detector cannot find these; the player can add them as markers)
+    "monolith", "spell-tower", "ricochet-cannon", "multi-archer-tower", "multi-gear-tower", "revenge-tower",
+    "firespitter", "super-wizard-tower",
 ]
-TH_RANGE = range(1, 14)  # attackers TH1-12, enemy up to TH13 (Scattershot case)
+TH_RANGE = range(1, 19)  # every Town Hall the pinned data covers (enemy bases can be any of them)
 
 
 def max_level_per_th(levels: list[dict]) -> dict[str, int]:

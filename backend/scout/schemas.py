@@ -10,6 +10,8 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field, model_validator
 
+from ..rules import MAX_TH
+
 
 class BuildingType(str, Enum):
     air_defense = "air_defense"
@@ -127,7 +129,7 @@ class ImageInfo(BaseModel):
 
 
 class EnemyTownHall(BaseModel):
-    level: int | None = Field(default=None, ge=1, le=17)
+    level: int | None = Field(default=None, ge=1, le=MAX_TH)
     marker_id: str | None = None
     confirmed: bool = False
     hint: str | None = None
@@ -202,7 +204,7 @@ MarkerEdit = Annotated[
 class ConfirmRequest(BaseModel):
     scout: ScoutResult
     edits: list[MarkerEdit] = Field(default_factory=list)
-    enemy_town_hall_level: int | None = Field(default=None, ge=1, le=17)
+    enemy_town_hall_level: int | None = Field(default=None, ge=1, le=MAX_TH)
     calibration: Calibration | None = None
 
 

@@ -66,12 +66,37 @@ def evaluate_image(dets, gts):
     return tp, fp, fn, corrections
 
 
+PRIORITY = sorted({t.value for t in PRIORITY_TYPES})
+
+
+def coverage_table(per_th: dict[int, dict], min_th: int = 1, max_th: int = 19) -> str:
+    """One row per Town Hall. TH location, exact-level accuracy and priority-defense recall are reported separately,
+    with the sample count; a Town Hall with no labelled screenshots is marked untested, never given a number.
+
+    per_th[th] = {"images": n, "th_found": n, "th_gt": n, "prio_tp": n, "prio_gt": n}
+    """
+    rows = ["| Town Hall | labelled screenshots | TH location (found / labelled) | exact TH level | priority-defense recall (found / labelled) |",
+            "|---|---|---|---|---|"]
+    for th in range(min_th, max_th + 1):
+        d = per_th.get(th)
+        if not d or not d["images"]:
+            rows.append(f"| {th} | 0 | untested | untested | untested |")
+            continue
+        loc = f"{d['th_found']} / {d['th_gt']} ({d['th_found'] / d['th_gt']:.0%})" if d["th_gt"] else "no labelled Town Hall"
+        pr = f"{d['prio_tp']} / {d['prio_gt']} ({d['prio_tp'] / d['prio_gt']:.0%})" if d["prio_gt"] else "no labelled priority defenses"
+        rows.append(f"| {th} | {d['images']} | {loc} | not measured: one Town Hall class, level is never inferred | {pr} |")
+    return "\n".join(rows)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("images")
     ap.add_argument("coco")
     ap.add_argument("--out")
+    ap.add_argument("--th-map", help="JSON {file_name: town_hall_level} labelling each screenshot's enemy Town Hall")
     a = ap.parse_args()
+    th_map = json.loads(Path(a.th_map).read_text(encoding="utf-8")) if a.th_map else {}
+    per_th: dict[int, dict] = {}
     coco = json.loads(Path(a.coco).read_text(encoding="utf-8"))
     cats = {c["id"]: c["name"] for c in coco["categories"]}
     anns = defaultdict(list)
@@ -93,6 +118,14 @@ def main() -> None:
         dets = [(d.building_type.value, d.box, d.confidence or 0, d.id) for d in res.detections]
         tp, fp, fn, corr = evaluate_image(dets, gts)
         TP.update(tp), FP.update(fp), FN.update(fn)
+        lvl = th_map.get(im["file_name"])
+        if lvl:
+            d = per_th.setdefault(int(lvl), {"images": 0, "th_found": 0, "th_gt": 0, "prio_tp": 0, "prio_gt": 0})
+            d["images"] += 1
+            d["th_found"] += tp["town_hall"]
+            d["th_gt"] += tp["town_hall"] + fn["town_hall"]
+            d["prio_tp"] += sum(tp[t] for t in PRIORITY)
+            d["prio_gt"] += sum(tp[t] + fn[t] for t in PRIORITY)
         focus_corr = [c for c in corr if c[2].split(" ")[0] in FOCUS]
         lines.append(f"| {im['file_name'][:24]} | {len(gts)} | {len(dets)} | {len(corr)} | {len(focus_corr)} | "
                      + "; ".join(f"{op} {i} {t}" for op, i, t in focus_corr) + " |")

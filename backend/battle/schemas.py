@@ -15,6 +15,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from ..rules import MAX_TH
+
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -80,7 +82,7 @@ class Marker(Strict):
 class ConfirmedMap(Strict):
     image_width: int = Field(gt=0, le=20000)
     image_height: int = Field(gt=0, le=20000)
-    enemy_town_hall: int = Field(ge=1, le=18)
+    enemy_town_hall: int = Field(ge=1, le=MAX_TH)
     markers: list[Marker] = Field(max_length=MAX_MARKERS)
     map_version: int = Field(default=1, ge=1)
     tile_px: float | None = Field(default=None, gt=0)  # screen px per tile (estimate or calibration), optional
@@ -121,7 +123,7 @@ class Inventory(Strict):
 
 
 class PlayerState(Strict):
-    attacker_town_hall: int = Field(ge=1, le=12)  # target player Town Halls TH1-TH12
+    attacker_town_hall: int = Field(ge=1, le=MAX_TH)  # the PLAYER's Town Hall (TH1-19); the enemy's is separate
     source: str = Field(max_length=MAX_NAME)  # "village_export" | "screenshot" | "manual" | "sample"
     snapshot_at: str = Field(max_length=40)  # ISO-8601 timestamp, timezone-aware
     is_sample_data: bool = False
@@ -262,6 +264,8 @@ class PlanRequest(Strict):
     confirmed_map: ConfirmedMap
     player: PlayerState
     plan_version: int = Field(default=1, ge=1)  # Siva increments on any map/army/hero change
+    # The attack style chosen in Python from the player's roster and the confirmed map (see projects/strategy.py).
+    strategy_hint: dict[str, str] | None = Field(default=None, max_length=8)
 
 
 class ReviewRequest(PlanRequest):

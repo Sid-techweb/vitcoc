@@ -32,6 +32,29 @@ def level_row(item_id: str, level: int) -> dict | None:
     return next((r for r in it["levels"] if r["level"] == level), None)
 
 
+STORAGE_ITEM = {"Gold": "gold-storage", "Elixir": "elixir-storage", "Dark Elixir": "dark-elixir-storage"}
+TH_STORAGE_KEY = {"Gold": "gold", "Elixir": "elixir", "Dark Elixir": "darkElixir"}
+
+
+def storage_capacity(snap: VillageSnapshot) -> dict[str, int]:
+    """Most of each resource the village can hold: the Town Hall's own share plus every storage building.
+    A resource is left out when the snapshot lists no storage of that kind (a hand-made snapshot), so nothing is
+    judged against a capacity we do not actually know."""
+    from ..rules import VERIFIED_TH, town_hall
+
+    base = town_hall(min(snap.town_hall, VERIFIED_TH))["limits"]["storage"]
+    out = {}
+    for res, item_id in STORAGE_ITEM.items():
+        if not any(b.item == item_id for b in snap.buildings):
+            continue
+        total = int(base.get(TH_STORAGE_KEY[res], 0))
+        for b in snap.buildings:
+            if b.item == item_id and (row := level_row(item_id, b.level)):
+                total += int(row.get("capacity", 0))
+        out[res] = total
+    return out
+
+
 def hero_cap(hero_id: str, hero_hall: int) -> int:
     it = item(hero_id)
     caps = (item("hero-hall") or {}).get("hero_caps", {}).get(str(hero_hall)) or {}
@@ -45,7 +68,7 @@ def requirement_error(item_id: str, to_level: int, snap: VillageSnapshot) -> str
         return f"'{item_id}' is not in the pinned game data"
     row = level_row(item_id, to_level)
     if row is None:
-        return f"{it['name']} has no level {to_level} at TH13 or below"
+        return f"{it['name']} has no level {to_level} in the pinned game data (TH1-18)"
     if row.get("th") is not None and row["th"] > snap.town_hall:
         return f"{it['name']} {to_level} needs Town Hall {row['th']} (village is TH{snap.town_hall})"
     if it["kind"] == "research" and row.get("lab", 0) > snap.lab.level:

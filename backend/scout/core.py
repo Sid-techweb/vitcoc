@@ -293,11 +293,14 @@ def build_result(
     th_dets = sorted((d for d in dets if d.building_type == BuildingType.town_hall), key=lambda d: -(d.confidence or 0))
     th = EnemyTownHall()
     if th_dets:
+        # The detector has ONE Town Hall class ("th13") for every level, so a box tells us where the Town Hall is,
+        # never which level. The level stays unknown until the player enters it.
         th = EnemyTownHall(
-            level=13,
+            level=None,
             marker_id=th_dets[0].id,
             confirmed=False,
-            hint=f"Detector class 'th13' (conf {th_dets[0].confidence:.2f}); the model only knows the TH13 look.",
+            hint=(f"A Town Hall was found (detector class 'th13', conf {th_dets[0].confidence:.2f}), but that class "
+                  "looks the same at every level. Enter the enemy Town Hall level."),
         )
         if len(th_dets) > 1:
             warnings.append(f"{len(th_dets)} Town Halls detected - delete the false ones.")

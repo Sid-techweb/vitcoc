@@ -18,8 +18,10 @@ KIND = {
     "troops": "research", "spells": "research", "siege-machines": "research", "heroes": "hero",
 }
 HERO_KEYS = {"barbarian-king": "barbarianKing", "archer-queen": "archerQueen",
-             "grand-warden": "grandWarden", "royal-champion": "royalChampion"}
-MAX_TH = 13  # attackers TH1-12; keep TH13 rows for completeness
+             "grand-warden": "grandWarden", "royal-champion": "royalChampion",
+             "minion-prince": "minionPrince", "dragon-duke": "dragonDuke"}
+MAX_TH = 18  # every Town Hall the pinned data covers (TH19 is not in the data; see backend/rules)
+MAX_HERO_HALL = 12
 
 
 def seconds(t: dict | None) -> int:
@@ -52,13 +54,15 @@ def convert(folder: str, d: dict) -> dict:
         if th is not None and th > MAX_TH:
             continue
         row = {"level": r["level"], "cost": cost, "resource": res, "seconds": seconds(t)}
+        if r.get("capacity") is not None:  # resource storages: what one building of this level holds
+            row["capacity"] = r["capacity"]
         if th is not None:
             row["th"] = th
         if r.get("laboratoryRequired") is not None:
             row["lab"] = r["laboratoryRequired"]
         if r.get("heroHallLevelRequired") is not None:
             row["hero_hall"] = r["heroHallLevelRequired"]
-        if kind == "hero" and row["hero_hall"] > 7:  # hall 7 = TH13
+        if kind == "hero" and row["hero_hall"] > MAX_HERO_HALL:
             continue
         rows.append(row)
     item = {"name": d["name"], "kind": kind, "category": folder, "data_id": d.get("dataId"),
@@ -67,7 +71,7 @@ def convert(folder: str, d: dict) -> dict:
         item["count_per_th"] = {str(x["townHallLevel"]): x["count"] for x in d["availablePerTownHall"]
                                 if x["townHallLevel"] <= MAX_TH}
     if d["id"] == "hero-hall":
-        item["hero_caps"] = {str(r["level"]): r.get("heroLevelCaps") for r in d["levels"] if r["level"] <= 7}
+        item["hero_caps"] = {str(r["level"]): r.get("heroLevelCaps") for r in d["levels"] if r["level"] <= MAX_HERO_HALL}
     if kind == "hero":
         item["cap_key"] = HERO_KEYS.get(d["id"])
     return item
@@ -80,9 +84,11 @@ def main(src: Path, dst: Path) -> None:
         if folder not in KIND:
             continue
         d = json.loads(f.read_text(encoding="utf-8"))
+        if not d.get("levels"):
+            continue
         items[d["id"]] = convert(folder, d)
     out = {"source": f"https://github.com/{DATA_REPO}", "licence": "MIT", "commit": DATA_COMMIT,
-           "notes": "Regular levels only, TH<=13. seconds = build/research/upgrade time.", "items": items}
+           "notes": "Regular levels only, TH<=18. seconds = build/research/upgrade time.", "items": items}
     dst.write_text(json.dumps(out, separators=(",", ":"), sort_keys=True) + "\n", encoding="utf-8")
 
 

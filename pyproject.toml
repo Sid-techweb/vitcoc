@@ -19,3 +19,4 @@ ignore = [
 
 [tool.pytest.ini_options]
 testpaths = ["backend"]
+markers = ["slow: starts a real server process (about a minute)"]

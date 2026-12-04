@@ -54,7 +54,7 @@ def test_plan_from_import_matches_sample_rules():
 
 
 @pytest.mark.parametrize("change,msg", [
-    (lambda e: e["buildings"].__setitem__(0, {"data": 1000001, "lvl": 13}), "outside"),
+    (lambda e: e["buildings"].__setitem__(0, {"data": 1000001, "lvl": 20}), "outside"),
     (lambda e: e.__setitem__("buildings", [b for b in e["buildings"] if b["data"] != 1000001]), "Town Hall"),
     (lambda e: e.pop("timestamp"), "timestamp"),
 ])

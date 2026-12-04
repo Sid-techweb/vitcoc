@@ -139,6 +139,17 @@ def review(snap: VillageSnapshot, war: WarWindow, schedule: Schedule) -> Review:
         if v >= 0 and reported[r] != v:
             warn("schedule", "LEDGER_MISMATCH", f"schedule reports {reported[r]:,} {r} left; recomputed {v:,}")
 
+    storage = gamedata.storage_capacity(snap)
+    for res, cap in storage.items():
+        if cap and snap.resources.get(res) > cap:
+            warn("snapshot", "BALANCE_OVER_STORAGE", f"the {res} balance {snap.resources.get(res):,} is more than your "
+                 f"storages can hold ({cap:,}); check the number you entered")
+    for j in scheduled:
+        row = gamedata.level_row(j.item, j.to_level)
+        if row and row["cost"] > storage.get(row["resource"], 10**12):
+            block(j.id, "COST_EXCEEDS_STORAGE", f"costs {row['cost']:,} {row['resource']}, more than your storages "
+                                                f"can hold ({storage[row['resource']]:,})")
+
     # heroes already upgrading (confirmed) during war
     for h in snap.heroes:
         if h.upgrading_until and h.upgrading_until > war.start:

@@ -13,39 +13,19 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from .schemas import PlayerState
-from .village_adapter import VillagePlayer, _capacity, _housing, _village_items
-
-
-def _best_level(th_by_level: dict[str, int], th: int) -> int | None:
-    ok = [int(lv) for lv, req in th_by_level.items() if req <= th]
-    return max(ok) if ok else None
-
-
-def _building_total(count: dict[str, int], th_by_level: dict[str, int], per_level: dict[str, int], th: int) -> int:
-    level = _best_level(th_by_level, th)
-    return int(count.get(str(th), 0)) * int(per_level[str(level)]) if level else 0
+from ..rules import MAX_TH, MIN_TH, rules, town_hall, valid_th
+from .village_adapter import VillagePlayer
 
 
 def player_state_for_town_hall(th: int) -> VillagePlayer:
-    if not 1 <= th <= 12:
-        raise ValueError("attacker Town Hall must be between 1 and 12")
-    cap, housing, items = _capacity(), _housing(), _village_items()
-
-    unlock = cap["unlock_town_hall"]
-    troops = [n for n, req in unlock["troops"].items() if req <= th and n in housing["troops"]]
-    spells = [n for n, req in unlock["spells"].items() if req <= th and n in housing["spells"]]
-
-    hall = items["hero-hall"]
-    hall_level = max((lv["level"] for lv in hall["levels"] if lv.get("th", 99) <= th), default=0)
-    heroes = {}
-    for it in items.values():
-        if it.get("kind") == "hero" and it["levels"] and it["levels"][0].get("hero_hall", 99) <= hall_level:
-            heroes[it["name"]] = {"available": True}
-
-    troop_cap = _building_total(cap["army_camp_count"], cap["army_camp_th"], cap["army_camp_housing"], th)
-    spell_cap = (_building_total(cap["spell_factory_count"], cap["spell_factory_th"], cap["spell_factory_capacity"], th)
-                 + _building_total(cap["dark_spell_factory_count"], cap["dark_spell_factory_th"],
-                                   cap["dark_spell_factory_capacity"], th))
+    if not valid_th(th):
+        raise ValueError(f"attacker Town Hall must be between {MIN_TH} and {MAX_TH}")
+    t = town_hall(th)
+    troops = [u["name"] for u in t["troops"]]
+    spells = [u["name"] for u in t["spells"]]
+    heroes = {h["name"]: {"available": True} for h in t["heroes"]}
+    troop_cap = t["army"]["army_housing"]
+    spell_cap = max(t["army"]["spell_capacity_by_factory"].values(), default=0)
 
     player = PlayerState.model_validate({
         "attacker_town_hall": th,
@@ -65,5 +45,8 @@ def player_state_for_town_hall(th: int) -> VillagePlayer:
         "Hero levels are not assumed. Mark a hero unavailable if it is upgrading or missing.",
     ]
     if not heroes:
-        notes.append(f"Town Hall {th} has no Hero Hall yet, so no heroes are available.")
+        hero_th = rules()["features"]["heroes"]["unlock_th"]
+        notes.append(f"Town Hall {th} has no Hero Hall yet, so no heroes are available (they unlock at Town Hall {hero_th}).")
+    if t["status"] != "verified":
+        notes.append(f"Town Hall {th} data is provisional: {t['gaps'][0]}")
     return VillagePlayer(player=player, notes=notes)

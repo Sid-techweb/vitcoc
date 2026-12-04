@@ -10,6 +10,7 @@ from .battle.router import router as battle_router
 from .scout.router import router as scout_router
 from .village.router import router as village_router
 from .projects.router import router as projects_router
+from .projects import jobs as job_runner
 from .scout import service as scout_service
 from .scout.detector import DetectorUnavailable
 from .contracts import BattleReview, VillageReview
@@ -25,6 +26,12 @@ async def lifespan(app: FastAPI):
     except DetectorUnavailable as exc:
         # Keep Battle available; Scout still returns its explicit 503 on upload.
         logging.getLogger(__name__).warning("Scout warm-up unavailable: %s", exc)
+    try:  # War Room jobs that were running when the last process died continue from their last safe stage
+        resumed = await run_in_threadpool(job_runner.recover)
+        if resumed:
+            logging.getLogger(__name__).info("Resumed %d War Room job(s)", resumed)
+    except Exception:  # noqa: BLE001 - recovery must never stop the server from starting
+        logging.getLogger(__name__).exception("Could not resume War Room jobs")
     yield
 
 

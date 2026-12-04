@@ -14,6 +14,7 @@ from typing import Any
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
+from ..rules import MAX_TH, VERIFIED_TH
 from . import gamedata
 from .schemas import (
     MAX_BUILDERS, MAX_BUILDING_OBJECTS, MAX_ROSTER_ENTRIES, MIN_BUILDERS,
@@ -27,7 +28,7 @@ HERO_HALL = "hero-hall"
 SECTIONS = ("buildings", "units", "spells", "siege_machines", "heroes", "pets")  # pets: reported only
 
 # Expansion limits. `cnt` expands into that many building objects, so counts are validated, and their total checked,
-# before anything is allocated. Sizing: the pinned game data lists at most 64 buildings in a supported (TH1-12)
+# before anything is allocated. Sizing: the pinned game data lists at most 64 buildings in a supported (TH1-18)
 # village, the largest single kind is 8, and a village has 1-8 builders. The limits leave about 4x headroom, so
 # every real export fits while an export that asks for millions of objects is refused with a 422.
 MAX_ENTRY_COUNT = 100  # `cnt` of one entry
@@ -178,8 +179,11 @@ def from_export(req: ImportRequest) -> ImportResult:
 
     if town_hall is None:
         raise ValueError("export has no Town Hall entry (data 1000001)")
-    if town_hall > 12:
-        raise ValueError(f"Town Hall {town_hall} is outside the supported TH1-12 range")
+    if town_hall > MAX_TH:
+        raise ValueError(f"Town Hall {town_hall} is outside the supported TH1-{MAX_TH} range")
+    if town_hall > VERIFIED_TH:
+        notes.append(f"Town Hall {town_hall} is newer than the pinned game data (TH1-{VERIFIED_TH}): upgrade tables are "
+                     f"treated as Town Hall {VERIFIED_TH} ones, so some upgrades may be missing.")
     if lab_level is None:
         raise ValueError("export has no Laboratory entry")
     n_builders = req.builders if req.builders is not None else hut_count
