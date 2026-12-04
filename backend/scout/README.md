@@ -51,16 +51,31 @@ Errors are text in `detail`: 415 unreadable image, 422 bad calibration, 409 edit
 and height of one tile diamond in original-image pixels. A ground range of R tiles is drawn as an ellipse
 with horizontal radius `R * tile_px / √2`.
 
+## Measured results (real detector, CPU, conf 0.5)
+- Test set: the 13 held-out **TH13** screenshots of the detector's own dataset (CC BY 4.0), with
+  ground-truth labels. Full table: [`fixtures/eval_th13.md`](fixtures/eval_th13.md).
+- Recall 100% for Air Defense, Inferno Tower, Scattershot, Clan Castle and Town Hall. Priority false
+  positives: 6 over 13 bases (5 extra Air Defense boxes, 1 Inferno); the per-TH count warnings flag them.
+- Hero altars are mostly missed at conf 0.5 (they are not needed for planning).
+- Latency: ~0.17 s per scan after load; first load ~10 s (call `service.warm_up()` at startup).
+- Worked example: [`fixtures/th13_enemy_base.jpg`](fixtures/th13_enemy_base.jpg) →
+  [`scout.json`](fixtures/th13_enemy_base.scout.json) + [annotated image](fixtures/th13_enemy_base.annotated.jpg)
+  → [7 corrections](fixtures/th13_corrections.md) ([request](fixtures/th13_confirm_request.json)) →
+  [`th13_confirmed_map.json`](fixtures/th13_confirmed_map.json) /
+  [`th13_battle_confirmed_map.json`](fixtures/th13_battle_confirmed_map.json) (Battle input shape).
+- **Not tested yet:** TH12 or lower enemy bases (the dataset is all TH13; the model only has a `th13`
+  Town Hall class), fresh phone screenshots outside this dataset, and calibrated range drawing on a real image.
+
 ## Setup
 ```bash
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r backend/scout/requirements.txt
 python backend/scout/tools/download_weights.py        # -> backend/scout/weights/best.pt (git-ignored)
 # or: export SCOUT_WEIGHTS=/path/to/best.pt
-python -m pytest backend/scout/tests -q                # tests use a fake detector; no weights needed
+python -m pytest backend/scout/tests -q                # fake detector + recorded fixtures; no weights needed
 python backend/scout/tools/annotate.py some_base.jpg   # real run -> backend/scout/out/
 ```
-Env: `SCOUT_WEIGHTS`, `SCOUT_DEVICE` (cpu), `SCOUT_CONF` (0.25), `SCOUT_IOU` (0.45), `SCOUT_IMG_SIZE` (640).
+Env: `SCOUT_WEIGHTS`, `SCOUT_DEVICE` (cpu), `SCOUT_CONF` (0.5), `SCOUT_IOU` (0.45), `SCOUT_IMG_SIZE` (640).
 The model loads once per worker on first scan.
 
 ## Credits and terms

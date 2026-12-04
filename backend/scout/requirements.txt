@@ -1,6 +1,7 @@
 # Scout runtime (CPU). Install torch first from the CPU index on machines without CUDA:
 #   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 yolov5==7.0.14
+huggingface_hub>=0.12,<0.25   # yolov5 7.0.14 imports huggingface_hub.utils._errors (removed later)
 pillow>=10
 pydantic>=2.6
 fastapi>=0.110

@@ -17,7 +17,7 @@ REPO = "keremberke/yolov5m-clash-of-clans"
 REVISION = "c5ac52421af462bae136e5668ff24f02db4c3973"
 URL = f"https://huggingface.co/{REPO}/resolve/{REVISION}/best.pt"
 SIZE = 42_331_433
-SHA256 = "PLACEHOLDER"
+SHA256 = "f9d20ad4d875eda3792cafeeefa5f08191da45ebb139b8fa46b908dc950dfa3b"  # = HF X-Linked-ETag
 
 
 def sha256(path: Path) -> str:

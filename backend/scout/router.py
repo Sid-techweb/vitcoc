@@ -65,7 +65,7 @@ def confirm_for_battle_route(req: ConfirmRequest, map_version: Optional[int] = N
 @router.get("/fixture", response_model=ScoutResult)
 def fixture_route() -> ScoutResult:
     """Recorded real detector output for screen development (mode='fixture')."""
-    path = FIXTURES / "scout_th13_response.json"
+    path = FIXTURES / "th13_enemy_base.scout.json"
     if not path.is_file():
         raise HTTPException(404, "fixture not recorded yet")
     res = ScoutResult.model_validate_json(path.read_text(encoding="utf-8"))

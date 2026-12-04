@@ -33,6 +33,13 @@ def load_image(data: bytes) -> tuple[Image.Image, str]:
     return img, hashlib.sha256(data).hexdigest()
 
 
+def warm_up() -> None:
+    """Load the detector now (about 10 s on CPU) instead of on the first upload. Call from app startup."""
+    from .detector import Detector
+
+    Detector.get()
+
+
 def scan(data: bytes, calibration: Optional[Calibration] = None, detector=None) -> ScoutResult:
     """Run the detector on an uploaded screenshot. `detector` is injectable for tests;
     by default the worker-wide singleton is used (raises DetectorUnavailable if missing)."""

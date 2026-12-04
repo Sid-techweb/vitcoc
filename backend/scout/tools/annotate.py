@@ -47,7 +47,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     res = scan(src.read_bytes())
     (out / f"{src.stem}.scout.json").write_text(res.model_dump_json(indent=2), encoding="utf-8")
-    draw(Image.open(src), res).save(out / f"{src.stem}.annotated.png")
+    draw(Image.open(src), res).save(out / f"{src.stem}.annotated.jpg", quality=85)
     print(f"{len(res.detections)} detections, {res.model.latency_ms} ms -> {out}")
     for det in res.detections:
         print(f"  {det.id:24s} {det.confidence:.2f} {det.box}")

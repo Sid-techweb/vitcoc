@@ -1,0 +1,1193 @@
+{
+  "scan_id": "scan-ef9020206f2a",
+  "map_version": "map-c7c3fc926f6f",
+  "image": {
+    "width": 1920,
+    "height": 1920,
+    "sha256": "4411843da0e10737062df22a8e846041dbaa300862d1a936010f18121a0b8417"
+  },
+  "enemy_town_hall": {
+    "level": 13,
+    "marker_id": "town_hall-1",
+    "confirmed": true,
+    "hint": "Entered by the player."
+  },
+  "calibration": {
+    "calibrated": false,
+    "tile_px": null,
+    "tile_height_px": null,
+    "method": null
+  },
+  "markers": [
+    {
+      "id": "air_defense-1",
+      "building_type": "air_defense",
+      "box": [
+        0.47886,
+        0.32311,
+        0.5114,
+        0.37008
+      ],
+      "confidence": 0.932,
+      "raw_label": "ad",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": true,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 10.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "air_defense-2",
+      "building_type": "air_defense",
+      "box": [
+        0.60808,
+        0.42028,
+        0.64108,
+        0.46827
+      ],
+      "confidence": 0.9252,
+      "raw_label": "ad",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": true,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 10.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "air_defense-4",
+      "building_type": "air_defense",
+      "box": [
+        0.33055,
+        0.44789,
+        0.36261,
+        0.49533
+      ],
+      "confidence": 0.9113,
+      "raw_label": "ad",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": true,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 10.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "air_defense-5",
+      "building_type": "air_defense",
+      "box": [
+        0.45098,
+        0.53923,
+        0.48356,
+        0.58672
+      ],
+      "confidence": 0.9398,
+      "raw_label": "ad",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": true,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 10.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "air_defense-6",
+      "building_type": "air_sweeper",
+      "box": [
+        0.47819,
+        0.53747,
+        0.50751,
+        0.57413
+      ],
+      "confidence": 0.878,
+      "raw_label": "ad",
+      "origin": "detector",
+      "certainty": "user_corrected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 15.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "air_sweeper-1",
+      "building_type": "air_sweeper",
+      "box": [
+        0.57974,
+        0.44685,
+        0.60948,
+        0.48158
+      ],
+      "confidence": 0.8325,
+      "raw_label": "airsweeper",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 15.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "bomb_tower-1",
+      "building_type": "bomb_tower",
+      "box": [
+        0.62058,
+        0.48708,
+        0.64757,
+        0.52998
+      ],
+      "confidence": 0.8841,
+      "raw_label": "bombtower",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 6.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "bomb_tower-2",
+      "building_type": "bomb_tower",
+      "box": [
+        0.53698,
+        0.5504,
+        0.56328,
+        0.59351
+      ],
+      "confidence": 0.8637,
+      "raw_label": "bombtower",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 6.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "cannon-1",
+      "building_type": "cannon",
+      "box": [
+        0.49208,
+        0.29578,
+        0.53474,
+        0.33362
+      ],
+      "confidence": 0.9252,
+      "raw_label": "canon",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 9.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "cannon-2",
+      "building_type": "cannon",
+      "box": [
+        0.62295,
+        0.37974,
+        0.66348,
+        0.4166
+      ],
+      "confidence": 0.9351,
+      "raw_label": "canon",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 9.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "cannon-3",
+      "building_type": "cannon",
+      "box": [
+        0.26033,
+        0.41565,
+        0.30037,
+        0.45185
+      ],
+      "confidence": 0.9281,
+      "raw_label": "canon",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 9.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "cannon-4",
+      "building_type": "cannon",
+      "box": [
+        0.67725,
+        0.49275,
+        0.71969,
+        0.52924
+      ],
+      "confidence": 0.9295,
+      "raw_label": "canon",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 9.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "cannon-5",
+      "building_type": "cannon",
+      "box": [
+        0.31539,
+        0.52748,
+        0.35694,
+        0.5627
+      ],
+      "confidence": 0.9309,
+      "raw_label": "canon",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 9.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "cannon-6",
+      "building_type": "grand_warden_altar",
+      "box": [
+        0.58697,
+        0.56593,
+        0.62333,
+        0.59516
+      ],
+      "confidence": 0.7184,
+      "raw_label": "canon",
+      "origin": "detector",
+      "certainty": "user_corrected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": null
+    },
+    {
+      "id": "cannon-7",
+      "building_type": "cannon",
+      "box": [
+        0.55738,
+        0.58173,
+        0.59798,
+        0.61905
+      ],
+      "confidence": 0.9347,
+      "raw_label": "canon",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 9.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "cannon-8",
+      "building_type": "cannon",
+      "box": [
+        0.44396,
+        0.60699,
+        0.48444,
+        0.64652
+      ],
+      "confidence": 0.9123,
+      "raw_label": "canon",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 9.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "clan_castle-1",
+      "building_type": "clan_castle",
+      "box": [
+        0.41658,
+        0.51773,
+        0.4623,
+        0.57121
+      ],
+      "confidence": 0.8623,
+      "raw_label": "clancastle",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": true,
+      "level": null,
+      "level_confirmed": false,
+      "range": null
+    },
+    {
+      "id": "eagle_artillery-1",
+      "building_type": "eagle_artillery",
+      "box": [
+        0.54562,
+        0.49538,
+        0.59031,
+        0.55177
+      ],
+      "confidence": 0.8927,
+      "raw_label": "eagle",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 50.0,
+        "min_tiles": 7.0,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "inferno_tower-1",
+      "building_type": "inferno_tower",
+      "box": [
+        0.57275,
+        0.3904,
+        0.59924,
+        0.43208
+      ],
+      "confidence": 0.8441,
+      "raw_label": "inferno",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": true,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 9.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "inferno_tower-2",
+      "building_type": "inferno_tower",
+      "box": [
+        0.65723,
+        0.45334,
+        0.6826,
+        0.49493
+      ],
+      "confidence": 0.8734,
+      "raw_label": "inferno",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": true,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 9.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "inferno_tower-3",
+      "building_type": "inferno_tower",
+      "box": [
+        0.49163,
+        0.57912,
+        0.51652,
+        0.62105
+      ],
+      "confidence": 0.8455,
+      "raw_label": "inferno",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": true,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 9.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "mortar-1",
+      "building_type": "mortar",
+      "box": [
+        0.54204,
+        0.31383,
+        0.57796,
+        0.35101
+      ],
+      "confidence": 0.9212,
+      "raw_label": "mortar",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 11.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "mortar-2",
+      "building_type": "mortar",
+      "box": [
+        0.3942,
+        0.32939,
+        0.42914,
+        0.36499
+      ],
+      "confidence": 0.9268,
+      "raw_label": "mortar",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 11.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "mortar-3",
+      "building_type": "mortar",
+      "box": [
+        0.30995,
+        0.39117,
+        0.34485,
+        0.42794
+      ],
+      "confidence": 0.9268,
+      "raw_label": "mortar",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 11.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "mortar-4",
+      "building_type": "mortar",
+      "box": [
+        0.29139,
+        0.50385,
+        0.32777,
+        0.53955
+      ],
+      "confidence": 0.9242,
+      "raw_label": "mortar",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 11.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "player-archer_queen_altar-1",
+      "building_type": "archer_queen_altar",
+      "box": [
+        0.51094,
+        0.53906,
+        0.54844,
+        0.56875
+      ],
+      "confidence": null,
+      "raw_label": null,
+      "origin": "player",
+      "certainty": "user_corrected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": null
+    },
+    {
+      "id": "player-barbarian_king_altar-1",
+      "building_type": "barbarian_king_altar",
+      "box": [
+        0.57656,
+        0.49062,
+        0.61719,
+        0.51875
+      ],
+      "confidence": null,
+      "raw_label": null,
+      "origin": "player",
+      "certainty": "user_corrected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": null
+    },
+    {
+      "id": "player-royal_champion_altar-1",
+      "building_type": "royal_champion_altar",
+      "box": [
+        0.35938,
+        0.49219,
+        0.38906,
+        0.51719
+      ],
+      "confidence": null,
+      "raw_label": null,
+      "origin": "player",
+      "certainty": "user_corrected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": null
+    },
+    {
+      "id": "scattershot-1",
+      "building_type": "scattershot",
+      "box": [
+        0.52163,
+        0.3697,
+        0.56053,
+        0.4095
+      ],
+      "confidence": 0.8755,
+      "raw_label": "scattershot",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": true,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 10.0,
+        "min_tiles": 3.0,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "scattershot-2",
+      "building_type": "scattershot",
+      "box": [
+        0.39036,
+        0.50872,
+        0.42965,
+        0.54468
+      ],
+      "confidence": 0.8769,
+      "raw_label": "scattershot",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": true,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 10.0,
+        "min_tiles": 3.0,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "town_hall-1",
+      "building_type": "town_hall",
+      "box": [
+        0.45907,
+        0.4278,
+        0.51029,
+        0.49074
+      ],
+      "confidence": 0.9427,
+      "raw_label": "th13",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": null
+    },
+    {
+      "id": "wizard_tower-1",
+      "building_type": "wizard_tower",
+      "box": [
+        0.36495,
+        0.34429,
+        0.39751,
+        0.38638
+      ],
+      "confidence": 0.9183,
+      "raw_label": "wizztower",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 7.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "wizard_tower-2",
+      "building_type": "wizard_tower",
+      "box": [
+        0.65419,
+        0.39353,
+        0.68513,
+        0.43514
+      ],
+      "confidence": 0.9277,
+      "raw_label": "wizztower",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 7.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "wizard_tower-3",
+      "building_type": "wizard_tower",
+      "box": [
+        0.30061,
+        0.43538,
+        0.33302,
+        0.47641
+      ],
+      "confidence": 0.9271,
+      "raw_label": "wizztower",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 7.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "wizard_tower-4",
+      "building_type": "wizard_tower",
+      "box": [
+        0.61734,
+        0.53247,
+        0.64829,
+        0.57357
+      ],
+      "confidence": 0.9333,
+      "raw_label": "wizztower",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 7.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "wizard_tower-5",
+      "building_type": "wizard_tower",
+      "box": [
+        0.37461,
+        0.55863,
+        0.40688,
+        0.6026
+      ],
+      "confidence": 0.9357,
+      "raw_label": "wizztower",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 7.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "x_bow-1",
+      "building_type": "x_bow",
+      "box": [
+        0.43735,
+        0.35244,
+        0.4763,
+        0.38757
+      ],
+      "confidence": 0.8931,
+      "raw_label": "xbow",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 14.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "x_bow-2",
+      "building_type": "x_bow",
+      "box": [
+        0.40942,
+        0.37255,
+        0.44857,
+        0.40896
+      ],
+      "confidence": 0.9176,
+      "raw_label": "xbow",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 14.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "x_bow-3",
+      "building_type": "x_bow",
+      "box": [
+        0.3826,
+        0.39405,
+        0.42119,
+        0.42934
+      ],
+      "confidence": 0.9118,
+      "raw_label": "xbow",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 14.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    },
+    {
+      "id": "x_bow-4",
+      "building_type": "x_bow",
+      "box": [
+        0.35355,
+        0.4128,
+        0.39249,
+        0.45047
+      ],
+      "confidence": 0.9086,
+      "raw_label": "xbow",
+      "origin": "detector",
+      "certainty": "detected",
+      "priority": false,
+      "level": null,
+      "level_confirmed": false,
+      "range": {
+        "tiles": 14.0,
+        "min_tiles": null,
+        "mode": "normal",
+        "radius_norm_x": null,
+        "radius_norm_y": null,
+        "source": "https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58"
+      }
+    }
+  ],
+  "uncertain_zones": [
+    {
+      "id": "zone-traps-air_defense-1",
+      "kind": "possible_traps",
+      "box": [
+        0.45445,
+        0.28788,
+        0.5358,
+        0.40531
+      ],
+      "near_marker_id": "air_defense-1",
+      "reason": "Traps are hidden; area around a key target is a common trap spot (heuristic).",
+      "certainty": "uncertain"
+    },
+    {
+      "id": "zone-traps-air_defense-2",
+      "kind": "possible_traps",
+      "box": [
+        0.58333,
+        0.38429,
+        0.66583,
+        0.50426
+      ],
+      "near_marker_id": "air_defense-2",
+      "reason": "Traps are hidden; area around a key target is a common trap spot (heuristic).",
+      "certainty": "uncertain"
+    },
+    {
+      "id": "zone-traps-air_defense-4",
+      "kind": "possible_traps",
+      "box": [
+        0.30651,
+        0.41231,
+        0.38665,
+        0.53091
+      ],
+      "near_marker_id": "air_defense-4",
+      "reason": "Traps are hidden; area around a key target is a common trap spot (heuristic).",
+      "certainty": "uncertain"
+    },
+    {
+      "id": "zone-traps-air_defense-5",
+      "kind": "possible_traps",
+      "box": [
+        0.42654,
+        0.50361,
+        0.50799,
+        0.62234
+      ],
+      "near_marker_id": "air_defense-5",
+      "reason": "Traps are hidden; area around a key target is a common trap spot (heuristic).",
+      "certainty": "uncertain"
+    },
+    {
+      "id": "zone-cc-clan_castle-1",
+      "kind": "clan_castle_troops",
+      "box": [
+        0.37086,
+        0.46425,
+        0.50802,
+        0.62469
+      ],
+      "near_marker_id": "clan_castle-1",
+      "reason": "Clan Castle troops are unknown until lured; lure radius not verified.",
+      "certainty": "uncertain"
+    },
+    {
+      "id": "zone-traps-clan_castle-1",
+      "kind": "possible_traps",
+      "box": [
+        0.38229,
+        0.47762,
+        0.49659,
+        0.61132
+      ],
+      "near_marker_id": "clan_castle-1",
+      "reason": "Traps are hidden; area around a key target is a common trap spot (heuristic).",
+      "certainty": "uncertain"
+    },
+    {
+      "id": "zone-traps-eagle_artillery-1",
+      "kind": "possible_traps",
+      "box": [
+        0.5121,
+        0.45309,
+        0.62383,
+        0.59406
+      ],
+      "near_marker_id": "eagle_artillery-1",
+      "reason": "Traps are hidden; area around a key target is a common trap spot (heuristic).",
+      "certainty": "uncertain"
+    },
+    {
+      "id": "zone-traps-inferno_tower-1",
+      "kind": "possible_traps",
+      "box": [
+        0.55288,
+        0.35914,
+        0.61911,
+        0.46334
+      ],
+      "near_marker_id": "inferno_tower-1",
+      "reason": "Traps are hidden; area around a key target is a common trap spot (heuristic).",
+      "certainty": "uncertain"
+    },
+    {
+      "id": "zone-traps-inferno_tower-2",
+      "kind": "possible_traps",
+      "box": [
+        0.6382,
+        0.42215,
+        0.70163,
+        0.52612
+      ],
+      "near_marker_id": "inferno_tower-2",
+      "reason": "Traps are hidden; area around a key target is a common trap spot (heuristic).",
+      "certainty": "uncertain"
+    },
+    {
+      "id": "zone-traps-inferno_tower-3",
+      "kind": "possible_traps",
+      "box": [
+        0.47296,
+        0.54767,
+        0.53519,
+        0.6525
+      ],
+      "near_marker_id": "inferno_tower-3",
+      "reason": "Traps are hidden; area around a key target is a common trap spot (heuristic).",
+      "certainty": "uncertain"
+    },
+    {
+      "id": "zone-traps-scattershot-1",
+      "kind": "possible_traps",
+      "box": [
+        0.49246,
+        0.33985,
+        0.5897,
+        0.43935
+      ],
+      "near_marker_id": "scattershot-1",
+      "reason": "Traps are hidden; area around a key target is a common trap spot (heuristic).",
+      "certainty": "uncertain"
+    },
+    {
+      "id": "zone-traps-scattershot-2",
+      "kind": "possible_traps",
+      "box": [
+        0.36089,
+        0.48175,
+        0.45912,
+        0.57165
+      ],
+      "near_marker_id": "scattershot-2",
+      "reason": "Traps are hidden; area around a key target is a common trap spot (heuristic).",
+      "certainty": "uncertain"
+    },
+    {
+      "id": "zone-traps-town_hall-1",
+      "kind": "possible_traps",
+      "box": [
+        0.42065,
+        0.3806,
+        0.5487,
+        0.53795
+      ],
+      "near_marker_id": "town_hall-1",
+      "reason": "Traps are hidden; area around a key target is a common trap spot (heuristic).",
+      "certainty": "uncertain"
+    }
+  ],
+  "edits_applied": [
+    {
+      "op": "relabel",
+      "id": "air_defense-6",
+      "detail": "air_defense -> air_sweeper"
+    },
+    {
+      "op": "relabel",
+      "id": "cannon-6",
+      "detail": "cannon -> grand_warden_altar"
+    },
+    {
+      "op": "delete",
+      "id": "air_defense-3",
+      "detail": "removed"
+    },
+    {
+      "op": "delete",
+      "id": "wizard_tower-6",
+      "detail": "removed"
+    },
+    {
+      "op": "add",
+      "id": "player-royal_champion_altar-1",
+      "detail": "added royal_champion_altar"
+    },
+    {
+      "op": "add",
+      "id": "player-barbarian_king_altar-1",
+      "detail": "added barbarian_king_altar"
+    },
+    {
+      "op": "add",
+      "id": "player-archer_queen_altar-1",
+      "detail": "added archer_queen_altar"
+    }
+  ],
+  "warnings": [
+    "Defense levels are not visible to the detector; levels are unconfirmed.",
+    "Image scale not calibrated - ranges shown in tiles only, not drawn."
+  ]
+}

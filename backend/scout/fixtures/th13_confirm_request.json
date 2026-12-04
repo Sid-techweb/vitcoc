@@ -1,0 +1,53 @@
+{
+  "edits": [
+    {
+      "op": "relabel",
+      "id": "air_defense-6",
+      "building_type": "air_sweeper"
+    },
+    {
+      "op": "relabel",
+      "id": "cannon-6",
+      "building_type": "grand_warden_altar"
+    },
+    {
+      "op": "delete",
+      "id": "air_defense-3"
+    },
+    {
+      "op": "delete",
+      "id": "wizard_tower-6"
+    },
+    {
+      "op": "add",
+      "building_type": "royal_champion_altar",
+      "box": [
+        0.35938,
+        0.49219,
+        0.38906,
+        0.51719
+      ]
+    },
+    {
+      "op": "add",
+      "building_type": "barbarian_king_altar",
+      "box": [
+        0.57656,
+        0.49062,
+        0.61719,
+        0.51875
+      ]
+    },
+    {
+      "op": "add",
+      "building_type": "archer_queen_altar",
+      "box": [
+        0.51094,
+        0.53906,
+        0.54844,
+        0.56875
+      ]
+    }
+  ],
+  "enemy_town_hall_level": 13
+}

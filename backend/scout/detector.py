@@ -18,10 +18,10 @@ from .schemas import ModelInfo
 
 MODEL_NAME = "keremberke/yolov5m-clash-of-clans"
 MODEL_REVISION = "c5ac52421af462bae136e5668ff24f02db4c3973"
-WEIGHTS_SHA256: Optional[str] = None  # filled in by tools/download_weights.py output; see README
+WEIGHTS_SHA256 = "f9d20ad4d875eda3792cafeeefa5f08191da45ebb139b8fa46b908dc950dfa3b"  # = HF X-Linked-ETag
 DEFAULT_WEIGHTS = Path(__file__).resolve().parent / "weights" / "best.pt"
 
-CONF = float(os.getenv("SCOUT_CONF", "0.25"))
+CONF = float(os.getenv("SCOUT_CONF", "0.5"))
 IOU = float(os.getenv("SCOUT_IOU", "0.45"))
 SIZE = int(os.getenv("SCOUT_IMG_SIZE", "640"))
 
@@ -41,8 +41,10 @@ class Detector:
             raise DetectorUnavailable("yolov5 package not installed (pip install -r backend/scout/requirements.txt)") from exc
         if not weights.is_file():
             raise DetectorUnavailable(f"Scout weights not found at {weights}. Run backend/scout/tools/download_weights.py")
+        if file_sha256(weights) != WEIGHTS_SHA256:
+            raise DetectorUnavailable(f"{weights} does not match the pinned SHA-256; refusing to unpickle it")
         self.weights = weights
-        self.model = yolov5.load(str(weights), device=os.getenv("SCOUT_DEVICE", "cpu"))
+        self.model = yolov5.load(str(weights.resolve()), device=os.getenv("SCOUT_DEVICE", "cpu"))
         self.model.conf, self.model.iou = CONF, IOU
         self.model.agnostic, self.model.multi_label, self.model.max_det = False, False, 300
         self.names: dict[int, str] = dict(self.model.names) if not isinstance(self.model.names, list) else dict(enumerate(self.model.names))
