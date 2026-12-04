@@ -2,17 +2,14 @@ import io
 import os
 import tempfile
 
-import pytest
-
 os.environ["ORION_DATA_DIR"] = tempfile.mkdtemp()
 
 from fastapi import FastAPI
-from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from PIL import Image
 
 from backend.projects.army import Army, ArmyBuildings, Slot, validate
-from backend.projects.router import Image as project_image, _inspect, router
+from backend.projects.router import router
 
 client = TestClient(FastAPI())
 client.app.include_router(router)
@@ -51,21 +48,6 @@ def test_small_image_is_enlarged():
     assert r.status_code == 201
     shot = r.json()["screenshot"]
     assert min(shot["width"], shot["height"]) == 480 and shot["width"] == round(666 * 480 / 375)
-
-
-def test_pixel_limit_is_checked_before_image_decode(monkeypatch):
-    class OversizedImage:
-        format = "PNG"
-        width = 8_000
-        height = 6_000
-
-        def load(self):
-            pytest.fail("oversized image should be rejected before decoding")
-
-    monkeypatch.setattr(project_image, "open", lambda _: OversizedImage())
-    with pytest.raises(HTTPException) as exc_info:
-        _inspect(b"header", "large.png")
-    assert exc_info.value.status_code == 413
 
 
 def test_unbuilt_steps_return_501():

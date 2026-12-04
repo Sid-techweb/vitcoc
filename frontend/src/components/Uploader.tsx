@@ -97,7 +97,6 @@ export function DropZone({ kind, tips }: { kind: Kind; tips: ReactNode }) {
           accept={ACCEPT}
           className="sr-only"
           id={`file-${kind}`}
-          aria-label={`Choose a ${kind} screenshot`}
           data-testid="file-input"
           onChange={(e) => {
             accept(e.target.files?.[0]);
@@ -130,7 +129,7 @@ export function DropZone({ kind, tips }: { kind: Kind; tips: ReactNode }) {
             <p className="muted">
               PNG, JPEG or WebP, up to {formatBytes(limits.max_bytes)}. Any size works; small images are enlarged automatically.
             </p>
-            <button className="btn btn-primary btn-lg" aria-controls={`file-${kind}`} onClick={() => input.current?.click()}>
+            <button className="btn btn-primary btn-lg" onClick={() => input.current?.click()}>
               <Upload size={20} /> Choose screenshot
             </button>
             {phase.s === "error" && (
@@ -222,15 +221,13 @@ export function StoredScreenshot({
             type="file"
             accept={ACCEPT}
             className="sr-only"
-            id={`replace-file-${project.id}`}
-            aria-label="Choose a replacement screenshot"
             data-testid="replace-input"
             onChange={(e) => {
               accept(e.target.files?.[0]);
               e.target.value = "";
             }}
           />
-          <button className="btn" aria-controls={`replace-file-${project.id}`} onClick={() => input.current?.click()} disabled={busy}>
+          <button className="btn" onClick={() => input.current?.click()} disabled={busy}>
             <RefreshCw size={18} /> Replace
           </button>
           <button className="btn btn-ghost" onClick={() => dialog.current?.showModal()} disabled={busy}>
