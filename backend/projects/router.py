@@ -9,11 +9,12 @@ import hashlib
 import io
 from typing import Literal
 
-from fastapi import APIRouter, Body, File, Form, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Body, Depends, File, Form, HTTPException, Response, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import ValidationError
 
+from ..battle.ratelimit import rate_limited
 from . import build, store
 from .army import Army, ArmyReport, validate, to_player_state
 from ..uploads import UploadTooLarge, read_limited
@@ -79,18 +80,17 @@ def _public(p: dict) -> dict:
     return out
 
 
-async def _store_shot(p: dict, file: UploadFile) -> None:
+async def _read_shot(file: UploadFile) -> tuple[dict, str, bytes]:
     try:
         data = await read_limited(file, MAX_BYTES)
     except UploadTooLarge as exc:
         filename = file.filename or "screenshot"
         raise HTTPException(413, f"{filename} is larger than {MAX_BYTES // (1024 * 1024)} MB.") from exc
-    meta, ext, data = _inspect(data, file.filename or "screenshot")
-    store.write_screenshot(p["id"], data, ext)
-    p["screenshot"] = meta
-    p.pop("detection", None)  # a new image invalidates earlier detections and plans
-    p.pop("plan", None)
-    store.save_project(p)
+    return _inspect(data, file.filename or "screenshot")
+
+
+def _stale(what: str) -> HTTPException:
+    return HTTPException(409, f"The project changed while {what} was running, so that result was discarded. Run it again.")
 
 
 # ------------------------------------------------------------------ capabilities
@@ -125,8 +125,9 @@ def army_catalog(town_hall: int) -> dict:
 # ------------------------------------------------------------------ projects
 @router.post("/projects", status_code=201)
 async def create_project(file: UploadFile = File(...), kind: Literal["attack", "build"] = Form(...)) -> dict:
-    p = {"id": store.new_id(), "kind": kind, "created_at": store.now(), "screenshot": None, "army": None}
-    await _store_shot(p, file)
+    meta, ext, data = await _read_shot(file)
+    p = {"id": store.new_id(), "kind": kind, "created_at": store.now(), "screenshot": meta, "army": None}
+    store.create_project(p, data, ext)
     return _public(p)
 
 
@@ -144,8 +145,11 @@ def delete_project(pid: str) -> Response:
 
 @router.put("/projects/{pid}/screenshot")
 async def replace_screenshot(pid: str, file: UploadFile = File(...)) -> dict:
-    p = _get(pid)
-    await _store_shot(p, file)
+    _get(pid)
+    meta, ext, data = await _read_shot(file)
+    p = store.replace_screenshot(pid, data, ext, meta)  # also drops the detection, analysis and plan of the old image
+    if p is None:
+        raise HTTPException(404, "That project no longer exists.")
     return _public(p)
 
 
@@ -160,7 +164,7 @@ def get_screenshot(pid: str):
 
 @router.put("/projects/{pid}/army")
 def attach_army(pid: str, body: dict = Body(...)) -> dict:
-    p = _get(pid)
+    _get(pid)
     try:
         army = Army.model_validate(body.get("army"))
     except ValidationError:
@@ -168,9 +172,9 @@ def attach_army(pid: str, body: dict = Body(...)) -> dict:
     report = validate(army)
     if not report.valid:
         raise HTTPException(422, "The army has errors: " + "; ".join(i.message for i in report.issues if i.severity == "error"))
-    p["army"] = {"source_id": body.get("source_id"), "attached_at": store.now(), "army": army.model_dump()}
-    p.pop("plan", None)
-    store.save_project(p)
+    p = store.set_army(pid, {"source_id": body.get("source_id"), "attached_at": store.now(), "army": army.model_dump()})
+    if p is None:
+        raise HTTPException(404, "That project no longer exists.")
     return _public(p)
 
 
@@ -247,6 +251,7 @@ def detect(pid: str) -> dict:
     from ..scout.service import BadImage, scan
 
     p = _get(pid)
+    expect = store.versions(p, store.DERIVED_FROM["detection"])
     path = store.screenshot_path(pid)
     if path is None:
         raise HTTPException(409, "Upload a screenshot first.")
@@ -256,21 +261,21 @@ def detect(pid: str) -> dict:
         raise HTTPException(415, str(exc)) from exc
     except DetectorUnavailable as exc:
         raise HTTPException(503, f"The building detector is unavailable: {exc}") from exc
-    p["detection"] = result.model_dump(mode="json")
-    p.pop("plan", None)
-    store.save_project(p)
-    return p["detection"]
+    saved = store.commit_result(pid, "detection", result.model_dump(mode="json"), expect)
+    if saved is None:
+        raise _stale("detection")
+    return saved["detection"]
 
 
 @router.get("/projects/{pid}/detect")
 def get_detection(pid: str) -> dict:
-    p = _get(pid)
-    if not p.get("detection"):
+    detection = store.current_result(_get(pid), "detection")
+    if not detection:
         raise HTTPException(404, "No detection has been run yet.")
-    return p["detection"]
+    return detection
 
 
-@router.post("/projects/{pid}/plan")
+@router.post("/projects/{pid}/plan", dependencies=[Depends(rate_limited)])
 def plan(pid: str, body: dict = Body(default={})) -> dict:
     from ..battle.agents import ModelOutputInvalid
     from ..battle.llm import LLMUnavailable, build_default_client
@@ -281,13 +286,15 @@ def plan(pid: str, body: dict = Body(default={})) -> dict:
     from ..scout.schemas import ConfirmRequest, ScoutResult
 
     p = _get(pid)
-    if not p.get("detection"):
+    detection = store.current_result(p, "detection")
+    if not detection:
         raise HTTPException(409, "Detect the buildings first.")
     if not p.get("army"):
         raise HTTPException(409, "Set your army first.")
+    expect = store.versions(p, store.DERIVED_FROM["plan"])  # the inputs this plan is computed from
     th = body.get("enemy_town_hall")
     try:
-        scout = ScoutResult.model_validate(p["detection"])
+        scout = ScoutResult.model_validate(detection)
         confirmed = apply_edits(ConfirmRequest(scout=scout, enemy_town_hall_level=th))
         battle_map = to_battle_confirmed_map(confirmed, map_version=version_number(confirmed.map_version))
         req = PlanRequest(mode="live", confirmed_map=battle_map, player=to_player_state(Army.model_validate(p["army"]["army"])),
@@ -303,31 +310,29 @@ def plan(pid: str, body: dict = Body(default={})) -> dict:
     except LLMUnavailable as exc:
         raise HTTPException(503, str(exc)) from exc
     out = result.model_dump(mode="json")
-    p["plan"] = {"enemy_town_hall": th, "result": out}
-    store.save_project(p)
+    if store.commit_result(pid, "plan", {"enemy_town_hall": th, "result": out}, expect) is None:
+        raise _stale("planning")
     return out
 
 
 @router.get("/projects/{pid}/plan")
 def get_plan(pid: str) -> dict:
-    p = _get(pid)
-    if not p.get("plan"):
+    plan_record = store.current_result(_get(pid), "plan")
+    if not plan_record:
         raise HTTPException(404, "No plan has been generated yet.")
-    return p["plan"]["result"]
-
-
-def _detection_for(p: dict) -> dict:
-    """Detection for the stored screenshot, running the detector if it has not run yet."""
-    if p.get("detection"):
-        return p["detection"]
-    return detect(p["id"])
+    return plan_record["result"]
 
 
 @router.post("/projects/{pid}/analysis")
 def analyse_base(pid: str, body: dict = Body(default={})) -> dict:
     p = _get(pid)
-    det = _detection_for(p)
-    p = _get(pid)
+    if not store.current_result(p, "detection"):
+        detect(pid)  # runs the detector and stores it; raises 409 if the screenshot changed meanwhile
+        p = _get(pid)
+    det = store.current_result(p, "detection")
+    if not det:
+        raise _stale("detection")
+    expect = store.versions(p, store.DERIVED_FROM["analysis"])
     th = body.get("town_hall")
     out = build.evaluate(build.points_from_detection(det), walls_known=False)
     out["town_hall"] = th
@@ -335,17 +340,17 @@ def analyse_base(pid: str, body: dict = Body(default={})) -> dict:
         f"This is a Town Hall {th} base, but Clash AI only holds Town Hall 7 data, so the comparison below measures "
         "positions only and the generated base is a Town Hall 7 base." if th and th != 7 else "")
     out["detections"] = len(det["detections"])
-    p["analysis"] = out
-    store.save_project(p)
+    if store.commit_result(pid, "analysis", out, expect) is None:
+        raise _stale("analysis")
     return out
 
 
 @router.get("/projects/{pid}/analysis")
 def get_analysis(pid: str) -> dict:
-    p = _get(pid)
-    if not p.get("analysis"):
+    analysis = store.current_result(_get(pid), "analysis")
+    if not analysis:
         raise HTTPException(404, "No analysis yet.")
-    return p["analysis"]
+    return analysis
 
 
 @router.post("/projects/{pid}/layout")
@@ -354,8 +359,8 @@ def make_layout(pid: str, body: dict = Body(default={})) -> dict:
     seed = int(body.get("seed") or (p.get("layout", {}).get("seed", 0) + 1))
     layout = build.generate(seed)
     layout["analysis"] = build.evaluate(build.points_from_layout(layout), walls_known=True, walls=layout["report"]["walls"])
-    p["layout"] = layout
-    store.save_project(p)
+    if store.commit_result(pid, "layout", layout) is None:  # reloads, so a newer upload or army edit is not overwritten
+        raise HTTPException(404, "That project no longer exists.")
     return layout
 
 

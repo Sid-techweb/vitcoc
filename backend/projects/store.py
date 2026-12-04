@@ -52,6 +52,94 @@ def save_project(p: dict) -> None:
         _write(project_dir(p["id"]) / "project.json", p)
 
 
+# Input versions. Every result that is derived from an input records the versions it was computed from, and is
+# stored only if those versions are still current. So a slow job can never save a stale result or an old copy of the
+# project over a newer upload or army edit.
+#   shot_rev  bumped when the screenshot is replaced
+#   det_rev   bumped when a new detection is stored
+#   army_rev  bumped when the army is attached
+VERSION_KEYS = ("shot_rev", "det_rev", "army_rev")
+DERIVED_FROM = {  # result field -> input versions it depends on
+    "detection": ("shot_rev",),
+    "analysis": ("shot_rev", "det_rev"),
+    "plan": ("shot_rev", "det_rev", "army_rev"),
+}
+
+
+def versions(p: dict, keys: tuple[str, ...] = VERSION_KEYS) -> dict[str, int]:
+    return {k: int(p.get(k, 0)) for k in keys}
+
+
+def create_project(p: dict, data: bytes, ext: str) -> None:
+    """Store a brand-new project together with its first screenshot."""
+    p.update(shot_rev=1, det_rev=0, army_rev=0)
+    with _lock:
+        write_screenshot(p["id"], data, ext)
+        save_project(p)
+
+
+def replace_screenshot(pid: str, data: bytes, ext: str, meta: dict) -> dict | None:
+    """Swap the screenshot and invalidate everything derived from it, in one storage operation."""
+    with _lock:
+        p = load_project(pid)
+        if p is None:
+            return None
+        write_screenshot(pid, data, ext)
+        p["screenshot"] = meta
+        p["shot_rev"] = int(p.get("shot_rev", 0)) + 1
+        for field in ("detection", "analysis", "plan"):
+            p.pop(field, None)
+            p.pop(field + "_inputs", None)
+        save_project(p)
+        return p
+
+
+def set_army(pid: str, army: dict) -> dict | None:
+    with _lock:
+        p = load_project(pid)
+        if p is None:
+            return None
+        p["army"] = army
+        p["army_rev"] = int(p.get("army_rev", 0)) + 1
+        p.pop("plan", None)
+        p.pop("plan_inputs", None)
+        save_project(p)
+        return p
+
+
+def commit_result(pid: str, field: str, value: dict, expect: dict[str, int] | None = None) -> dict | None:
+    """Store one derived result if the inputs it was computed from have not changed since the job started.
+
+    Reloads the project under the lock and touches only `field` (plus what depends on it), so a concurrent upload or
+    army edit survives. Returns the saved project, or None if the project is gone or an input changed (stale job).
+    """
+    expect = expect or {}
+    with _lock:
+        p = load_project(pid)
+        if p is None or versions(p, tuple(expect)) != expect:
+            return None
+        p[field] = value
+        if expect:
+            p[field + "_inputs"] = dict(expect)
+        if field == "detection":  # a new detection makes the old analysis and plan stale
+            p["det_rev"] = int(p.get("det_rev", 0)) + 1
+            for dependent in ("analysis", "plan"):
+                p.pop(dependent, None)
+                p.pop(dependent + "_inputs", None)
+        save_project(p)
+        return p
+
+
+def current_result(p: dict, field: str):
+    """The stored result, only if it was computed from the project's current inputs (else None)."""
+    if not p.get(field):
+        return None
+    keys = DERIVED_FROM.get(field)
+    if keys is not None and p.get(field + "_inputs") != versions(p, keys):
+        return None
+    return p[field]
+
+
 def delete_project(pid: str) -> bool:
     import shutil
 
