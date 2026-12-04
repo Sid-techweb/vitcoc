@@ -1,0 +1,732 @@
+{
+ "town_hall": 7,
+ "source": "chiefpansancolt/clash-of-clans-data (MIT), pinned commit",
+ "army_housing": 200,
+ "army": {
+  "camps": 4,
+  "camp_capacity_by_level": {
+   "1": 20,
+   "2": 30,
+   "3": 35,
+   "4": 40,
+   "5": 45,
+   "6": 50
+  },
+  "barracks_max": 9,
+  "dark_barracks_max": 2,
+  "laboratory_max": 5,
+  "spell_factory_max": 3,
+  "spell_capacity_by_factory": {
+   "1": 2,
+   "2": 4,
+   "3": 6
+  },
+  "cc_troop_capacity": 20,
+  "cc_spell_capacity": 0,
+  "cc_lab_cap": 7
+ },
+ "buildings": [
+  {
+   "id": "air-defense",
+   "name": "Air Defense",
+   "group": "defence",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 3,
+   "max_level": 5,
+   "sprite": "/game-assets/building/air-defense/5.png"
+  },
+  {
+   "id": "air-sweeper",
+   "name": "Air Sweeper",
+   "group": "defence",
+   "footprint": [
+    2,
+    2
+   ],
+   "count": 1,
+   "max_level": 3,
+   "sprite": "/game-assets/building/air-sweeper/3.png"
+  },
+  {
+   "id": "archer-tower",
+   "name": "Archer Tower",
+   "group": "defence",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 4,
+   "max_level": 8,
+   "sprite": "/game-assets/building/archer-tower/8.png"
+  },
+  {
+   "id": "builders-hut",
+   "name": "Builder's Hut",
+   "group": "defence",
+   "footprint": [
+    2,
+    2
+   ],
+   "count": 5,
+   "max_level": 1,
+   "sprite": "/game-assets/building/builders-hut/1.png"
+  },
+  {
+   "id": "cannon",
+   "name": "Cannon",
+   "group": "defence",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 5,
+   "max_level": 8,
+   "sprite": "/game-assets/building/cannon/8.png"
+  },
+  {
+   "id": "hidden-tesla",
+   "name": "Hidden Tesla",
+   "group": "defence",
+   "footprint": [
+    2,
+    2
+   ],
+   "count": 2,
+   "max_level": 3,
+   "sprite": "/game-assets/building/hidden-tesla/3.png"
+  },
+  {
+   "id": "mortar",
+   "name": "Mortar",
+   "group": "defence",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 3,
+   "max_level": 5,
+   "sprite": "/game-assets/building/mortar/5.png"
+  },
+  {
+   "id": "wizard-tower",
+   "name": "Wizard Tower",
+   "group": "defence",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 2,
+   "max_level": 4,
+   "sprite": "/game-assets/building/wizard-tower/4.png"
+  },
+  {
+   "id": "town-hall",
+   "name": "Town Hall",
+   "group": "core",
+   "footprint": [
+    4,
+    4
+   ],
+   "count": 1,
+   "max_level": 7,
+   "sprite": "/game-assets/building/town-hall/7.png"
+  },
+  {
+   "id": "army-camp",
+   "name": "Army Camp",
+   "group": "army",
+   "footprint": [
+    4,
+    4
+   ],
+   "count": 4,
+   "max_level": 6,
+   "sprite": "/game-assets/building/army-camp/6.png"
+  },
+  {
+   "id": "barracks",
+   "name": "Barracks",
+   "group": "army",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 1,
+   "max_level": 9,
+   "sprite": "/game-assets/building/barracks/9.png"
+  },
+  {
+   "id": "dark-barracks",
+   "name": "Dark Barracks",
+   "group": "army",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 1,
+   "max_level": 2,
+   "sprite": "/game-assets/building/dark-barracks/2.png"
+  },
+  {
+   "id": "hero-hall",
+   "name": "Hero Hall",
+   "group": "army",
+   "footprint": [
+    4,
+    4
+   ],
+   "count": 1,
+   "max_level": 1,
+   "sprite": "/game-assets/building/hero-hall/1.png"
+  },
+  {
+   "id": "laboratory",
+   "name": "Laboratory",
+   "group": "army",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 1,
+   "max_level": 5,
+   "sprite": "/game-assets/building/laboratory/5.png"
+  },
+  {
+   "id": "spell-factory",
+   "name": "Spell Factory",
+   "group": "army",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 1,
+   "max_level": 3,
+   "sprite": "/game-assets/building/spell-factory/3.png"
+  },
+  {
+   "id": "clan-castle",
+   "name": "Clan Castle",
+   "group": "resource",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 1,
+   "max_level": 3,
+   "sprite": "/game-assets/building/clan-castle/3.png"
+  },
+  {
+   "id": "dark-elixir-drill",
+   "name": "Dark Elixir Drill",
+   "group": "resource",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 1,
+   "max_level": 3,
+   "sprite": "/game-assets/building/dark-elixir-drill/3.png"
+  },
+  {
+   "id": "dark-elixir-storage",
+   "name": "Dark Elixir Storage",
+   "group": "resource",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 1,
+   "max_level": 2,
+   "sprite": "/game-assets/building/dark-elixir-storage/2.png"
+  },
+  {
+   "id": "elixir-collector",
+   "name": "Elixir Collector",
+   "group": "resource",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 6,
+   "max_level": 11,
+   "sprite": "/game-assets/building/elixir-collector/11.png"
+  },
+  {
+   "id": "elixir-storage",
+   "name": "Elixir Storage",
+   "group": "resource",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 2,
+   "max_level": 11,
+   "sprite": "/game-assets/building/elixir-storage/11.png"
+  },
+  {
+   "id": "gold-mine",
+   "name": "Gold Mine",
+   "group": "resource",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 6,
+   "max_level": 11,
+   "sprite": "/game-assets/building/gold-mine/11.png"
+  },
+  {
+   "id": "gold-storage",
+   "name": "Gold Storage",
+   "group": "resource",
+   "footprint": [
+    3,
+    3
+   ],
+   "count": 2,
+   "max_level": 11,
+   "sprite": "/game-assets/building/gold-storage/11.png"
+  },
+  {
+   "id": "air-bomb",
+   "name": "Air Bomb",
+   "group": "trap",
+   "footprint": [
+    1,
+    1
+   ],
+   "count": 2,
+   "max_level": 3,
+   "sprite": "/game-assets/building/air-bomb/3.png"
+  },
+  {
+   "id": "bomb",
+   "name": "Bomb",
+   "group": "trap",
+   "footprint": [
+    1,
+    1
+   ],
+   "count": 6,
+   "max_level": 4,
+   "sprite": "/game-assets/building/bomb/4.png"
+  },
+  {
+   "id": "giant-bomb",
+   "name": "Giant Bomb",
+   "group": "trap",
+   "footprint": [
+    2,
+    2
+   ],
+   "count": 2,
+   "max_level": 2,
+   "sprite": "/game-assets/building/giant-bomb/2.png"
+  },
+  {
+   "id": "seeking-air-mine",
+   "name": "Seeking Air Mine",
+   "group": "trap",
+   "footprint": [
+    1,
+    1
+   ],
+   "count": 1,
+   "max_level": 1,
+   "sprite": "/game-assets/building/seeking-air-mine/1.png"
+  },
+  {
+   "id": "spring-trap",
+   "name": "Spring Trap",
+   "group": "trap",
+   "footprint": [
+    1,
+    1
+   ],
+   "count": 4,
+   "max_level": 2,
+   "sprite": "/game-assets/building/spring-trap/2.png"
+  },
+  {
+   "id": "wall",
+   "name": "Wall",
+   "group": "wall",
+   "footprint": [
+    1,
+    1
+   ],
+   "count": 175,
+   "max_level": 7,
+   "sprite": "/game-assets/building/wall/7.png"
+  }
+ ],
+ "troops": [
+  {
+   "id": "archer",
+   "name": "Archer",
+   "housing": 1,
+   "dark": false,
+   "barracks_required": 2,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 1
+    },
+    {
+     "level": 3,
+     "lab": 3
+    },
+    {
+     "level": 4,
+     "lab": 5
+    }
+   ],
+   "max_level": 4,
+   "cc_max_level": 6,
+   "icon": "/game-assets/troop/archer.png"
+  },
+  {
+   "id": "balloon",
+   "name": "Balloon",
+   "housing": 5,
+   "dark": false,
+   "barracks_required": 6,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 2
+    },
+    {
+     "level": 3,
+     "lab": 4
+    },
+    {
+     "level": 4,
+     "lab": 5
+    }
+   ],
+   "max_level": 4,
+   "cc_max_level": 6,
+   "icon": "/game-assets/troop/balloon.png"
+  },
+  {
+   "id": "barbarian",
+   "name": "Barbarian",
+   "housing": 1,
+   "dark": false,
+   "barracks_required": 1,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 1
+    },
+    {
+     "level": 3,
+     "lab": 3
+    },
+    {
+     "level": 4,
+     "lab": 5
+    }
+   ],
+   "max_level": 4,
+   "cc_max_level": 6,
+   "icon": "/game-assets/troop/barbarian.png"
+  },
+  {
+   "id": "dragon",
+   "name": "Dragon",
+   "housing": 20,
+   "dark": false,
+   "barracks_required": 9,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 5
+    }
+   ],
+   "max_level": 2,
+   "cc_max_level": 4,
+   "icon": "/game-assets/troop/dragon.png"
+  },
+  {
+   "id": "giant",
+   "name": "Giant",
+   "housing": 5,
+   "dark": false,
+   "barracks_required": 3,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 2
+    },
+    {
+     "level": 3,
+     "lab": 4
+    },
+    {
+     "level": 4,
+     "lab": 5
+    }
+   ],
+   "max_level": 4,
+   "cc_max_level": 6,
+   "icon": "/game-assets/troop/giant.png"
+  },
+  {
+   "id": "goblin",
+   "name": "Goblin",
+   "housing": 1,
+   "dark": false,
+   "barracks_required": 4,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 1
+    },
+    {
+     "level": 3,
+     "lab": 3
+    },
+    {
+     "level": 4,
+     "lab": 5
+    }
+   ],
+   "max_level": 4,
+   "cc_max_level": 6,
+   "icon": "/game-assets/troop/goblin.png"
+  },
+  {
+   "id": "healer",
+   "name": "Healer",
+   "housing": 14,
+   "dark": false,
+   "barracks_required": 8,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 5
+    }
+   ],
+   "max_level": 2,
+   "cc_max_level": 4,
+   "icon": "/game-assets/troop/healer.png"
+  },
+  {
+   "id": "hog-rider",
+   "name": "Hog Rider",
+   "housing": 5,
+   "dark": true,
+   "barracks_required": 2,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 5
+    }
+   ],
+   "max_level": 2,
+   "cc_max_level": 5,
+   "icon": "/game-assets/troop/hog-rider.png"
+  },
+  {
+   "id": "minion",
+   "name": "Minion",
+   "housing": 2,
+   "dark": true,
+   "barracks_required": 1,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 5
+    }
+   ],
+   "max_level": 2,
+   "cc_max_level": 5,
+   "icon": "/game-assets/troop/minion.png"
+  },
+  {
+   "id": "wall-breaker",
+   "name": "Wall Breaker",
+   "housing": 2,
+   "dark": false,
+   "barracks_required": 5,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 2
+    },
+    {
+     "level": 3,
+     "lab": 4
+    },
+    {
+     "level": 4,
+     "lab": 5
+    }
+   ],
+   "max_level": 4,
+   "cc_max_level": 5,
+   "icon": "/game-assets/troop/wall-breaker.png"
+  },
+  {
+   "id": "wizard",
+   "name": "Wizard",
+   "housing": 4,
+   "dark": false,
+   "barracks_required": 7,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 3
+    },
+    {
+     "level": 3,
+     "lab": 4
+    },
+    {
+     "level": 4,
+     "lab": 5
+    }
+   ],
+   "max_level": 4,
+   "cc_max_level": 6,
+   "icon": "/game-assets/troop/wizard.png"
+  }
+ ],
+ "spells": [
+  {
+   "id": "healing-spell",
+   "name": "Healing Spell",
+   "housing": 2,
+   "factory_required": 2,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 2
+    },
+    {
+     "level": 3,
+     "lab": 4
+    },
+    {
+     "level": 4,
+     "lab": 5
+    }
+   ],
+   "max_level": 4,
+   "icon": "/game-assets/spell/healing-spell.png"
+  },
+  {
+   "id": "lightning-spell",
+   "name": "Lightning Spell",
+   "housing": 1,
+   "factory_required": 1,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 1
+    },
+    {
+     "level": 3,
+     "lab": 2
+    },
+    {
+     "level": 4,
+     "lab": 3
+    }
+   ],
+   "max_level": 4,
+   "icon": "/game-assets/spell/lightning-spell.png"
+  },
+  {
+   "id": "rage-spell",
+   "name": "Rage Spell",
+   "housing": 2,
+   "factory_required": 3,
+   "levels": [
+    {
+     "level": 1,
+     "lab": 0
+    },
+    {
+     "level": 2,
+     "lab": 3
+    },
+    {
+     "level": 3,
+     "lab": 4
+    },
+    {
+     "level": 4,
+     "lab": 5
+    }
+   ],
+   "max_level": 4,
+   "icon": "/game-assets/spell/rage-spell.png"
+  }
+ ],
+ "heroes": [
+  {
+   "id": "barbarian-king",
+   "name": "Barbarian King",
+   "max_level": 10,
+   "icon": "/game-assets/hero/barbarian-king.png"
+  }
+ ]
+}

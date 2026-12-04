@@ -9,5 +9,5 @@ dist/
 *.pt
 *.onnx
 
-data/
+/data/
 *.tsbuildinfo
