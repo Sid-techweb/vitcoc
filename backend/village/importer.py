@@ -9,7 +9,9 @@ Unknown dataIds are reported, never guessed. The player's personal export must n
 """
 from __future__ import annotations
 
+import json
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Any, Optional
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
@@ -46,8 +48,16 @@ def _by_data_id() -> dict[int, str]:
     return {it["data_id"]: key for key, it in gamedata.load()["items"].items() if it.get("data_id")}
 
 
+def sample_resources() -> dict:
+    path = Path(__file__).resolve().parent / "fixtures" / "snapshot_th12_sample.json"
+    return json.loads(path.read_text(encoding="utf-8"))["resources"]
+
+
 def from_export(req: ImportRequest) -> ImportResult:
     ex = req.export
+    if req.source == "export" and req.resources.model_dump() == sample_resources():
+        raise ValueError("these are the sample village's balances; enter your own current Gold, Elixir "
+                         "and Dark Elixir before importing a real village")
     ids = _by_data_id()
     if req.taken_at is not None:
         taken_at = req.taken_at

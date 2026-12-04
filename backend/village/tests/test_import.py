@@ -68,3 +68,29 @@ def test_bad_exports_are_explained(change, msg):
 def test_naive_override_rejected():
     with pytest.raises(ValidationError):
         ImportRequest(export=export(), resources=RES, taken_at="2026-12-04T09:00:00")
+
+
+def test_real_import_refuses_sample_balances():
+    from backend.village.importer import sample_resources
+
+    with pytest.raises(ValueError, match="sample village's balances"):
+        from_export(ImportRequest(export=export(), resources=sample_resources(), source="export"))
+    ok = from_export(ImportRequest(export=export(), resources={"gold": 1, "elixir": 2, "dark_elixir": 3},
+                                   source="export"))
+    assert ok.snapshot.source == "export" and not ok.snapshot.sample
+
+
+def test_real_village_on_sample_war_dates_is_flagged():
+    from backend.village.reviewer import review
+    from backend.village.planner import plan
+    from backend.village.schemas import WarWindow
+
+    s = from_export(ImportRequest(export=export(), resources={"gold": 1, "elixir": 2, "dark_elixir": 3},
+                                  source="export")).snapshot
+    sample_war = WarWindow.model_validate_json((FIX / "war_window.json").read_text())
+    rev = review(s, sample_war, plan(s, sample_war))
+    assert any(i.code == "SAMPLE_WAR_WINDOW" and i.severity == "warning" for i in rev.issues)
+    own_war = WarWindow(start="2026-12-12T15:00:00+05:30", end="2026-12-13T15:00:00+05:30")
+    assert not any(i.code == "SAMPLE_WAR_WINDOW" for i in review(s, own_war, plan(s, own_war)).issues)
+    past = WarWindow(start="2026-12-01T15:00:00+05:30", end="2026-12-02T15:00:00+05:30")
+    assert any(i.code == "WAR_ALREADY_STARTED" for i in review(s, past, plan(s, past)).issues)

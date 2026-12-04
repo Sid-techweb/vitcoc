@@ -6,6 +6,7 @@ ledger are all recomputed here. Blocking issues withhold approval.
 from __future__ import annotations
 
 from datetime import timedelta
+from pathlib import Path
 
 from . import gamedata
 from .schemas import Issue, Review, Schedule, VillageSnapshot, WarWindow
@@ -19,6 +20,15 @@ CHECKS = [
     "resource ledger from the snapshot balance (no income): no double spending",
     "hero upgrades do not overlap the war window",
 ]
+
+
+def _is_sample_war(war: WarWindow) -> bool:
+    fixtures = Path(__file__).resolve().parent / "fixtures"
+    for name in ("war_window", "war_window_earlier"):
+        w = WarWindow.model_validate_json((fixtures / f"{name}.json").read_text(encoding="utf-8"))
+        if w.start == war.start and w.end == war.end:
+            return True
+    return False
 
 
 def current_level(snap: VillageSnapshot, target: str, item_id: str) -> int | None:
@@ -133,6 +143,12 @@ def review(snap: VillageSnapshot, war: WarWindow, schedule: Schedule) -> Review:
                                               " and will miss the war")
     if snap.sample or snap.source == "sample":
         warn("snapshot", "SAMPLE_DATA", "this plan uses labelled sample data, not a real village")
+    elif _is_sample_war(war):
+        warn("war", "SAMPLE_WAR_WINDOW", "a real village is planned against the sample war dates; "
+                                         "enter your actual war start and end")
+    if war.start <= snap.taken_at:
+        warn("war", "WAR_ALREADY_STARTED", f"the war window starts at {war.start.isoformat()}, before the "
+                                           f"snapshot ({snap.taken_at.isoformat()}); hero checks may be meaningless")
 
     status = "rejected" if any(i.severity == "blocking" for i in issues) else "approved"
     return Review(status=status, issues=issues, checks=CHECKS)
