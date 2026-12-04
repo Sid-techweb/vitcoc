@@ -390,3 +390,27 @@ def test_example_responses_match_schema(name):
 def test_examples_inputs_validate():
     PlanRequest.model_validate(load("request_plan.json"))
     assert PlayerState.model_validate(load("player_state.json")).is_sample_data is True
+
+
+# ------------------------------------------------------------------ adapter to Siva's shared contracts
+
+
+def test_adapter_maps_to_shared_battle_review():
+    from ..adapters import confirmed_map_from_scout, to_shared_review
+    from ...contracts import BattleReview, ScoutResult
+
+    approved = to_shared_review(BattleResponse.model_validate(load("response_revised.json")))
+    assert isinstance(approved, BattleReview) and approved.status == "approved" and approved.source == "fixture"
+    assert approved.plan_version == "2" and approved.steps[1].consumes == {"Barbarian King": 1, "Grand Warden": 1}
+    assert approved.steps[2].consumes["Grand Warden ability"] == 1
+
+    rejected = to_shared_review(BattleResponse.model_validate(load("response_rejected.json")))
+    assert rejected.status == "rejected" and rejected.steps == []
+    assert any(i.severity == "blocking" and i.target_id == "s2" for i in rejected.issues)
+
+    scout = ScoutResult.model_validate(
+        {"width": 100, "height": 200, "markers": [{"id": "a", "building_type": "Air Defense", "box": [0.1, 0.1, 0.2, 0.2], "confidence": 0.9},
+                                                  {"id": "b", "building_type": "Scattershot", "box": [0.3, 0.3, 0.4, 0.4], "confidence": 0.8}]}
+    )
+    cm = confirmed_map_from_scout(scout, enemy_town_hall=13)
+    assert [m.type.value for m in cm.markers] == ["air_defense", "scattershot"]
