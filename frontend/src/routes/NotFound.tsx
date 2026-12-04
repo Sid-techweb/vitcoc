@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Footer, Header } from "../components/Shell";
+import { Header } from "../components/Shell";
 import "./screens.css";
 
 export default function NotFound() {
@@ -15,7 +15,6 @@ export default function NotFound() {
           <Link className="btn" to="/build">Build a Base</Link>
         </div>
       </main>
-      <Footer />
     </div>
   );
 }

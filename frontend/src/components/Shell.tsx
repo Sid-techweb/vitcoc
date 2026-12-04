@@ -2,7 +2,6 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Link, NavLink } from "react-router-dom";
 import { CheckCircle2, AlertTriangle, Info, X } from "lucide-react";
 import { getCapabilities, type Capabilities } from "../lib/api";
-import { DISCLAIMER } from "../lib/catalog";
 import "./shell.css";
 
 /* ---------------------------------------------------------------- capabilities (what the backend really does) */
@@ -86,19 +85,6 @@ export function Header({ children }: { children?: ReactNode }) {
   );
 }
 
-export function Footer() {
-  return (
-    <footer className="site-footer">
-      <p>{DISCLAIMER}</p>
-      <p>
-        Advisory only. Clash AI never plays or automates the game. Game artwork from the Clash of Clans Wiki via
-        clash-of-clans-data.
-      </p>
-    </footer>
-  );
-}
-
-/* ---------------------------------------------------------------- honest "not built yet" notice */
 export function Upcoming({
   title,
   milestone,

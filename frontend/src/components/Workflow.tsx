@@ -2,7 +2,7 @@ import { Link, NavLink, Outlet, useOutletContext, useParams } from "react-router
 import { Check, Lock, RefreshCw } from "lucide-react";
 import type { Kind, Project } from "../lib/api";
 import { useProject } from "../lib/project";
-import { Footer, Header, useCaps } from "./Shell";
+import { Header, useCaps } from "./Shell";
 import "./workflow.css";
 
 export interface StepDef {
@@ -119,7 +119,6 @@ export function WorkflowLayout({ kind }: { kind: Kind }) {
         )}
         {project && <Outlet context={{ project, setProject: p.setProject, kind } satisfies WorkflowCtx} />}
       </main>
-      <Footer />
     </div>
   );
 }

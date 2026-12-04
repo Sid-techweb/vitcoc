@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
-import { Footer, Header, useCaps } from "../components/Shell";
+import { Header, useCaps } from "../components/Shell";
 import { lastProjectId } from "../lib/project";
 import { building, TH7 } from "../lib/catalog";
 import "./home.css";
 
 export default function Home() {
-  const { caps, offline } = useCaps();
+  const { offline } = useCaps();
   const walls = building("wall");
   const resumeAttack = lastProjectId("attack");
   const resumeBuild = lastProjectId("build");
@@ -101,16 +101,7 @@ export default function Home() {
               <span className="badge badge-threat">Server offline</span> The Clash AI backend is not responding, so
               uploads will not work until it is running.
             </p>
-          ) : caps ? (
-            <p>
-              <span className="badge badge-grass">Live now</span> Screenshot upload and storage, and the Army Builder.{" "}
-              <span className="badge badge-gold">In progress</span> Building detection arrives in {caps.upcoming.detection},
-              attack plans in {caps.upcoming.attack_plan}, base generation in {caps.upcoming.layout_generation}. Nothing
-              on these pages is a sample result.
-            </p>
-          ) : (
-            <p className="muted">Checking the server</p>
-          )}
+          ) : null}
           {(resumeAttack || resumeBuild) && (
             <p className="home-resume">
               Continue where you left off:{" "}
@@ -121,7 +112,6 @@ export default function Home() {
           )}
         </section>
       </main>
-      <Footer />
     </div>
   );
 }

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { History } from "lucide-react";
 import type { Kind } from "../lib/api";
 import { lastProjectId } from "../lib/project";
-import { Footer, Header } from "../components/Shell";
+import { Header } from "../components/Shell";
 import { DropZone } from "../components/Uploader";
 import { ScreenHead, StepRail, TITLES } from "../components/Workflow";
 
@@ -60,7 +60,6 @@ export default function Start({ kind }: { kind: Kind }) {
           }
         />
       </main>
-      <Footer />
     </div>
   );
 }
