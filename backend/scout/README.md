@@ -75,8 +75,14 @@ with horizontal radius `R * tile_px / √2`.
   → [7 corrections](fixtures/th13_corrections.md) ([request](fixtures/th13_confirm_request.json)) →
   [`th13_confirmed_map.json`](fixtures/th13_confirmed_map.json) /
   [`th13_battle_confirmed_map.json`](fixtures/th13_battle_confirmed_map.json) (Battle input shape).
-- **Not tested yet:** TH12 or lower enemy bases (the dataset is all TH13; the model only has a `th13`
-  Town Hall class), fresh phone screenshots outside this dataset, and calibrated range drawing on a real image.
+- **Fresh web screenshots** (4 TH12 + 4 TH13 layouts, no labels; [`fixtures/eval_web_th12_th13.md`](fixtures/eval_web_th12_th13.md)):
+  Air Defense 31/32 found; Inferno 18/24 (TH12 Infernos, level <= 6, look different from the TH13
+  training data: 4 of 12 missed); Scattershot 7/8; **Clan Castle only 3/8**; Town Hall always found, with
+  a duplicate box on 3 bases. On TH12 the Town Hall is still labelled from the `th13` class, so the player
+  enters 12. Lower-bound corrections per base: TH12 2-5, TH13 1-5 (median ~3). Every missing/extra
+  priority marker is surfaced by the per-TH count warnings.
+- **Not tested yet:** TH11 or lower, a phone screenshot taken in a live scout (not a layout editor), and
+  calibrated range drawing on a real image (needs the calibration input on the screen).
 
 ## Setup
 ```bash
