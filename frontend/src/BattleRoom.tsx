@@ -116,7 +116,8 @@ export default function BattleRoom() {
   const events = script?.events ?? [];
   const next = events[step];
 
-  return <>
+  return <div className="battle-workspace">
+    <div className="scout-column">
     <ScoutPanel invalidate={() => { invalidate(); setScoutPending(true); }}
       onMap={confirmedMap => {
         invalidate();
@@ -124,25 +125,29 @@ export default function BattleRoom() {
         setScoutPending(false);
       }}
       onSample={() => { invalidate(); setMap(format(sample.confirmed_map)); setScoutPending(false); }}/>
+    </div><section className="strategy-panel" aria-label="Attack preparation"><div className="panel-heading"><span className="panel-icon" aria-hidden="true">⚔</span><div><p className="eyebrow">YOUR ATTACK, REFINED</p><h2>Forge your strategy</h2></div></div><p className="panel-description">Choose your mode, check your army, and let the Tactician and Critic build your battle plan.</p>
     <label>Planning mode <select value={mode} onChange={event => { invalidate(); setMode(event.target.value); }}>
       <option value="prep">War prep</option>
       <option value="live">Live inventory</option>
     </select></label>
     <details>
-      <summary>Map and player inputs</summary>
+      <summary>Advanced map & army settings</summary>
       <p>Loaded with editable sample data.</p>
       <label>Confirmed map JSON <textarea rows={8} value={map} onChange={event => { invalidate(); setMap(event.target.value); }}/></label>
       <label>Player and army JSON <textarea rows={8} value={player} onChange={event => { invalidate(); setPlayer(event.target.value); }}/></label>
     </details>
     {scoutPending && <p role="status">Confirm the Scout map or use the sample map before planning.</p>}
     <div className="actions">
-      <button onClick={() => void run("plan")} disabled={busy || scoutPending}>Generate plan</button>
+      <button className="primary-action" onClick={() => void run("plan")} disabled={busy || scoutPending}>{busy ? "Forging your plan…" : "Generate attack plan"}</button>
       <button onClick={removeQueen}>Mark Queen unavailable</button>
       <button onClick={() => void run("review")} disabled={busy || scoutPending || !canReview}>Review previous plan</button>
     </div>
-    {busy && <p role="status">Checking raid plan…</p>}
+    <p className="latency-note">Good strategy takes a moment. Allow around 11 seconds; repeated free-tier requests can take 40 seconds or more.</p>
+    {busy && <p role="status" className="loading-message">The war council is reviewing your plan…</p>}
     {error && <p role="alert">{error}</p>}
-    {result && <section aria-label="Battle review">
+    </section>
+    {!result && <div className="empty-plan"><span aria-hidden="true">◇</span><div><h3>Your next victory starts here</h3><p>Generate a plan to reveal your attack blueprint, army composition, and raid callouts.</p></div><small>AWAITING STRATEGY</small></div>}
+    {result && <section className="battle-results" aria-label="Battle review">
       <p className="verdict">{result.status === "approved" ? "✓ Approved" : "Plan blocked"} · {result.output_source === "fixture" ? "Fixture output" : "Model output"}</p>
       {result.blocker_reason && <p>{result.blocker_reason}</p>}
       <Issues items={result.issues}/>
@@ -160,5 +165,5 @@ export default function BattleRoom() {
         <small>Tactician {milliseconds(result.timing.tactician_ms)} · Critic {milliseconds(result.timing.critic_ms)} · Revision {milliseconds(result.timing.revision_ms)}</small>
       </article>
     </section>}
-  </>;
+  </div>;
 }

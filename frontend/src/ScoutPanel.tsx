@@ -120,13 +120,15 @@ export default function ScoutPanel({ invalidate, onMap, onSample }: {
   }
 
   const marker = markers.find(item => item.id === selected);
-  return <article>
-    <h2>Scout map</h2>
-    <label>Enemy base screenshot <input type="file" accept="image/*" onChange={event => {
+  return <article className="scout-panel">
+    <div className="panel-heading"><span className="panel-icon" aria-hidden="true">⌖</span><div><p className="eyebrow">KNOW YOUR ENEMY</p><h2>Scout the battlefield</h2></div></div>
+    <p className="panel-description">Upload a base screenshot, then verify its defenses before planning your attack.</p>
+    <label className="upload-zone"><span className="upload-icon" aria-hidden="true">▧</span><strong>Bring the enemy base to the table</strong><span>Choose a Clash of Clans base screenshot</span><input type="file" accept="image/*" onChange={event => {
       const file = event.target.files?.[0];
       if (file) void scan(file);
       event.target.value = "";
     }}/></label>
+    {!imageUrl && <p className="sample-note"><span aria-hidden="true">◇</span> Sample map loaded · You can try planning right away.</p>}
     {imageUrl && <button onClick={() => {
       changed(); setImageUrl(""); setScout(undefined); setWarnings([]); onSample();
     }}>Use sample map</button>}
