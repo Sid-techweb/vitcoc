@@ -66,3 +66,18 @@ def test_auto_detect_matches_battle_schema(png_bytes, fake_detector):
     battle = pytest.importorskip("backend.battle.schemas")
     res = scan(png_bytes, detector=fake_detector)
     battle.ConfirmedMap.model_validate(to_battle_confirmed_map(_cm(res, th=13)))  # whatever main declares
+
+
+def test_calibrated_flag_sent_only_when_battle_declares_it(png_bytes, fake_detector, monkeypatch):
+    from backend.scout import adapters
+
+    res = scan(png_bytes, detector=fake_detector)
+    monkeypatch.setattr(adapters, "battle_accepts_field", lambda name: True)
+    est = adapters.to_battle_confirmed_map(_cm(res, th=13), scale_fields=True)
+    assert est["tile_px_calibrated"] is False
+    cal = {"scout": res.model_dump(mode="json"), "edits": [], "enemy_town_hall_level": 13,
+           "calibration": {"calibrated": True, "tile_px": 30, "method": "two_click"}}
+    out = adapters.to_battle_confirmed_map(apply_edits(ConfirmRequest.model_validate(cal)), scale_fields=True)
+    assert out["tile_px_calibrated"] is True and out["tile_px"] == 30
+    monkeypatch.setattr(adapters, "battle_accepts_field", lambda name: False)
+    assert "tile_px_calibrated" not in adapters.to_battle_confirmed_map(_cm(res, th=13), scale_fields=True)

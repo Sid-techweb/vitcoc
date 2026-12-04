@@ -103,4 +103,14 @@ def to_battle_confirmed_map(
     }
     if scale_fields:
         out["tile_px"] = cm.calibration.tile_px
+        if battle_accepts_field("tile_px_calibrated"):
+            out["tile_px_calibrated"] = cm.calibration.calibrated
     return out
+
+
+def battle_accepts_field(name: str) -> bool:
+    try:
+        from backend.battle import schemas as battle
+    except ImportError:
+        return False
+    return name in battle.ConfirmedMap.model_fields
