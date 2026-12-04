@@ -15,7 +15,10 @@ from typing import Any
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from . import gamedata
-from .schemas import Builder, BuildingState, HeroState, LabState, Resources, VillageSnapshot
+from .schemas import (
+    MAX_BUILDERS, MAX_BUILDING_OBJECTS, MAX_ROSTER_ENTRIES, MIN_BUILDERS,
+    Builder, BuildingState, HeroState, LabState, Resources, VillageSnapshot,
+)
 
 TOWN_HALL_DATA_ID = 1000001  # Town Hall; not in the pinned data files (standard game id)
 BUILDERS_HUT = "builders-hut"
@@ -28,9 +31,7 @@ SECTIONS = ("buildings", "units", "spells", "siege_machines", "heroes", "pets") 
 # village, the largest single kind is 8, and a village has 1-8 builders. The limits leave about 4x headroom, so
 # every real export fits while an export that asks for millions of objects is refused with a 422.
 MAX_ENTRY_COUNT = 100  # `cnt` of one entry
-MAX_BUILDING_OBJECTS = 250  # buildings created from all entries together
-MAX_ENTRIES_PER_SECTION = 500
-MIN_BUILDERS, MAX_BUILDERS = 1, 8  # supported range, for an override and for the count inferred from Builder's Huts
+MAX_ENTRIES_PER_SECTION = MAX_ROSTER_ENTRIES
 MAX_LEVEL = 100
 MAX_TIMER_S = 10 * 365 * 24 * 3600
 
@@ -43,8 +44,8 @@ class ImportRequest(BaseModel):
     taken_at: AwareDatetime | None = Field(
         default=None, description="override; default = export timestamp (timezone.utc)")
     source: str = Field(default="export", pattern="^(export|sample)$")
-    army_focus: list[str] = Field(default_factory=list)
-    builders: int | None = Field(default=None, ge=1, le=8, description="override the Builder's Hut count")
+    army_focus: list[str] = Field(default_factory=list, max_length=MAX_ROSTER_ENTRIES)
+    builders: int | None = Field(default=None, ge=MIN_BUILDERS, le=MAX_BUILDERS, description="override the Builder's Hut count")
 
 
 class ImportResult(BaseModel):
@@ -70,8 +71,8 @@ def _count(entry: dict, where: str) -> int:
 
 
 def _whole(value: Any, name: str, low: int, high: int, where: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or value != int(value) or not low <= value <= high:
-        raise ValueError(f"{where}: '{name}' must be a whole number from {low} to {high}, got {value!r}")
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high or value != int(value):
+        raise ValueError(f"{where}: '{name}' must be a whole number from {low} to {high}")
     return int(value)
 
 
@@ -92,9 +93,12 @@ def _validate_export(ex: dict, ids: dict[int, str]) -> None:
             cnt = _count(e, where)
             if e.get("lvl") is not None:
                 _whole(e["lvl"], "lvl", 0, MAX_LEVEL, where)
-            if e.get("timer"):
+            if e.get("timer") is not None:
                 _whole(e["timer"], "timer", 0, MAX_TIMER_S, where)
-            key = ids.get(e.get("data"))
+            did = e.get("data")
+            if did is not None and (isinstance(did, bool) or not isinstance(did, int)):
+                raise ValueError(f"{where}: 'data' must be an integer building or unit ID")
+            key = ids.get(did)
             if section == "buildings" and e.get("data") == TOWN_HALL_DATA_ID or key is None or section == "heroes":
                 continue
             if gamedata.item(key)["kind"] == "research":
@@ -115,8 +119,11 @@ def from_export(req: ImportRequest) -> ImportResult:
     _validate_export(ex, ids)
     if req.taken_at is not None:
         taken_at = req.taken_at
-    elif isinstance(ex.get("timestamp"), (int, float)):
-        taken_at = datetime.fromtimestamp(ex["timestamp"], tz=timezone.utc)
+    elif isinstance(ex.get("timestamp"), (int, float)) and not isinstance(ex["timestamp"], bool):
+        try:
+            taken_at = datetime.fromtimestamp(ex["timestamp"], tz=timezone.utc)
+        except (OverflowError, OSError, ValueError) as exc:
+            raise ValueError("export timestamp is outside the supported date range") from exc
     else:
         raise ValueError("export has no numeric 'timestamp'; send taken_at")
     notes: list[str] = []

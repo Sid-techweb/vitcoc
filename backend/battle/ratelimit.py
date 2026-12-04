@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 import threading
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
 
 from fastapi import HTTPException, Request
 
@@ -21,28 +21,32 @@ class RateLimiter:
         self.limit = limit_per_window
         self.window_s = window_s
         self._clock = clock
-        self._hits: dict[str, deque[float]] = defaultdict(deque)
+        # Oldest last accepted hit first, so finding an expired client takes constant time.
+        self._hits: OrderedDict[str, deque[float]] = OrderedDict()
         self._lock = threading.Lock()
 
     def check(self, key: str) -> float:
         """Record a hit. Returns 0 if allowed, otherwise the seconds until a slot frees up."""
         if self.limit <= 0:
             return 0.0
-        now = self._clock()
         with self._lock:
-            if len(self._hits) > MAX_TRACKED_CLIENTS:
-                self._evict(now)
-            hits = self._hits[key]
+            now = self._clock()
+            hits = self._hits.get(key)
+            if hits is None:
+                if len(self._hits) >= MAX_TRACKED_CLIENTS:
+                    oldest = next(iter(self._hits.values()))
+                    wait = self.window_s - (now - oldest[-1])
+                    if wait > 0:
+                        return wait
+                    self._hits.popitem(last=False)
+                hits = self._hits[key] = deque()
             while hits and now - hits[0] >= self.window_s:
                 hits.popleft()
             if len(hits) >= self.limit:
                 return max(self.window_s - (now - hits[0]), 0.1)
             hits.append(now)
+            self._hits.move_to_end(key)
             return 0.0
-
-    def _evict(self, now: float) -> None:
-        for key in [k for k, h in self._hits.items() if not h or now - h[-1] >= self.window_s]:
-            del self._hits[key]
 
     def reset(self) -> None:
         with self._lock:

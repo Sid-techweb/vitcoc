@@ -7,6 +7,13 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validato
 
 Resource = Literal["Gold", "Elixir", "Dark Elixir"]
 
+# Shared bounds for imported villages and snapshots supplied directly to the planner.
+MIN_BUILDERS, MAX_BUILDERS = 1, 8
+MAX_BUILDING_OBJECTS = 250
+MAX_ROSTER_ENTRIES = 500
+# The planner schedules up to three jobs per worker (including the Lab); allow room for manual plans.
+MAX_SCHEDULE_JOBS = 128
+
 
 class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -66,12 +73,12 @@ class VillageSnapshot(Strict):
     town_hall: int = Field(ge=1, le=12)
     hero_hall: int = Field(default=0, ge=0, le=7)
     resources: Resources
-    builders: list[Builder] = Field(min_length=1)
+    builders: list[Builder] = Field(min_length=MIN_BUILDERS, max_length=MAX_BUILDERS)
     lab: LabState
-    buildings: list[BuildingState] = Field(default_factory=list)
-    research: dict[str, int] = Field(default_factory=dict, description="unit/spell/siege id -> level")
-    heroes: list[HeroState] = Field(default_factory=list)
-    army_focus: list[str] = Field(default_factory=list, description="unit/spell ids the player attacks with")
+    buildings: list[BuildingState] = Field(default_factory=list, max_length=MAX_BUILDING_OBJECTS)
+    research: dict[str, int] = Field(default_factory=dict, max_length=MAX_ROSTER_ENTRIES, description="unit/spell/siege id -> level")
+    heroes: list[HeroState] = Field(default_factory=list, max_length=MAX_ROSTER_ENTRIES)
+    army_focus: list[str] = Field(default_factory=list, max_length=MAX_ROSTER_ENTRIES, description="unit/spell ids the player attacks with")
     manual_fields: list[str] = Field(default_factory=list, description="fields the player typed in by hand")
 
     @model_validator(mode="after")
@@ -116,7 +123,7 @@ class Job(Strict):
 
 class Schedule(Strict):
     created_at: AwareDatetime
-    jobs: list[Job]
+    jobs: list[Job] = Field(max_length=MAX_SCHEDULE_JOBS)
     remaining: Resources = Field(description="balance left after every scheduled job (no income assumed)")
     assumptions: list[str] = Field(default_factory=list)
 

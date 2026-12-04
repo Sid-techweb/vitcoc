@@ -36,3 +36,25 @@ def test_oversized_upload_is_413_before_reading():
 def test_small_requests_still_pass():
     assert client.get("/api/health").status_code == 200
     assert client.post("/api/battle/plan", json={}).status_code == 422
+
+def test_spa_paths_get_csp_even_when_their_name_starts_with_docs():
+    assert "frame-ancestors 'none'" in client.get("/docs-example").headers["content-security-policy"]
+
+
+def test_browser_writes_are_same_site_only():
+    foreign = client.post("/api/battle/plan", headers={"sec-fetch-site": "cross-site"}, json={})
+    assert foreign.status_code == 403
+    assert foreign.headers["x-content-type-options"] == "nosniff"
+    local = client.post("/api/battle/plan", headers={"sec-fetch-site": "same-origin"}, json={})
+    assert local.status_code == 422
+
+
+def test_streamed_limit_returns_consistent_error(monkeypatch):
+    from backend import security
+
+    monkeypatch.setattr(security, "MAX_JSON_BYTES", 4)
+    response = client.post("/api/battle/plan", content=iter([b"123", b"45"]),
+                           headers={"content-type": "application/json"})
+    assert response.status_code == 413
+    assert response.json() == {"detail": "Request body is too large."}
+    assert response.headers["x-frame-options"] == "DENY"

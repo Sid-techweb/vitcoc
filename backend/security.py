@@ -5,7 +5,8 @@ refused with 413 instead of being buffered in memory first.
 """
 from __future__ import annotations
 
-import json
+from starlette.formparsers import MultiPartException
+from starlette.responses import JSONResponse
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # multipart image uploads (routes enforce their own, tighter, image limit)
 MAX_JSON_BYTES = 2 * 1024 * 1024  # every other request body
@@ -30,13 +31,6 @@ def _limit_for(headers: dict[bytes, bytes]) -> int:
     return MAX_UPLOAD_BYTES if ctype.startswith(b"multipart/") else MAX_JSON_BYTES
 
 
-async def _reject(send, status: int, message: str) -> None:
-    body = json.dumps({"detail": message}).encode()
-    await send({"type": "http.response.start", "status": status,
-                "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())]})
-    await send({"type": "http.response.body", "body": body})
-
-
 class SecurityMiddleware:
     def __init__(self, app):
         self.app = app
@@ -45,17 +39,37 @@ class SecurityMiddleware:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
-        headers = dict(scope.get("headers") or [])
+
+        path = scope.get("path", "")
+        extra = list(HEADERS)
+        if path not in DOC_PATHS:
+            extra.append((b"content-security-policy", CSP.encode()))
+
+        async def send_with_headers(message):
+            if message["type"] == "http.response.start":
+                message = {**message, "headers": [*message.get("headers", []), *extra]}
+            await send(message)
+
+        async def reject(status, detail):
+            await JSONResponse({"detail": detail}, status_code=status)(scope, receive, send_with_headers)
+
+        raw_headers = scope.get("headers", [])
+        headers = dict(raw_headers)
+        if scope["method"] not in {"GET", "HEAD", "OPTIONS"} and headers.get(b"sec-fetch-site") == b"cross-site":
+            await reject(403, "Cross-site browser writes are not allowed.")
+            return
+
         limit = _limit_for(headers)
-        declared = headers.get(b"content-length")
-        if declared is not None:
-            try:
-                too_big = int(declared) > limit
-            except ValueError:
-                await _reject(send, 400, "Invalid Content-Length.")
+        lengths = [value for name, value in raw_headers if name == b"content-length"]
+        if lengths:
+            if len(lengths) != 1 or not lengths[0].isdigit():
+                await reject(400, "Invalid Content-Length.")
                 return
-            if too_big:
-                await _reject(send, 413, "Request body is too large.")
+            # Compare decimal strings so even a very long declared size needs no integer conversion.
+            size = lengths[0].lstrip(b"0")
+            ceiling = str(limit).encode()
+            if (len(size), size) > (len(ceiling), ceiling):
+                await reject(413, "Request body is too large.")
                 return
 
         received = 0
@@ -68,28 +82,20 @@ class SecurityMiddleware:
                 received += len(message.get("body", b""))
                 if received > limit:
                     exceeded = True
-                    return {"type": "http.disconnect"}  # stop the app reading; we answer 413 below
+                    # The multipart parser closes its open temporary files on this exception.
+                    raise MultiPartException("Request body is too large.")
             return message
 
-        path = scope.get("path", "")
-        extra = list(HEADERS)
-        if not path.startswith(DOC_PATHS):
-            extra.append((b"content-security-policy", CSP.encode()))
-        started = False
-
-        async def send_with_headers(message):
-            nonlocal started
-            if message["type"] == "http.response.start":
-                started = True
-                if exceeded:
-                    message = {**message, "status": 413}
-                message = {**message, "headers": list(message.get("headers", [])) + extra}
-            await send(message)
+        async def send_result(message):
+            if exceeded:
+                if message["type"] == "http.response.start":
+                    await reject(413, "Request body is too large.")
+                return
+            await send_with_headers(message)
 
         try:
-            await self.app(scope, limited_receive, send_with_headers)
-        except Exception:
-            if exceeded and not started:
-                await _reject(send, 413, "Request body is too large.")
-                return
-            raise
+            await self.app(scope, limited_receive, send_result)
+        except MultiPartException:
+            if not exceeded:
+                raise
+            await reject(413, "Request body is too large.")

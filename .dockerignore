@@ -10,3 +10,10 @@ frontend/dist
 backend/battle/.env.local
 backend/scout/weights
 *.pt
+
+# Keep local credentials and player uploads out of the Docker build context.
+**/.env
+**/.env.*
+!**/.env.example
+/data/
+frontend/node_modules/

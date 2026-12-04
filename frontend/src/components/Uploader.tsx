@@ -128,7 +128,7 @@ export function DropZone({ kind, tips }: { kind: Kind; tips: ReactNode }) {
             </div>
             <h2 className="dz-title">{over ? "Drop to upload" : "Drop your screenshot here"}</h2>
             <p className="muted">
-              PNG, JPEG or WebP, up to {formatBytes(limits.max_bytes)}. Any size works; small images are enlarged automatically.
+              PNG, JPEG or WebP, up to {formatBytes(limits.max_bytes)}. Keep the whole base in view and crop extra-wide or tall borders.
             </p>
             <button className="btn btn-primary btn-lg" aria-controls={`file-${kind}`} onClick={() => input.current?.click()}>
               <Upload size={20} /> Choose screenshot

@@ -36,6 +36,29 @@ def _get(pid: str) -> dict:
     return p
 
 
+def _normalized_dimensions(width: int, height: int) -> tuple[int, int]:
+    """Check both the source and the proposed output before allocating pixel buffers."""
+    if width * height > MAX_PIXELS:
+        raise HTTPException(413, "This screenshot has too many pixels to process.")
+    shortest, longest = sorted((width, height))
+    scale = min(max(1.0, MIN_SIDE / shortest), MAX_SIDE / longest)
+    size = (max(1, round(width * scale)), max(1, round(height * scale)))
+    if min(size) < MIN_SIDE:
+        raise HTTPException(422, "Crop the screenshot to the base. Its aspect ratio is too wide or tall.")
+    if size[0] * size[1] > MAX_PIXELS:
+        raise HTTPException(413, "The resized screenshot has too many pixels to process.")
+    return size
+
+
+class _ScreenshotBuffer(io.BytesIO):
+    """Limit encoded PNG output to the same byte budget as a Scout upload."""
+
+    def write(self, chunk: bytes) -> int:
+        if self.tell() + len(chunk) > MAX_BYTES:
+            raise HTTPException(413, "The resized screenshot is too large. Crop the image and try again.")
+        return super().write(chunk)
+
+
 def _inspect(data: bytes, filename: str) -> tuple[dict, str, bytes]:
     if not data:
         raise HTTPException(400, "This file is empty.")
@@ -47,25 +70,22 @@ def _inspect(data: bytes, filename: str) -> tuple[dict, str, bytes]:
         ctype = {"PNG": "image/png", "JPEG": "image/jpeg", "WEBP": "image/webp"}.get(fmt)
         if ctype is None:
             raise HTTPException(415, f"{filename} is not a PNG, JPEG or WebP image.")
-        if img.width * img.height > MAX_PIXELS:
-            raise HTTPException(413, f"{filename} has too many pixels to process.")
+        source_size = (img.width, img.height)
+        size = _normalized_dimensions(*source_size)
         img.load()
         img = ImageOps.exif_transpose(img)
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         raise HTTPException(415, f"{filename} could not be read as a PNG, JPEG or WebP image.") from None
     w, h = img.size
-    scale = 1.0
-    if min(w, h) < MIN_SIDE:
-        scale = MIN_SIDE / min(w, h)  # small screenshots are enlarged to the minimum size
-    elif max(w, h) > MAX_SIDE:
-        scale = MAX_SIDE / max(w, h)  # huge ones are shrunk
-    if scale != 1.0:
+    if img.size != source_size:  # EXIF rotation swapped the axes.
+        size = (size[1], size[0])
+    if size != img.size:
+        w, h = size
         img = img.convert("RGBA" if img.mode in ("RGBA", "LA", "P") else "RGB")
-        w, h = max(1, round(w * scale)), max(1, round(h * scale))
         img = img.resize((w, h), Image.LANCZOS)
-        buf = io.BytesIO()
-        img.save(buf, "PNG")
-        data, ctype = buf.getvalue(), "image/png"
+        with _ScreenshotBuffer() as buf:
+            img.save(buf, "PNG")
+            data, ctype = buf.getvalue(), "image/png"
     sha = hashlib.sha256(data).hexdigest()
     return {
         "filename": filename or "screenshot", "content_type": ctype, "width": w, "height": h,

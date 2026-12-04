@@ -126,7 +126,10 @@ def review(snap: VillageSnapshot, war: WarWindow, schedule: Schedule) -> Review:
             continue
         balance[row["resource"]] -= row["cost"]
         if balance[row["resource"]] < 0:
-            earlier = ", ".join(spent_by[row["resource"]]) or "nothing else"
+            preceding = spent_by[row["resource"]]
+            earlier = ", ".join(job_id[:128] for job_id in preceding[-3:]) or "nothing else"
+            if len(preceding) > 3:
+                earlier += f" and {len(preceding) - 3} other jobs"
             block(j.id, "DOUBLE_SPEND", f"needs {row['cost']:,} {row['resource']} but only "
                                         f"{balance[row['resource']] + row['cost']:,} is left after {earlier}")
         spent_by[row["resource"]].append(j.id)

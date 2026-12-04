@@ -86,6 +86,23 @@ def test_limiter_disabled_with_zero():
     assert all(lim.check("a") == 0 for _ in range(100))
 
 
+def test_full_limiter_preserves_active_quotas_and_reuses_expired_slots(monkeypatch):
+    monkeypatch.setattr(ratelimit, "MAX_TRACKED_CLIENTS", 2)
+    now = [0.0]
+    lim = RateLimiter(2, window_s=10, clock=lambda: now[0])
+    assert lim.check("a") == 0
+    now[0] = 1
+    assert lim.check("b") == 0
+    now[0] = 2
+    assert lim.check("a") == 0
+    assert lim.check("new") == 9  # b is the first client whose last hit will expire
+    assert lim.check("a") == 8
+    now[0] = 11
+    assert lim.check("new") == 0
+    assert lim.check("a") == 0
+    assert lim.check("a") == 1  # a's hit at t=2 was retained
+
+
 def test_plan_route_returns_429_with_retry_after(monkeypatch):
     monkeypatch.setattr(ratelimit, "limiter", RateLimiter(1))
     c = _client(ScriptedLLM({}))
