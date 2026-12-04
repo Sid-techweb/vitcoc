@@ -14,6 +14,7 @@ from .projects.router import router as projects_router
 from .scout import service as scout_service
 from .scout.detector import DetectorUnavailable
 from .contracts import BattleReview, VillageReview
+from .security import SecurityMiddleware
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,6 +30,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="ORION War Room", lifespan=lifespan)
+app.add_middleware(SecurityMiddleware)
 app.include_router(battle_router)
 app.include_router(scout_router)
 app.include_router(village_router)

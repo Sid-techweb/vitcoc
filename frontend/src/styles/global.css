@@ -389,3 +389,23 @@ select:focus-visible,
   font-size: 1.4rem;
   color: var(--gold-hi);
 }
+
+/* Skip link: first tab stop, visible only when focused. */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -64px;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #fff;
+  color: #111;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 8px;
+}
+main:focus {
+  outline: none;
+}
