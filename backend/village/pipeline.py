@@ -15,10 +15,15 @@ def hero_availability(
     a schedule job the player confirmed, or the player marking the hero unavailable. Suggestions don't."""
     confirmed = {j.target: j for j in (schedule.jobs if schedule else [])
                  if j.id in confirmed_job_ids and j.kind == "hero" and j.status == "scheduled"}
+    covered = {m.target for m in (schedule.magic_items if schedule else [])
+               if m.id in confirmed_job_ids and m.effect == "instant-complete"}  # the player says they will use the book
     out = []
     for h in snap.heroes:
         if h.marked_unavailable:
             out.append(HeroAvailability(item=h.item, available_for_war=False, reason="marked unavailable by the player"))
+        elif h.upgrading_until and h.upgrading_until > war.start and h.item in covered:
+            out.append(HeroAvailability(item=h.item, available_for_war=True,
+                                        reason="a confirmed Book finishes the upgrade before the war"))
         elif h.upgrading_until and h.upgrading_until > war.start:
             out.append(HeroAvailability(item=h.item, available_for_war=False,
                                         reason=f"upgrade in progress until {h.upgrading_until.isoformat()}"))

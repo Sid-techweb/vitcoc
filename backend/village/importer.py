@@ -17,6 +17,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 from ..rules import MAX_TH, VERIFIED_TH
 from . import gamedata
 from .schemas import (
+    Ore,
     MAX_BUILDERS, MAX_BUILDING_OBJECTS, MAX_ROSTER_ENTRIES, MIN_BUILDERS,
     Builder, BuildingState, HeroState, LabState, Resources, VillageSnapshot,
 )
@@ -47,6 +48,8 @@ class ImportRequest(BaseModel):
     source: str = Field(default="export", pattern="^(export|sample)$")
     army_focus: list[str] = Field(default_factory=list, max_length=MAX_ROSTER_ENTRIES)
     builders: int | None = Field(default=None, ge=MIN_BUILDERS, le=MAX_BUILDERS, description="override the Builder's Hut count")
+    ore: Ore | None = Field(default=None, description="shiny/glowy/starry ore from the Blacksmith screen; the export has none")
+    magic_items: dict[str, int] = Field(default_factory=dict, max_length=64, description="magic item id -> count in the player's inventory")
 
 
 class ImportResult(BaseModel):
@@ -177,6 +180,18 @@ def from_export(req: ImportRequest) -> ImportResult:
                     if timer:
                         busy_builder_jobs.append((taken_at + timedelta(seconds=timer), inst))
 
+    equipment: dict[str, int] = {}
+    by_eq = {e["data_id"]: k for k, e in gamedata.equipment_data()["equipment"].items() if e.get("data_id")}
+    for e in ex.get("equipment", []) or []:
+        key = by_eq.get(e.get("data")) if isinstance(e, dict) else None
+        lvl = e.get("lvl") if isinstance(e, dict) else None
+        if key is None or not isinstance(lvl, int) or isinstance(lvl, bool) or not 1 <= lvl <= MAX_LEVEL:
+            unmapped.append({"section": "equipment", "data": e.get("data") if isinstance(e, dict) else None, "lvl": lvl})
+        else:
+            equipment[key] = lvl
+    bad_magic = [k for k in req.magic_items if gamedata.magic_item(k) is None or req.magic_items[k] < 0]
+    if bad_magic:
+        raise ValueError("unknown magic item id(s): " + ", ".join(sorted(bad_magic)[:5]))
     if town_hall is None:
         raise ValueError("export has no Town Hall entry (data 1000001)")
     if town_hall > MAX_TH:
@@ -215,6 +230,10 @@ def from_export(req: ImportRequest) -> ImportResult:
         research=research,
         heroes=heroes,
         army_focus=req.army_focus,
-        manual_fields=["resources"] + (["builders"] if req.builders else []),
+        magic_items={k: v for k, v in req.magic_items.items() if v > 0},
+        ore=req.ore,
+        equipment=equipment,
+        manual_fields=["resources"] + (["builders"] if req.builders else []) + (["ore"] if req.ore else [])
+        + (["magic_items"] if req.magic_items else []),
     )
     return ImportResult(snapshot=snap, unmapped=unmapped, notes=notes)

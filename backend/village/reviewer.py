@@ -19,6 +19,8 @@ CHECKS = [
     "target not already upgrading or upgraded twice",
     "resource ledger from the snapshot balance (no income): no double spending",
     "hero upgrades do not overlap the war window",
+    "equipment: owned, Blacksmith level and cap, ore cost recomputed, ore ledger from the entered balance",
+    "magic items: held in the player's inventory, right target, used before the war starts",
 ]
 
 
@@ -41,6 +43,77 @@ def current_level(snap: VillageSnapshot, target: str, item_id: str) -> int | Non
     if target == item_id and item_id in snap.research:
         return snap.research[item_id]
     return None
+
+
+def _review_equipment(snap, schedule, block, warn) -> None:
+    bal = None if snap.ore is None else {"shiny": snap.ore.shiny, "glowy": snap.ore.glowy, "starry": snap.ore.starry}
+    seen: set[str] = set()
+    for u in schedule.equipment:
+        owned = snap.equipment.get(u.equipment)
+        if owned is None:
+            block(u.id, "EQUIPMENT_NOT_OWNED", f"{u.equipment} is not in the player's equipment")
+            continue
+        if u.equipment in seen:
+            block(u.id, "DUPLICATE_EQUIPMENT", f"{u.equipment} is upgraded twice")
+        seen.add(u.equipment)
+        if u.from_level != owned or u.to_level != owned + 1:
+            block(u.id, "EQUIPMENT_LEVEL_SEQUENCE", f"{u.equipment} is level {owned}; next is {owned + 1}, not "
+                                                    f"{u.from_level}->{u.to_level}")
+            continue
+        if (err := gamedata.equipment_error(u.equipment, u.to_level, snap)) is not None:
+            block(u.id, "EQUIPMENT_PREREQUISITE", err)
+            continue
+        cost = gamedata.ore_cost(u.equipment, u.to_level)
+        if (u.shiny, u.glowy, u.starry) != (cost["shiny"], cost["glowy"], cost["starry"]):
+            block(u.id, "ORE_COST_MISMATCH", f"game data says {cost}, schedule says "
+                                             f"{ {'shiny': u.shiny, 'glowy': u.glowy, 'starry': u.starry} }")
+        if (over := gamedata.ore_over_capacity(snap, cost)) is not None:
+            block(u.id, "ORE_EXCEEDS_CAPACITY", over)
+        if bal is None:
+            block(u.id, "ORE_UNKNOWN", "no ore balance was entered, so this upgrade cannot be paid for")
+            continue
+        for k, v in cost.items():
+            bal[k] -= v
+        if any(v < 0 for v in bal.values()):
+            block(u.id, "DOUBLE_SPEND_ORE", f"{u.name} needs ore the entered balance no longer has "
+                                            f"({', '.join(f'{k} {v:,}' for k, v in bal.items() if v < 0)} short)")
+            for k, v in cost.items():
+                bal[k] += v  # report each shortfall once
+    if bal is not None and schedule.equipment and schedule.ore_remaining is not None:
+        rep = {"shiny": schedule.ore_remaining.shiny, "glowy": schedule.ore_remaining.glowy,
+               "starry": schedule.ore_remaining.starry}
+        if all(v >= 0 for v in bal.values()) and rep != bal:
+            warn("schedule", "ORE_LEDGER_MISMATCH", f"schedule reports {rep} ore left; recomputed {bal}")
+
+
+def _review_magic(snap, war, schedule, block, warn) -> None:
+    used: dict[str, int] = {}
+    heroes = {h.item: h for h in snap.heroes}
+    for m in schedule.magic_items:
+        data = gamedata.magic_item(m.item)
+        if data is None:
+            block(m.id, "UNKNOWN_MAGIC_ITEM", f"'{m.item}' is not in the pinned magic item data")
+            continue
+        used[m.item] = used.get(m.item, 0) + 1
+        if used[m.item] > snap.magic_items.get(m.item, 0):
+            block(m.id, "MAGIC_ITEM_NOT_OWNED", f"{data['name']}: the schedule uses {used[m.item]} but the inventory "
+                                                f"holds {snap.magic_items.get(m.item, 0)}")
+        h = heroes.get(m.target)
+        if h is None or data.get("effect", {}).get("appliesTo") not in ("heroes-and-pets", "any"):
+            block(m.id, "MAGIC_ITEM_TARGET", f"{data['name']} cannot be used on {m.target}")
+            continue
+        if m.use_by < snap.taken_at or m.use_by >= war.start:
+            block(m.id, "MAGIC_ITEM_TIMING", f"{data['name']} must be used after the snapshot and before the war starts "
+                                             f"({war.start.isoformat()})")
+        kind = data["effect"].get("type")
+        if kind == "instant-complete" and not (h.upgrading_until and h.upgrading_until > snap.taken_at):
+            block(m.id, "MAGIC_ITEM_NOTHING_TO_FINISH", f"{m.target} has no upgrade running for the {data['name']} to finish")
+        if kind == "instant-upgrade" and (err := gamedata.requirement_error(m.target, h.level + 1, snap)):
+            block(m.id, "MAGIC_ITEM_PREREQUISITE", err)
+    for k, n in snap.magic_items.items():
+        d = gamedata.magic_item(k)
+        if d and d.get("max_capacity") and n > d["max_capacity"]:
+            warn("snapshot", "MAGIC_ITEM_OVER_CAP", f"{d['name']}: {n} is more than the game lets you hold ({d['max_capacity']})")
 
 
 def review(snap: VillageSnapshot, war: WarWindow, schedule: Schedule) -> Review:
@@ -163,6 +236,9 @@ def review(snap: VillageSnapshot, war: WarWindow, schedule: Schedule) -> Review:
     if war.start <= snap.taken_at:
         warn("war", "WAR_ALREADY_STARTED", f"the war window starts at {war.start.isoformat()}, before the "
                                            f"snapshot ({snap.taken_at.isoformat()}); hero checks may be meaningless")
+
+    _review_equipment(snap, schedule, block, warn)
+    _review_magic(snap, war, schedule, block, warn)
 
     status = "rejected" if any(i.severity == "blocking" for i in issues) else "approved"
     return Review(status=status, issues=issues, checks=CHECKS)

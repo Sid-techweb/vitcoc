@@ -15,7 +15,40 @@ export type Job = {
   reason: string;
   preview: boolean;
 };
-export type Schedule = { created_at: string; jobs: Job[]; remaining: Resources; assumptions: string[] };
+export type Ore = { shiny: number; glowy: number; starry: number };
+export type EquipmentUpgrade = { id: string; equipment: string; name: string; hero: string | null; from_level: number; to_level: number; shiny: number; glowy: number; starry: number; reason: string };
+export type MagicItemUse = { id: string; item: string; name: string; target: string; use_by: string; effect: string; reason: string };
+export type Schedule = {
+  created_at: string; jobs: Job[]; remaining: Resources; assumptions: string[];
+  equipment?: EquipmentUpgrade[]; ore_remaining?: Ore | null; magic_items?: MagicItemUse[];
+};
+
+/** The magic items the planner can use, with the label shown next to the count box. Everything else is ignored, not guessed. */
+export const MAGIC_ITEMS = [
+  ["book-of-heroes", "Book of Heroes"],
+  ["book-of-everything", "Book of Everything"],
+  ["hammer-of-heroes", "Hammer of Heroes"],
+] as const;
+
+/** Blank ore boxes mean "not entered" (no equipment is planned); if any is typed, all three must be whole numbers. */
+export function parseOre(raw: { shiny: string; glowy: string; starry: string }): { ok: true; value: Ore | null } | { ok: false; error: string } {
+  const vals = [raw.shiny, raw.glowy, raw.starry].map((v) => v.trim().replace(/[,\s_]/g, ""));
+  if (vals.every((v) => v === "")) return { ok: true, value: null };
+  if (vals.some((v) => !/^\d{1,8}$/.test(v))) return { ok: false, error: "Enter shiny, glowy and starry ore as whole numbers (0 if none), or leave all three blank." };
+  return { ok: true, value: { shiny: Number(vals[0]), glowy: Number(vals[1]), starry: Number(vals[2]) } };
+}
+
+/** Counts of the magic items the player really holds; blank or 0 means none. */
+export function parseMagic(raw: Record<string, string>): { ok: true; value: Record<string, number> } | { ok: false; error: string } {
+  const out: Record<string, number> = {};
+  for (const [id, text] of Object.entries(raw)) {
+    const t = text.trim();
+    if (t === "" || t === "0") continue;
+    if (!/^\d{1,3}$/.test(t)) return { ok: false, error: "Magic item counts must be whole numbers." };
+    out[id] = Number(t);
+  }
+  return { ok: true, value: out };
+}
 export type Issue = { job_id: string; code: string; reason: string; severity: "blocking" | "warning" };
 export type Review = { status: "approved" | "rejected"; issues: Issue[]; checks: string[] };
 export type Hero = { item: string; available_for_war: boolean; reason: string };
@@ -135,8 +168,15 @@ export function describeError(data: unknown, status: number): string {
 
 export const getSample = (signal?: AbortSignal) => send<Sample>("/api/village/sample", undefined, signal);
 
-export const importVillage = (exportJson: unknown, resources: Resources, source: "export" | "sample") =>
-  send<ImportResult>("/api/village/import", { export: exportJson, resources, source });
+export const importVillage = (
+  exportJson: unknown, resources: Resources, source: "export" | "sample",
+  extra: { ore?: Ore | null; magic_items?: Record<string, number> } = {},
+) =>
+  send<ImportResult>("/api/village/import", {
+    export: exportJson, resources, source,
+    ...(extra.ore ? { ore: extra.ore } : {}),
+    ...(extra.magic_items && Object.keys(extra.magic_items).length ? { magic_items: extra.magic_items } : {}),
+  });
 
 export const planVillage = (snapshot: unknown, war: War, previous?: Schedule | null) =>
   send<PlanResult>("/api/village/plan", { snapshot, war, ...(previous ? { previous } : {}) });

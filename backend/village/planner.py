@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from collections.abc import Iterable
 
-from . import gamedata
+from . import extras, gamedata
 from .schemas import Job, Resources, Schedule, VillageSnapshot, WarWindow
 
 KEY_DEFENSES = {"inferno-tower", "x-bow", "eagle-artillery", "air-defense", "scattershot"}
@@ -143,11 +143,16 @@ def plan(
         workers.append((finish, name, wtype))
 
     jobs.sort(key=lambda j: (j.status != "scheduled", j.start or horizon_end, j.id))
+    eq, ore_left, eq_notes = extras.plan_equipment(snap)
+    magic, magic_notes = extras.plan_magic(snap, war)
     return Schedule(
         created_at=now,
         jobs=jobs,
         remaining=Resources(gold=balance["Gold"], elixir=balance["Elixir"], dark_elixir=balance["Dark Elixir"]),
-        assumptions=[
+        equipment=eq,
+        ore_remaining=ore_left,
+        magic_items=magic,
+        assumptions=eq_notes + magic_notes + [
             "No future income: every job is paid from the snapshot balance.",
             "Laboratory and Hero Hall upgrades are left to the player.",
             "Upgrades that cost more than your storages can hold are skipped.",

@@ -1,0 +1,268 @@
+{
+ "commit": "7afaa0375e5865c04021836a3a4192ffcfea092d",
+ "items": {
+  "book-of-building": {
+   "effect": {
+    "appliesTo": "buildings",
+    "type": "instant-complete"
+   },
+   "max_capacity": 1,
+   "name": "Book of Building",
+   "type": "book"
+  },
+  "book-of-everything": {
+   "effect": {
+    "appliesTo": "any",
+    "type": "instant-complete"
+   },
+   "max_capacity": 1,
+   "name": "Book of Everything",
+   "type": "book"
+  },
+  "book-of-fighting": {
+   "effect": {
+    "appliesTo": "troops",
+    "type": "instant-complete"
+   },
+   "max_capacity": 1,
+   "name": "Book of Fighting",
+   "type": "book"
+  },
+  "book-of-heroes": {
+   "effect": {
+    "appliesTo": "heroes-and-pets",
+    "type": "instant-complete"
+   },
+   "max_capacity": 1,
+   "name": "Book of Heroes",
+   "type": "book"
+  },
+  "book-of-spells": {
+   "effect": {
+    "appliesTo": "spells",
+    "type": "instant-complete"
+   },
+   "max_capacity": 1,
+   "name": "Book of Spells",
+   "type": "book"
+  },
+  "builder-bite": {
+   "effect": {
+    "appliesTo": "builders",
+    "durationHours": 1,
+    "multiplier": 2,
+    "type": "time-reduction"
+   },
+   "max_capacity": null,
+   "name": "Builder Bite",
+   "type": "snack"
+  },
+  "builder-potion": {
+   "effect": {
+    "appliesTo": "builders",
+    "durationHours": 1,
+    "multiplier": 10,
+    "type": "time-reduction"
+   },
+   "max_capacity": 5,
+   "name": "Builder Potion",
+   "type": "potion"
+  },
+  "builder-star-jar": {
+   "effect": {
+    "appliesTo": "builder-base-star-bonus",
+    "type": "star-bonus-reset"
+   },
+   "max_capacity": 5,
+   "name": "Builder Star Jar",
+   "type": "utility"
+  },
+  "clan-castle-cake": {
+   "effect": {
+    "appliesTo": "clan-castle-reinforcements",
+    "durationHours": 12,
+    "type": "clan-castle"
+   },
+   "max_capacity": null,
+   "name": "Clan Castle Cake",
+   "type": "snack"
+  },
+  "clock-tower-potion": {
+   "effect": {
+    "durationMinutes": 30,
+    "type": "clock-tower-boost"
+   },
+   "max_capacity": 5,
+   "name": "Clock Tower Potion",
+   "type": "potion"
+  },
+  "hammer-of-building": {
+   "effect": {
+    "appliesTo": "buildings",
+    "type": "instant-upgrade"
+   },
+   "max_capacity": 1,
+   "name": "Hammer of Building",
+   "type": "hammer"
+  },
+  "hammer-of-fighting": {
+   "effect": {
+    "appliesTo": "troops",
+    "type": "instant-upgrade"
+   },
+   "max_capacity": 1,
+   "name": "Hammer of Fighting",
+   "type": "hammer"
+  },
+  "hammer-of-heroes": {
+   "effect": {
+    "appliesTo": "heroes-and-pets",
+    "type": "instant-upgrade"
+   },
+   "max_capacity": 1,
+   "name": "Hammer of Heroes",
+   "type": "hammer"
+  },
+  "hammer-of-spells": {
+   "effect": {
+    "appliesTo": "spells",
+    "type": "instant-upgrade"
+   },
+   "max_capacity": 1,
+   "name": "Hammer of Spells",
+   "type": "hammer"
+  },
+  "hero-potion": {
+   "effect": {
+    "appliesTo": [
+     "heroes",
+     "pets"
+    ],
+    "boostTo": "max-town-hall-level",
+    "durationHours": 1,
+    "type": "unit-level-boost"
+   },
+   "max_capacity": 5,
+   "name": "Hero Potion",
+   "type": "potion"
+  },
+  "mighty-morsel": {
+   "effect": {
+    "appliesTo": [
+     "heroes",
+     "pets",
+     "equipment"
+    ],
+    "battles": 3,
+    "boostTo": "max-town-hall-level",
+    "type": "combat-boost"
+   },
+   "max_capacity": null,
+   "name": "Mighty Morsel",
+   "type": "snack"
+  },
+  "pet-potion": {
+   "effect": {
+    "appliesTo": "pets",
+    "durationHours": 1,
+    "multiplier": 24,
+    "type": "time-reduction"
+   },
+   "max_capacity": 5,
+   "name": "Pet Potion",
+   "type": "potion"
+  },
+  "power-pancakes": {
+   "effect": {
+    "appliesTo": [
+     "troops",
+     "spells",
+     "siege-machines"
+    ],
+    "battles": 3,
+    "boostTo": "max-town-hall-level",
+    "type": "combat-boost"
+   },
+   "max_capacity": null,
+   "name": "Power Pancakes",
+   "type": "snack"
+  },
+  "power-potion": {
+   "effect": {
+    "appliesTo": [
+     "troops",
+     "spells",
+     "siege-machines"
+    ],
+    "boostTo": "max-town-hall-level",
+    "durationHours": 1,
+    "type": "unit-level-boost"
+   },
+   "max_capacity": 5,
+   "name": "Power Potion",
+   "type": "potion"
+  },
+  "research-potion": {
+   "effect": {
+    "appliesTo": "research",
+    "durationHours": 1,
+    "multiplier": 24,
+    "type": "time-reduction"
+   },
+   "max_capacity": 5,
+   "name": "Research Potion",
+   "type": "potion"
+  },
+  "resource-potion": {
+   "effect": {
+    "durationDays": 1,
+    "multiplier": 2,
+    "type": "resource-collector-boost"
+   },
+   "max_capacity": 5,
+   "name": "Resource Potion",
+   "type": "potion"
+  },
+  "shovel-of-obstacles": {
+   "effect": {
+    "targets": "single-obstacle",
+    "type": "obstacle-move"
+   },
+   "max_capacity": 5,
+   "name": "Shovel of Obstacles",
+   "type": "utility"
+  },
+  "study-soup": {
+   "effect": {
+    "appliesTo": "research",
+    "durationHours": 1,
+    "multiplier": 4,
+    "type": "time-reduction"
+   },
+   "max_capacity": null,
+   "name": "Study Soup",
+   "type": "snack"
+  },
+  "super-potion": {
+   "effect": {
+    "durationDays": 3,
+    "type": "super-troop"
+   },
+   "max_capacity": 5,
+   "name": "Super Potion",
+   "type": "potion"
+  },
+  "wall-ring": {
+   "effect": {
+    "builderBaseGoldEquivalent": 500000,
+    "homeVillageGoldEquivalent": 1000000,
+    "type": "wall-upgrade"
+   },
+   "max_capacity": 25,
+   "name": "Wall Ring",
+   "type": "utility"
+  }
+ },
+ "licence": "MIT",
+ "source": "chiefpansancolt/clash-of-clans-data"
+}

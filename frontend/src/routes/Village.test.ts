@@ -182,4 +182,32 @@ describe("Village Planner screen", () => {
     expect(dateInputs()[0].value).toBe("2026-12-08T10:00");
     expect(input("vp-bal-input-gold").value).toBe("7");
   });
+
+  it("sends the ore balance and the magic items the player holds with the import, and nothing the player left blank", async () => {
+    await mount();
+    await flush();
+    await type(host.querySelector("textarea")!, JSON.stringify({ buildings: [] }));
+    for (const k of ["gold", "elixir", "dark_elixir"]) await type(input(`vp-bal-input-${k}`), "1");
+    await type(input("vp-ore-shiny"), "1,500");
+    await type(input("vp-ore-glowy"), "80");
+    await type(input("vp-ore-starry"), "0");
+    await type(input("vp-magic-book-of-heroes"), "1");
+    await type(input("vp-magic-hammer-of-heroes"), "0");
+    await act(async () => button("Import village").click());
+    await flush();
+    const sent = calls.find((c) => c.path === "/api/village/import")!.body as Record<string, unknown>;
+    expect(sent.ore).toEqual({ shiny: 1500, glowy: 80, starry: 0 });
+    expect(sent.magic_items).toEqual({ "book-of-heroes": 1 });
+  });
+
+  it("refuses a half-typed ore balance without calling the server", async () => {
+    await mount();
+    await flush();
+    await type(host.querySelector("textarea")!, JSON.stringify({ buildings: [] }));
+    for (const k of ["gold", "elixir", "dark_elixir"]) await type(input(`vp-bal-input-${k}`), "1");
+    await type(input("vp-ore-shiny"), "10");
+    await act(async () => button("Import village").click());
+    expect(calls.some((c) => c.path === "/api/village/import")).toBe(false);
+    expect(host.textContent).toContain("shiny, glowy and starry ore");
+  });
 });

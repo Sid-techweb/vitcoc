@@ -43,6 +43,14 @@ class HeroState(Strict):
     marked_unavailable: bool = False  # the player says this hero cannot be used
 
 
+class Ore(Strict):
+    """Hero equipment ore the player holds (Blacksmith upgrades are paid in ore, not Gold or Elixir)."""
+
+    shiny: int = Field(ge=0, le=10_000_000)
+    glowy: int = Field(ge=0, le=10_000_000)
+    starry: int = Field(ge=0, le=10_000_000)
+
+
 class Builder(Strict):
     id: str = Field(description="e.g. 'Builder 1'")
     busy_until: AwareDatetime | None = None
@@ -82,6 +90,8 @@ class VillageSnapshot(Strict):
     heroes: list[HeroState] = Field(default_factory=list, max_length=MAX_ROSTER_ENTRIES)
     army_focus: list[str] = Field(default_factory=list, max_length=MAX_ROSTER_ENTRIES, description="unit/spell ids the player attacks with")
     magic_items: dict[str, int] = Field(default_factory=dict, max_length=64, description="magic item id -> how many the player holds")
+    ore: Ore | None = Field(default=None, description="ore balances the player entered; None = unknown, so no equipment is planned")
+    equipment: dict[str, int] = Field(default_factory=dict, max_length=MAX_ROSTER_ENTRIES, description="equipment id -> level the player owns")
     manual_fields: list[str] = Field(default_factory=list, description="fields the player typed in by hand")
 
     @model_validator(mode="after")
@@ -124,11 +134,41 @@ class Job(Strict):
         return self
 
 
+class EquipmentUpgrade(Strict):
+    """An instant Blacksmith upgrade, paid in ore. It uses no builder and never takes a hero out of the war."""
+
+    id: str
+    equipment: str
+    name: str
+    hero: str | None = None
+    from_level: int = Field(ge=1)
+    to_level: int = Field(ge=2)
+    shiny: int = Field(ge=0)
+    glowy: int = Field(ge=0)
+    starry: int = Field(ge=0)
+    reason: str
+
+
+class MagicItemUse(Strict):
+    """A suggestion to spend a magic item the player really holds. Only the player can do it in the game."""
+
+    id: str
+    item: str
+    name: str
+    target: str = Field(description="hero id the item is used on")
+    use_by: AwareDatetime
+    effect: str
+    reason: str
+
+
 class Schedule(Strict):
     created_at: AwareDatetime
     jobs: list[Job] = Field(max_length=MAX_SCHEDULE_JOBS)
     remaining: Resources = Field(description="balance left after every scheduled job (no income assumed)")
     assumptions: list[str] = Field(default_factory=list)
+    equipment: list[EquipmentUpgrade] = Field(default_factory=list, max_length=64)
+    ore_remaining: Ore | None = None
+    magic_items: list[MagicItemUse] = Field(default_factory=list, max_length=16)
 
 
 class Issue(Strict):

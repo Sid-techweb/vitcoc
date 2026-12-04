@@ -3,7 +3,7 @@ import { Header } from "../components/Shell";
 import { lastProjectId } from "../lib/project";
 import { ScreenHead } from "../components/Workflow";
 import {
-  clearSaved, syncHeroesToAttack, fromLocalInput, getSample, importVillage, loadSaved, parseBalances, saveVillage, planVillage, timeZoneLabel, toLocalInput, warWindowError, when,
+  clearSaved, syncHeroesToAttack, MAGIC_ITEMS, parseMagic, parseOre, fromLocalInput, getSample, importVillage, loadSaved, parseBalances, saveVillage, planVillage, timeZoneLabel, toLocalInput, warWindowError, when,
   type ImportResult, type Issue, type PlanResult, type Review, type Sample, type Schedule, type Snapshot, type War,
 } from "../lib/village";
 import "./village.css";
@@ -51,6 +51,34 @@ function Jobs({ schedule }: { schedule: Schedule }) {
           </p>
         </article>
       ))}
+      {(schedule.equipment?.length ?? 0) > 0 && (
+        <section aria-label="Equipment upgrades">
+          <h3>Equipment upgrades (paid in ore, instant, no builder)</h3>
+          {schedule.equipment!.map((u) => (
+            <article key={u.id} className="vp-card" data-testid="equipment-upgrade">
+              <small className="muted">Blacksmith · Suggestion only</small>
+              <h3>{u.name}</h3>
+              <p>{u.reason}</p>
+              <p className="num">{fmt(u.shiny)} shiny · {fmt(u.glowy)} glowy · {fmt(u.starry)} starry ore</p>
+            </article>
+          ))}
+          {schedule.ore_remaining && (
+            <p className="muted">Ore left: {fmt(schedule.ore_remaining.shiny)} shiny · {fmt(schedule.ore_remaining.glowy)} glowy · {fmt(schedule.ore_remaining.starry)} starry</p>
+          )}
+        </section>
+      )}
+      {(schedule.magic_items?.length ?? 0) > 0 && (
+        <section aria-label="Magic items">
+          <h3>Magic items from your inventory</h3>
+          {schedule.magic_items!.map((m) => (
+            <article key={m.id} className="vp-card" data-testid="magic-item-use">
+              <small className="muted">Use before {when(m.use_by)} · You do this in the game</small>
+              <h3>{m.name} on {m.target}</h3>
+              <p>{m.reason}</p>
+            </article>
+          ))}
+        </section>
+      )}
       <p className="muted">
         Left after every job (no future income assumed): {fmt(schedule.remaining.gold)} Gold Â· {fmt(schedule.remaining.elixir)} Elixir Â·{" "}
         {fmt(schedule.remaining.dark_elixir)} Dark Elixir
@@ -67,6 +95,8 @@ export default function Village() {
 
   const [exportText, setExportText] = useState("");
   const [exportIsSample, setExportIsSample] = useState(false);
+  const [oreText, setOreText] = useState({ shiny: "", glowy: "", starry: "" });
+  const [magicText, setMagicText] = useState<Record<string, string>>({});
   const [balances, setBalances] = useState<RawBalances>(() => {
     const r = saved?.snapshot.resources;
     return r ? { gold: String(r.gold), elixir: String(r.elixir), dark_elixir: String(r.dark_elixir) } : BLANK;
@@ -195,6 +225,12 @@ export default function Village() {
       setImportError("That is not valid JSON. Paste the full Data Export from the game.");
       return;
     }
+    const ore = parseOre(oreText);
+    const magic = parseMagic(magicText);
+    if (!ore.ok || !magic.ok) {
+      setImportError(!ore.ok ? ore.error : (magic as { error: string }).error);
+      return;
+    }
     const parsed = parseBalances(balances);
     if (!parsed.ok) {
       setBalanceErrors(parsed.errors);
@@ -206,7 +242,7 @@ export default function Village() {
     setBalanceErrors({});
     setImporting(true);
     try {
-      const out = await importVillage(exportJson, parsed.value, exportIsSample ? "sample" : "export");
+      const out = await importVillage(exportJson, parsed.value, exportIsSample ? "sample" : "export", { ore: ore.value, magic_items: magic.value });
       resetResults();
       setSnapshot(out.snapshot);
       setImported({ notes: out.notes, unmapped: out.unmapped });
@@ -337,6 +373,25 @@ export default function Village() {
                     )}
                   </label>
                 ))}
+                <fieldset className="vp-wide" aria-label="Blacksmith ore and magic items">
+                  <legend>Blacksmith ore and magic items (optional)</legend>
+                  <p className="muted">
+                    Equipment upgrades are paid in ore and need your real balance. Leave the ore blank and none are planned. Magic items are
+                    only suggested if you list them here.
+                  </p>
+                  {(["shiny", "glowy", "starry"] as const).map((k) => (
+                    <label className="field" key={k}>
+                      {k[0].toUpperCase() + k.slice(1)} ore
+                      <input id={`vp-ore-${k}`} inputMode="numeric" autoComplete="off" value={oreText[k]} onChange={(e) => setOreText({ ...oreText, [k]: e.target.value })} />
+                    </label>
+                  ))}
+                  {MAGIC_ITEMS.map(([id, label]) => (
+                    <label className="field" key={id}>
+                      {label} (how many you hold)
+                      <input id={`vp-magic-${id}`} inputMode="numeric" autoComplete="off" value={magicText[id] ?? ""} onChange={(e) => setMagicText({ ...magicText, [id]: e.target.value })} />
+                    </label>
+                  ))}
+                </fieldset>
                 <div className="vp-actions vp-wide">
                   <button type="button" className="btn" disabled={!sample} onClick={loadSampleExport}>
                     Load the sample export

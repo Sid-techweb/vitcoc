@@ -33,3 +33,17 @@ describe("shared Town Hall rules", () => {
     ])).toEqual({ "archer-queen": "upgrading" });
   });
 });
+
+import { parseMagic, parseOre } from "./village";
+describe("ore and magic item entry", () => {
+  it("blank ore means not entered; partial or non-numeric ore is refused", () => {
+    expect(parseOre({ shiny: "", glowy: "", starry: "" })).toEqual({ ok: true, value: null });
+    expect(parseOre({ shiny: "1,200", glowy: "50", starry: "0" })).toEqual({ ok: true, value: { shiny: 1200, glowy: 50, starry: 0 } });
+    expect(parseOre({ shiny: "10", glowy: "", starry: "" }).ok).toBe(false);
+    expect(parseOre({ shiny: "x", glowy: "1", starry: "1" }).ok).toBe(false);
+  });
+  it("keeps only the items the player says they hold", () => {
+    expect(parseMagic({ "book-of-heroes": "1", "hammer-of-heroes": "0", "book-of-everything": "" })).toEqual({ ok: true, value: { "book-of-heroes": 1 } });
+    expect(parseMagic({ "book-of-heroes": "-1" }).ok).toBe(false);
+  });
+});

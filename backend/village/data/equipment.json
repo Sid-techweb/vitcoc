@@ -1,0 +1,7088 @@
+{
+ "blacksmith": {
+  "1": {
+   "max_level": {
+    "common": 9,
+    "epic": 12
+   },
+   "ore_capacity": {
+    "glowyOre": 1000,
+    "shinyOre": 10000,
+    "starryOre": 200
+   },
+   "town_hall": 8
+  },
+  "10": {
+   "max_level": {
+    "common": 18,
+    "epic": 27
+   },
+   "ore_capacity": {
+    "glowyOre": 5000,
+    "shinyOre": 50000,
+    "starryOre": 1000
+   },
+   "town_hall": 17
+  },
+  "2": {
+   "max_level": {
+    "common": 9,
+    "epic": 12
+   },
+   "ore_capacity": {
+    "glowyOre": 1500,
+    "shinyOre": 15000,
+    "starryOre": 300
+   },
+   "town_hall": 9
+  },
+  "3": {
+   "max_level": {
+    "common": 12,
+    "epic": 15
+   },
+   "ore_capacity": {
+    "glowyOre": 2000,
+    "shinyOre": 20000,
+    "starryOre": 400
+   },
+   "town_hall": 10
+  },
+  "4": {
+   "max_level": {
+    "common": 12,
+    "epic": 15
+   },
+   "ore_capacity": {
+    "glowyOre": 2500,
+    "shinyOre": 25000,
+    "starryOre": 500
+   },
+   "town_hall": 11
+  },
+  "5": {
+   "max_level": {
+    "common": 15,
+    "epic": 18
+   },
+   "ore_capacity": {
+    "glowyOre": 3000,
+    "shinyOre": 30000,
+    "starryOre": 600
+   },
+   "town_hall": 12
+  },
+  "6": {
+   "max_level": {
+    "common": 15,
+    "epic": 18
+   },
+   "ore_capacity": {
+    "glowyOre": 3500,
+    "shinyOre": 35000,
+    "starryOre": 700
+   },
+   "town_hall": 13
+  },
+  "7": {
+   "max_level": {
+    "common": 18,
+    "epic": 21
+   },
+   "ore_capacity": {
+    "glowyOre": 4000,
+    "shinyOre": 40000,
+    "starryOre": 800
+   },
+   "town_hall": 14
+  },
+  "8": {
+   "max_level": {
+    "common": 18,
+    "epic": 24
+   },
+   "ore_capacity": {
+    "glowyOre": 4500,
+    "shinyOre": 45000,
+    "starryOre": 900
+   },
+   "town_hall": 15
+  },
+  "9": {
+   "max_level": {
+    "common": 18,
+    "epic": 27
+   },
+   "ore_capacity": {
+    "glowyOre": 5000,
+    "shinyOre": 50000,
+    "starryOre": 1000
+   },
+   "town_hall": 16
+  }
+ },
+ "commit": "7afaa0375e5865c04021836a3a4192ffcfea092d",
+ "equipment": {
+  "action-figure": {
+   "data_id": 90000048,
+   "hero": "archer-queen",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Action Figure",
+   "rarity": "Epic"
+  },
+  "archer-puppet": {
+   "data_id": 90000002,
+   "hero": "archer-queen",
+   "levels": [
+    {
+     "blacksmith": 0,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Archer Puppet",
+   "rarity": "Common"
+  },
+  "barbarian-puppet": {
+   "data_id": 90000000,
+   "hero": "barbarian-king",
+   "levels": [
+    {
+     "blacksmith": 0,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Barbarian Puppet",
+   "rarity": "Common"
+  },
+  "dark-crown": {
+   "data_id": 90000035,
+   "hero": "minion-prince",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Dark Crown",
+   "rarity": "Epic"
+  },
+  "dark-orb": {
+   "data_id": 90000043,
+   "hero": "minion-prince",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Dark Orb",
+   "rarity": "Common"
+  },
+  "earthquake-boots": {
+   "data_id": 90000008,
+   "hero": "barbarian-king",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Earthquake Boots",
+   "rarity": "Common"
+  },
+  "electro-boots": {
+   "data_id": 90000040,
+   "hero": "royal-champion",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Electro Boots",
+   "rarity": "Epic"
+  },
+  "electro-fangs": {
+   "data_id": 90000016,
+   "hero": "dragon-duke",
+   "levels": [
+    {
+     "blacksmith": 10,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 10,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Electro Fangs",
+   "rarity": "Common"
+  },
+  "eternal-tome": {
+   "data_id": 90000004,
+   "hero": "grand-warden",
+   "levels": [
+    {
+     "blacksmith": 0,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Eternal Tome",
+   "rarity": "Common"
+  },
+  "fire-heart": {
+   "data_id": 90000052,
+   "hero": "dragon-duke",
+   "levels": [
+    {
+     "blacksmith": 0,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Fire Heart",
+   "rarity": "Common"
+  },
+  "fireball": {
+   "data_id": 90000022,
+   "hero": "grand-warden",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Fireball",
+   "rarity": "Epic"
+  },
+  "flame-blower": {
+   "data_id": 90000057,
+   "hero": "dragon-duke",
+   "levels": [
+    {
+     "blacksmith": 0,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Flame Blower",
+   "rarity": "Common"
+  },
+  "frost-flake": {
+   "data_id": 90000050,
+   "hero": "royal-champion",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Frost Flake",
+   "rarity": "Epic"
+  },
+  "frozen-arrow": {
+   "data_id": 90000015,
+   "hero": "archer-queen",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Frozen Arrow",
+   "rarity": "Epic"
+  },
+  "giant-arrow": {
+   "data_id": 90000017,
+   "hero": "archer-queen",
+   "levels": [
+    {
+     "blacksmith": 2,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 2,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 2,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 2,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 2,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 2,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 2,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 2,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 2,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Giant Arrow",
+   "rarity": "Common"
+  },
+  "giant-gauntlet": {
+   "data_id": 90000010,
+   "hero": "barbarian-king",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Giant Gauntlet",
+   "rarity": "Epic"
+  },
+  "haste-vial": {
+   "data_id": 90000012,
+   "hero": "royal-champion",
+   "levels": [
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Haste Vial",
+   "rarity": "Common"
+  },
+  "healer-puppet": {
+   "data_id": 90000020,
+   "hero": "archer-queen",
+   "levels": [
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Healer Puppet",
+   "rarity": "Common"
+  },
+  "healing-tome": {
+   "data_id": 90000034,
+   "hero": "grand-warden",
+   "levels": [
+    {
+     "blacksmith": 6,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 6,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Healing Tome",
+   "rarity": "Common"
+  },
+  "henchmen-puppet": {
+   "data_id": 90000042,
+   "hero": "minion-prince",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Henchmen Puppet",
+   "rarity": "Common"
+  },
+  "heroic-torch": {
+   "data_id": 90000019,
+   "hero": "grand-warden",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Heroic Torch",
+   "rarity": "Epic"
+  },
+  "hog-rider-puppet": {
+   "data_id": 90000009,
+   "hero": "royal-champion",
+   "levels": [
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Hog Rider Puppet",
+   "rarity": "Common"
+  },
+  "invisibility-vial": {
+   "data_id": 90000003,
+   "hero": "archer-queen",
+   "levels": [
+    {
+     "blacksmith": 0,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Invisibility Vial",
+   "rarity": "Common"
+  },
+  "lavaloon-puppet": {
+   "data_id": 90000041,
+   "hero": "grand-warden",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Lavaloon Puppet",
+   "rarity": "Epic"
+  },
+  "life-gem": {
+   "data_id": 90000005,
+   "hero": "grand-warden",
+   "levels": [
+    {
+     "blacksmith": 0,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Life Gem",
+   "rarity": "Common"
+  },
+  "magic-mirror": {
+   "data_id": 90000039,
+   "hero": "archer-queen",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Magic Mirror",
+   "rarity": "Epic"
+  },
+  "metal-pants": {
+   "data_id": 90000044,
+   "hero": "minion-prince",
+   "levels": [
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Metal Pants",
+   "rarity": "Common"
+  },
+  "meteor-staff": {
+   "data_id": 90000049,
+   "hero": "minion-prince",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Meteor Staff",
+   "rarity": "Epic"
+  },
+  "monolith-arrow": {
+   "data_id": 90000059,
+   "hero": "archer-queen",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Monolith Arrow",
+   "rarity": "Epic"
+  },
+  "noble-iron": {
+   "data_id": 90000047,
+   "hero": "minion-prince",
+   "levels": [
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Noble Iron",
+   "rarity": "Common"
+  },
+  "portal-pendant": {
+   "data_id": 90000061,
+   "hero": "minion-prince",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Portal Pendant",
+   "rarity": "Epic"
+  },
+  "rage-gem": {
+   "data_id": 90000024,
+   "hero": "grand-warden",
+   "levels": [
+    {
+     "blacksmith": 4,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 4,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 4,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 4,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 4,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 4,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 4,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 4,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 4,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 4,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 4,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 4,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Rage Gem",
+   "rarity": "Common"
+  },
+  "rage-vial": {
+   "data_id": 90000001,
+   "hero": "barbarian-king",
+   "levels": [
+    {
+     "blacksmith": 0,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Rage Vial",
+   "rarity": "Common"
+  },
+  "revenge-deck": {
+   "data_id": 90000060,
+   "hero": "dragon-duke",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Revenge Deck",
+   "rarity": "Epic"
+  },
+  "rocket-backpack": {
+   "data_id": 90000053,
+   "hero": "dragon-duke",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Rocket Backpack",
+   "rarity": "Epic"
+  },
+  "rocket-spear": {
+   "data_id": 90000013,
+   "hero": "royal-champion",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Rocket Spear",
+   "rarity": "Epic"
+  },
+  "royal-gem": {
+   "data_id": 90000007,
+   "hero": "royal-champion",
+   "levels": [
+    {
+     "blacksmith": 0,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Royal Gem",
+   "rarity": "Common"
+  },
+  "seeking-shield": {
+   "data_id": 90000006,
+   "hero": "royal-champion",
+   "levels": [
+    {
+     "blacksmith": 0,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Seeking Shield",
+   "rarity": "Common"
+  },
+  "snake-bracelet": {
+   "data_id": 90000032,
+   "hero": "barbarian-king",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Snake Bracelet",
+   "rarity": "Epic"
+  },
+  "spiky-ball": {
+   "data_id": 90000014,
+   "hero": "barbarian-king",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Spiky Ball",
+   "rarity": "Epic"
+  },
+  "stick-horse": {
+   "data_id": 90000051,
+   "hero": "barbarian-king",
+   "levels": [
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 10
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 1,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 20
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 30
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 50
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 19,
+     "shiny": 2800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 20,
+     "shiny": 2900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 21,
+     "shiny": 3000,
+     "starry": 100
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 22,
+     "shiny": 3100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 0,
+     "level": 23,
+     "shiny": 3200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 8,
+     "glowy": 600,
+     "level": 24,
+     "shiny": 3300,
+     "starry": 120
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 25,
+     "shiny": 3400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 26,
+     "shiny": 3500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 27,
+     "shiny": 3600,
+     "starry": 150
+    }
+   ],
+   "name": "Stick Horse",
+   "rarity": "Epic"
+  },
+  "stun-blaster": {
+   "data_id": 90000056,
+   "hero": "dragon-duke",
+   "levels": [
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 940,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 9,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Stun Blaster",
+   "rarity": "Common"
+  },
+  "vampstache": {
+   "data_id": 90000011,
+   "hero": "barbarian-king",
+   "levels": [
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 1,
+     "shiny": 0,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 2,
+     "shiny": 120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 20,
+     "level": 3,
+     "shiny": 240,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 4,
+     "shiny": 400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 5,
+     "shiny": 600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 100,
+     "level": 6,
+     "shiny": 840,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 7,
+     "shiny": 1120,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 8,
+     "shiny": 1440,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 200,
+     "level": 9,
+     "shiny": 1800,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 10,
+     "shiny": 1900,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 0,
+     "level": 11,
+     "shiny": 2000,
+     "starry": 0
+    },
+    {
+     "blacksmith": 3,
+     "glowy": 400,
+     "level": 12,
+     "shiny": 2100,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 13,
+     "shiny": 2200,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 0,
+     "level": 14,
+     "shiny": 2300,
+     "starry": 0
+    },
+    {
+     "blacksmith": 5,
+     "glowy": 600,
+     "level": 15,
+     "shiny": 2400,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 16,
+     "shiny": 2500,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 0,
+     "level": 17,
+     "shiny": 2600,
+     "starry": 0
+    },
+    {
+     "blacksmith": 7,
+     "glowy": 600,
+     "level": 18,
+     "shiny": 2700,
+     "starry": 0
+    }
+   ],
+   "name": "Vampstache",
+   "rarity": "Common"
+  }
+ },
+ "licence": "MIT",
+ "source": "chiefpansancolt/clash-of-clans-data"
+}
