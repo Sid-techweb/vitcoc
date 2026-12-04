@@ -6,6 +6,8 @@ WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+# BattleRoom imports this sample plan from the repository's backend fixture tree.
+COPY backend/battle/fixtures/ /app/backend/battle/fixtures/
 RUN npm run build
 
 FROM python:3.11-slim
