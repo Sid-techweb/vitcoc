@@ -20,6 +20,8 @@ export interface Project {
   updated_at: string;
   screenshot: Screenshot | null;
   army: ProjectArmy | null;
+  town_hall?: number | null;
+  enemy_town_hall?: number | null;
 }
 
 /* ---- the player's own army (validated on the server against the Town Hall data) ---- */
@@ -34,6 +36,8 @@ export interface ArmyBuildings {
   spell_factory: number;
   laboratory: number;
   camp_levels: number[];
+  workshop?: number;
+  dark_spell_factory?: number | null;
 }
 export interface Army {
   name: string;
@@ -43,6 +47,7 @@ export interface Army {
   spells: Slot[];
   cc_troops: Slot[];
   cc_spells: Slot[];
+  sieges?: Slot[];
   king_level: number | null;
   heroes: Record<string, number>;
 }
@@ -297,9 +302,43 @@ export interface Layout {
   walls: [number, number][];
   report: { valid: boolean; issues: string[]; counts: Record<string, number>; walls: number; wall_cap: number };
   analysis: Analysis;
+  comparison?: { town_hall: number; same_town_hall: boolean; uploaded: Analysis | null; generated: Analysis };
 }
 export const analyseBase = (id: string, townHall: number | null) =>
   call<Analysis>(`/api/projects/${id}/analysis`, json("POST", { town_hall: townHall }));
 export const getAnalysis = (id: string) => optional<Analysis>(`/api/projects/${id}/analysis`);
 export const generateLayout = (id: string) => call<Layout>(`/api/projects/${id}/layout`, json("POST", {}));
 export const getLayout = (id: string) => optional<Layout>(`/api/projects/${id}/layout`);
+
+/* ---- war room: the enemy Town Hall, the resumable job and the saved callout ---- */
+export interface Job {
+  id: string;
+  status: "queued" | "running" | "waiting_input" | "retrying" | "succeeded" | "failed" | "stale";
+  stage: string | null;
+  completed: string[];
+  attempt: number;
+  error?: string | null;
+  recoverable?: boolean;
+  retry_at?: string | null;
+  missing?: string[];
+  progress?: string;
+}
+export interface JobState { job: Job | null; needs: string[]; stages: string[] }
+export const getJob = (id: string) => call<JobState>(`/api/projects/${id}/job`);
+export const runJob = (id: string) => call<Job>(`/api/projects/${id}/run`, { method: "POST" });
+export const retryJob = (id: string) => call<Job>(`/api/projects/${id}/job/retry`, { method: "POST" });
+export const setEnemyTownHall = (id: string, th: number) => call<Project>(`/api/projects/${id}/enemy-town-hall`, json("PUT", { town_hall: th }));
+export const setOwnTownHall = (id: string, th: number) => call<Project>(`/api/projects/${id}/town-hall`, json("PUT", { town_hall: th }));
+export const saveCallout = (id: string, step_id: string | null, done: string[]) =>
+  call<{ step_id: string | null; done: string[] }>(`/api/projects/${id}/callout`, json("PUT", { step_id, done }));
+export const getCallout = (id: string) => optional<{ step_id: string | null; done: string[] }>(`/api/projects/${id}/callout`);
+
+export interface StrategyOption { id: string; name: string; score: number; idea: string; fits: string[]; concerns: string[]; uses: string[]; core: string[]; housing_share: number }
+export interface StrategyResult { recommended: string | null; options: StrategyOption[]; notes: string[]; attacker_town_hall?: number; enemy_town_hall?: number; town_hall_gap?: number }
+export const getStrategy = (id: string) => optional<StrategyResult>(`/api/projects/${id}/strategy`);
+export const chooseStrategy = (id: string, strategy: string | null) => call<Project>(`/api/projects/${id}/strategy-choice`, json("PUT", { strategy }));
+
+export interface MapState { missing: string[]; needs: string[]; ready: boolean; saved_edits: { edits: Record<string, unknown>[]; acknowledged_missing?: string[] }; warnings: string[] }
+export const getMap = (id: string) => optional<MapState>(`/api/projects/${id}/map`);
+export const saveMapEdits = (id: string, edits: Record<string, unknown>[], acknowledged_missing: string[]) =>
+  call<Project>(`/api/projects/${id}/map`, json("PUT", { edits, acknowledged_missing }));

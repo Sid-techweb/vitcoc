@@ -10,7 +10,7 @@ import NotFound from "./routes/NotFound";
 import Village from "./routes/Village";
 import { WorkflowLayout } from "./components/Workflow";
 
-const BASE_TITLE = "Clash AI, Town Hall 7 war table";
+const BASE_TITLE = "Clash AI, war table, Town Halls 1 to 19";
 const SECTION_TITLES: Record<string, string> = {
   attack: "Attack",
   build: "Build",

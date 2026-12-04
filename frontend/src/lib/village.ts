@@ -140,3 +140,65 @@ export const importVillage = (exportJson: unknown, resources: Resources, source:
 
 export const planVillage = (snapshot: unknown, war: War, previous?: Schedule | null) =>
   send<PlanResult>("/api/village/plan", { snapshot, war, ...(previous ? { previous } : {}) });
+
+/* ---------------------------------------------------------------- remembered village (survives a refresh) */
+
+const SAVED_KEY = "orion:village:v1";
+export type Saved = {
+  snapshot: Snapshot;
+  startLocal: string;
+  endLocal: string;
+  imported: Pick<ImportResult, "notes" | "unmapped"> | null;
+  result: PlanResult | null;
+  resultWar: War | null;
+};
+
+/** The player's last snapshot, war window and result, or null if nothing (or something unreadable) is stored. */
+export function loadSaved(storage: Pick<Storage, "getItem"> = localStorage): Saved | null {
+  try {
+    const raw = storage.getItem(SAVED_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as Saved;
+    return s && typeof s === "object" && s.snapshot && typeof s.snapshot.taken_at === "string" ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveVillage(s: Saved, storage: Pick<Storage, "setItem"> = localStorage): void {
+  try {
+    storage.setItem(SAVED_KEY, JSON.stringify(s));
+  } catch {
+    /* storage full or blocked: the screen still works, it just will not be remembered */
+  }
+}
+
+export function clearSaved(storage: Pick<Storage, "removeItem"> = localStorage): void {
+  try {
+    storage.removeItem(SAVED_KEY);
+  } catch {
+    /* nothing to clear */
+  }
+}
+
+/* ---------------------------------------------------- hero availability to Attack */
+const slug = (name: string) => name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** The heroes the Village plan says cannot fight, keyed by hero id, with the planner's own reason. */
+export const unavailableHeroes = (heroes: Hero[]): Record<string, string> =>
+  Object.fromEntries(heroes.filter((h) => !h.available_for_war).map((h) => [slug(h.item), h.reason || "upgrading"]));
+
+/** Tell the current Attack project which heroes are busy, so its plan is re-reviewed. Best effort: the Village screen never waits on it. */
+export async function syncHeroesToAttack(heroes: Hero[], war: War, projectId: string | null): Promise<boolean> {
+  if (!projectId) return false;
+  try {
+    const res = await fetch(`/api/projects/${projectId}/war`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ unavailable_heroes: unavailableHeroes(heroes), source: "village", war_start: war.start, war_end: war.end }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}

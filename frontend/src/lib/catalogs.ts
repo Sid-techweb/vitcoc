@@ -1,4 +1,4 @@
-// Army catalogs for Town Halls 1 to 12, fetched from the backend (built from the pinned game data) and cached.
+// Army catalogs for Town Halls 1 to 19, fetched from the backend (built from the pinned game data) and cached.
 import { TH7, type Catalog } from "./catalog";
 
 const cache = new Map<number, Catalog>([[7, TH7]]);

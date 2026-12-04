@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, Loader2, RotateCcw, ScanSearch, Wand2 } from "lucide-react";
 import {
@@ -7,19 +7,25 @@ import {
   generatePlan,
   getDetection,
   getPlan,
+  setEnemyTownHall,
+  getMap,
+  getCallout,
+  saveCallout,
+  saveMapEdits,
+  getStrategy,
+  chooseStrategy,
+  type StrategyResult,
   type DetectionResult,
   type PlanResult,
 } from "../lib/api";
-import { TH7 } from "../lib/catalog";
-import { coverage, STRATEGIES } from "../lib/strategies";
-import { useCaps, useToast, Upcoming } from "../components/Shell";
+import { JobPanel } from "../components/JobPanel";
+import { TOWN_HALLS, isProvisional, validTh } from "../lib/rules";
+import { useToast } from "../components/Shell";
 import { TacticalCanvas } from "../components/TacticalCanvas";
 import { ArmyCard } from "../components/ArmyCard";
 import { ScreenHead, useWorkflow } from "../components/Workflow";
 import "./screens.css";
 
-const unitName = (id: string) => [...TH7.troops, ...TH7.spells].find((u) => u.id === id)?.name ?? id;
-const unitIcon = (id: string) => [...TH7.troops, ...TH7.spells].find((u) => u.id === id)?.icon;
 const pretty = (t: string) => t.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
 const thKey = (id: string) => `clash-ai:enemy-th:${id}`;
 
@@ -27,10 +33,11 @@ const thKey = (id: string) => `clash-ai:enemy-th:${id}`;
 function useEnemyTh(id: string, detected: number | null | undefined) {
   const [value, setValue] = useState<number | null>(() => {
     const v = Number(localStorage.getItem(thKey(id)));
-    return v >= 1 && v <= 17 ? v : null;
+    return validTh(v) ? v : null;
   });
   const set = (v: number | null) => {
     setValue(v);
+    if (v) setEnemyTownHall(id, v).catch(() => undefined); // saved with the project so a refresh or restart keeps it
     if (v) localStorage.setItem(thKey(id), String(v));
     else localStorage.removeItem(thKey(id));
   };
@@ -43,9 +50,9 @@ function EnemyTh({ value, onChange }: { value: number | null; onChange: (v: numb
       <span>Enemy Town Hall</span>
       <select value={value ?? ""} onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}>
         <option value="">Choose level</option>
-        {Array.from({ length: 17 }, (_, i) => i + 1).map((n) => (
+        {TOWN_HALLS.map((n) => (
           <option key={n} value={n}>
-            Town Hall {n}
+            Town Hall {n}{isProvisional(n) ? " (provisional data)" : ""}
           </option>
         ))}
       </select>
@@ -63,6 +70,44 @@ export function AttackDetect() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [th, setTh] = useEnemyTh(project.id, det?.enemy_town_hall.level);
+  const [placing, setPlacing] = useState<"town_hall" | "clan_castle" | null>(null);
+  const [saved, setSaved] = useState<{ edits: Record<string, unknown>[]; ack: string[] }>({ edits: [], ack: [] });
+  const [mapMissing, setMapMissing] = useState<string[]>([]);
+
+  const loadMap = () =>
+    getMap(project.id)
+      .then((m) => {
+        if (!m) return;
+        setSaved({ edits: m.saved_edits?.edits ?? [], ack: m.saved_edits?.acknowledged_missing ?? [] });
+        setMapMissing(m.missing ?? []);
+      })
+      .catch(() => undefined);
+  useEffect(() => {
+    if (det) void loadMap();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [det, project.id]);
+
+  /** One saved correction: it stays with the project through refreshes and restarts, and feeds the plan. */
+  async function place(type: "town_hall" | "clan_castle", x: number, y: number) {
+    const r = type === "town_hall" ? 0.03 : 0.025;
+    const box = [Math.max(0, x - r), Math.max(0, y - r), Math.min(1, x + r), Math.min(1, y + r)];
+    setPlacing(null);
+    try {
+      await saveMapEdits(project.id, [...saved.edits, { op: "add", building_type: type, box }], saved.ack);
+      toast("ok", `${pretty(type)} marked and saved.`);
+      await loadMap();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "The correction could not be saved.");
+    }
+  }
+  async function notVisible(type: string) {
+    try {
+      await saveMapEdits(project.id, saved.edits, [...new Set([...saved.ack, type])]);
+      await loadMap();
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not save that.");
+    }
+  }
 
   useEffect(() => {
     let live = true;
@@ -109,10 +154,23 @@ export function AttackDetect() {
           height={shot.height}
           alt="Enemy base screenshot"
           className="ws-canvas"
-          status={<span className="badge">{det ? `${det.detections.length} detected` : "No detections yet"}</span>}
+          onPlace={placing ? (x, y) => void place(placing, x, y) : undefined}
+          status={<span className="badge">{placing ? `Click the ${pretty(placing)} on the screenshot` : det ? `${det.detections.length} detected` : "No detections yet"}</span>}
           overlay={
             det && (
               <g>
+                {saved.edits.filter((e) => e.op === "add").map((e, i) => {
+                  const [x0, y0, x1, y1] = e.box as number[];
+                  return (
+                    <g key={`added-${i}`} data-testid="added-marker">
+                      <rect x={x0 * shot.width} y={y0 * shot.height} width={(x1 - x0) * shot.width} height={(y1 - y0) * shot.height}
+                        fill="none" stroke="var(--gold-hi)" strokeDasharray="8 5" strokeWidth={Math.max(2, shot.width / 500)} />
+                      <text x={x0 * shot.width} y={y0 * shot.height - 4} fill="var(--gold-hi)" fontSize={Math.max(12, shot.width / 70)}>
+                        {pretty(String(e.building_type))} (marked by you)
+                      </text>
+                    </g>
+                  );
+                })}
                 {det.detections.map((d) => {
                   const [x0, y0, x1, y1] = d.box;
                   return (
@@ -137,6 +195,20 @@ export function AttackDetect() {
           }
         />
         <aside className="ws-side">
+          {det && mapMissing.filter((t) => t === "town_hall" || t === "clan_castle").map((t) => (
+            <section className="panel" key={t} data-testid={`missing-${t}`}>
+              <div className="panel-head">
+                <h2>{pretty(t)} not found</h2>
+              </div>
+              <div className="panel-body detect-body">
+                <p className="muted small">The detector can miss it. Mark it once and it is saved with this project; the plan needs it.</p>
+                <button className="btn btn-primary" onClick={() => setPlacing(t as "town_hall" | "clan_castle")}>
+                  Mark the {pretty(t)} on the screenshot
+                </button>
+                <button className="btn btn-ghost" onClick={() => void notVisible(t)}>It is not on this screenshot</button>
+              </div>
+            </section>
+          ))}
           <section className="panel">
             <div className="panel-head">
               <h2>Building detection</h2>
@@ -182,14 +254,40 @@ export function AttackDetect() {
 /* -------------------------------------------------------------------------------------- strategy */
 export function AttackStrategy() {
   const { project } = useWorkflow();
-  const { caps } = useCaps();
   const army = project.army?.army ?? null;
-  const ms = caps?.upcoming.strategy ?? "M3";
+  const th = army?.town_hall;
+  const [strat, setStrat] = useState<StrategyResult | null>(null);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let live = true;
+    getStrategy(project.id)
+      .then((r) => live && setStrat(r))
+      .catch((e) => live && setError(e.message))
+      .finally(() => live && setLoading(false));
+    return () => {
+      live = false;
+    };
+  }, [project.id]);
+
+  async function pick(id: string) {
+    setChosen(id);
+    try {
+      await chooseStrategy(project.id, id);
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "Could not save the choice.");
+    }
+  }
+
+  const res = strat;
+  const active = chosen ?? res?.recommended ?? null;
   return (
     <>
       <ScreenHead
         title="Strategy"
-        lead="Clash AI will rank TH7 attack styles for this base using only the army you set."
+        lead="Each style is ranked from the army you brought and the map you confirmed. It never adds a troop or spell you did not bring."
         actions={
           <Link to={`/attack/${project.id}/plan`} className="btn">
             Attack plan <ArrowRight size={18} />
@@ -198,47 +296,43 @@ export function AttackStrategy() {
       />
       <div className="strat-grid">
         <div className="strat-main">
-          <Upcoming title="Strategy recommendations" milestone={ms}>
-            The engine will score each style as Plan Fit against the analysed base and your locked-in army, explain the
-            choice, point out gaps in your composition and suggest optional changes. It will never add troops or spells
-            you did not select. Below are the styles it will consider; none has been evaluated yet.
-          </Upcoming>
+          {loading && <p className="muted" role="status">Loading</p>}
+          {!loading && !res && (
+            <p className="muted" data-testid="strategy-missing">
+              {error || "The ranking needs the detected map, the enemy Town Hall and your army. Set those and it appears here."}
+            </p>
+          )}
+          {res && res.attacker_town_hall && res.enemy_town_hall && (
+            <p className="muted small" data-testid="th-gap">
+              Your Town Hall {res.attacker_town_hall} against an enemy Town Hall {res.enemy_town_hall}
+              {res.town_hall_gap ? (res.town_hall_gap > 0 ? `: the enemy is ${res.town_hall_gap} level${res.town_hall_gap > 1 ? "s" : ""} higher.` : `: you are ${-res.town_hall_gap} level${res.town_hall_gap < -1 ? "s" : ""} higher.`) : "."}
+            </p>
+          )}
+          {res?.notes.map((n) => <p key={n} className="muted small">{n}</p>)}
           <div className="strat-cards">
-            {STRATEGIES.map((s) => {
-              const c = coverage(s, army);
-              return (
-                <article key={s.id} className="panel strat-card" data-testid={`strategy-${s.id}`}>
-                  <div className="strat-art" aria-hidden>
-                    {s.core.map((id) => (
-                      <img key={id} src={unitIcon(id)} alt="" />
+            {res?.options.map((o) => (
+              <article key={o.id} className={`panel strat-card ${active === o.id ? "is-chosen" : ""}`} data-testid={`strategy-${o.id}`}>
+                <div className="strat-body">
+                  <div className="strat-title">
+                    <h2>{o.name}</h2>
+                    <span className="badge badge-gold">{o.id === res.recommended ? "Recommended, " : ""}fit {o.score}</span>
+                  </div>
+                  <p>{o.idea}</p>
+                  <ul className="strat-units">
+                    {o.uses.slice(0, 12).map((n) => (
+                      <li key={n}>{n}</li>
                     ))}
-                  </div>
-                  <div className="strat-body">
-                    <div className="strat-title">
-                      <h2>{s.name}</h2>
-                      <span className="badge">Not evaluated</span>
-                    </div>
-                    <p>{s.idea}</p>
-                    <p className="muted small">Struggles against: {s.weakTo}</p>
-                    <ul className="strat-units">
-                      {[...s.core, ...s.support, ...s.spells].map((id) => (
-                        <li key={id} data-tip={unitName(id)}>
-                          <img src={unitIcon(id)} alt={unitName(id)} />
-                        </li>
-                      ))}
-                    </ul>
-                    {army && (
-                      <p className={`strat-have small ${c.coreMissing.length ? "is-missing" : "is-ok"}`}>
-                        {c.coreMissing.length
-                          ? `Your army has no ${c.coreMissing.map(unitName).join(" or ")}.`
-                          : "Your army includes its core troops."}
-                      </p>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
+                  </ul>
+                  {o.fits.map((f) => <p key={f} className="small strat-have is-ok">{f}</p>)}
+                  {o.concerns.map((c) => <p key={c} className="small strat-have is-missing">{c}</p>)}
+                  <button className="btn" aria-pressed={active === o.id} onClick={() => pick(o.id)}>
+                    {active === o.id ? "Using this style" : "Use this style"}
+                  </button>
+                </div>
+              </article>
+            ))}
           </div>
+          {error && res && <p className="issue issue-error" role="alert">{error}</p>}
         </div>
         <aside className="panel strat-army">
           <div className="panel-head">
@@ -246,6 +340,7 @@ export function AttackStrategy() {
           </div>
           <div className="panel-body">
             <ArmyCard army={army} editTo={`/attack/${project.id}/army`} />
+            {th ? <p className="muted small">Town Hall {th} roster{isProvisional(th) ? ", provisional data" : ""}.</p> : null}
           </div>
         </aside>
       </div>
@@ -300,6 +395,24 @@ export function AttackPlan() {
 
   const steps = result?.status === "approved" ? result.plan.steps : [];
   const current = steps[step];
+
+  // the callout the player has reached is saved with the project: a refresh or a server restart returns to it
+  const restored = useRef<string | null>(null);
+  useEffect(() => {
+    if (!steps.length || restored.current === project.id) return;
+    restored.current = project.id;
+    getCallout(project.id)
+      .then((c) => {
+        const i = c?.step_id ? steps.findIndex((s) => s.id === c.step_id) : -1;
+        if (i >= 0) setStep(i);
+      })
+      .catch(() => undefined);
+  }, [steps, project.id]);
+  function goTo(i: number) {
+    setStep(i);
+    const ids = steps.map((s) => s.id);
+    if (ids[i]) saveCallout(project.id, ids[i], ids.slice(0, i)).catch(() => undefined); // best effort; the plan stays usable
+  }
   const highlight = new Set(current?.marker_ids ?? []);
   const missing = !det ? "Detect the buildings first." : !army ? "Choose your army first." : !th ? "Set the enemy Town Hall." : "";
 
@@ -350,7 +463,7 @@ export function AttackPlan() {
           />
           {steps.length > 0 && (
             <nav className="phase-rail" aria-label="Attack steps">
-              <button className="btn btn-icon" aria-label="Previous step" disabled={step === 0} onClick={() => setStep(step - 1)}>
+              <button className="btn btn-icon" aria-label="Previous step" disabled={step === 0} onClick={() => goTo(step - 1)}>
                 <ChevronLeft size={20} />
               </button>
               <ol>
@@ -358,7 +471,7 @@ export function AttackPlan() {
                   <li key={s.id}>
                     <button
                       className={`phase ${i === step ? "is-current" : ""}`}
-                      onClick={() => setStep(i)}
+                      onClick={() => goTo(i)}
                       aria-current={i === step ? "step" : undefined}
                     >
                       <span className="phase-num">{i + 1}</span>
@@ -366,7 +479,7 @@ export function AttackPlan() {
                   </li>
                 ))}
               </ol>
-              <button className="btn btn-icon" aria-label="Next step" disabled={step >= steps.length - 1} onClick={() => setStep(step + 1)}>
+              <button className="btn btn-icon" aria-label="Next step" disabled={step >= steps.length - 1} onClick={() => goTo(step + 1)}>
                 <ChevronRight size={20} />
               </button>
               <span className="phase-progress muted small num" aria-live="polite">
@@ -376,6 +489,7 @@ export function AttackPlan() {
           )}
         </div>
         <aside className="plan-side">
+          <JobPanel pid={project.id} onDone={() => getPlan(project.id).then((p) => p && setResult(p)).catch(() => undefined)} />
           {!result && (
             <section className="panel">
               <div className="panel-head">

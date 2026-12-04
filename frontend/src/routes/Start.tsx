@@ -35,7 +35,7 @@ export default function Start({ kind }: { kind: Kind }) {
           lead={
             kind === "attack"
               ? "Upload a screenshot of the enemy base you want to raid."
-              : "Upload a screenshot of your own TH7 village."
+              : "Upload a screenshot of your own village, at any Town Hall from 1 to 19."
           }
           actions={
             resume && (

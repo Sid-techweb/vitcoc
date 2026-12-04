@@ -2,12 +2,11 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import { Header, useCaps } from "../components/Shell";
 import { lastProjectId } from "../lib/project";
-import { building, TH7 } from "../lib/catalog";
+import { MAX_TH, MIN_TH } from "../lib/rules";
 import "./home.css";
 
 export default function Home() {
   const { offline } = useCaps();
-  const walls = building("wall");
   const resumeAttack = lastProjectId("attack");
   const resumeBuild = lastProjectId("build");
   return (
@@ -16,13 +15,13 @@ export default function Home() {
       <main className="home" id="main">
         <section className="home-hero">
           <h1>
-            Your Town Hall 7
+            Your Town Hall
             <br />
             war table
           </h1>
           <p className="home-lead">
             Upload a screenshot of a village. Clash AI maps every building on the grid, then plans your raid or designs
-            a stronger base, using real TH7 game data.
+            a stronger base, using game data for Town Halls {MIN_TH} to {MAX_TH}.
           </p>
         </section>
 
@@ -37,7 +36,7 @@ export default function Home() {
             <div className="choice-body">
               <h2 className="choice-title">Attack a Base</h2>
               <p className="choice-text">
-                Analyse an enemy layout, find its weak side, pick a TH7 army and walk through the raid phase by phase.
+                Analyse an enemy layout, find its weak side, pick an army for your Town Hall and walk through the raid phase by phase.
               </p>
               <ul className="choice-points">
                 <li>
@@ -46,7 +45,7 @@ export default function Home() {
                 </li>
                 <li>
                   <Check size={16} />
-                  <span>Armies checked against <span className="num">{TH7.army_housing}</span> housing space</span>
+                  <span>Armies checked against your own camps, spell space and Clan Castle</span>
                 </li>
                 <li>
                   <Check size={16} />
@@ -64,7 +63,7 @@ export default function Home() {
               <img className="th" src="/game-assets/building/town-hall/7.png" alt="" />
               <div className="wall-row">
                 {[0, 1, 2, 3, 4].map((i) => (
-                  <img key={i} src={`/game-assets/building/wall/${walls.max_level}.png`} alt="" style={{ ["--i" as string]: i }} />
+                  <img key={i} src={`/game-assets/building/wall/10.png`} alt="" style={{ ["--i" as string]: i }} />
                 ))}
               </div>
               <img className="sprite-ad" src="/game-assets/building/air-defense/5.png" alt="" />
@@ -72,7 +71,7 @@ export default function Home() {
             <div className="choice-body">
               <h2 className="choice-title">Build a Base</h2>
               <p className="choice-text">
-                Analyse your own layout, see where it is exposed, and get a stronger TH7 war base you can rebuild in game.
+                Analyse your own layout, see where it is exposed, and get a stronger war base for your Town Hall you can rebuild in game.
               </p>
               <ul className="choice-points">
                 <li>
@@ -81,7 +80,7 @@ export default function Home() {
                 </li>
                 <li>
                   <Check size={16} />
-                  <span>Every TH7 limit kept, including <span className="num">{walls.count}</span> walls</span>
+                  <span>Every limit for your Town Hall kept, walls included</span>
                 </li>
                 <li>
                   <Check size={16} />

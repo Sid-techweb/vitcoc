@@ -23,6 +23,7 @@ export function TacticalCanvas({
   toolbar,
   status,
   className = "",
+  onPlace,
 }: {
   src: string;
   width: number;
@@ -32,6 +33,8 @@ export function TacticalCanvas({
   toolbar?: ReactNode;
   status?: ReactNode;
   className?: string;
+  /** When set, a click (not a drag) reports the point on the screenshot as fractions of its width and height. */
+  onPlace?: (x: number, y: number) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const shell = useRef<HTMLDivElement>(null);
@@ -39,6 +42,7 @@ export function TacticalCanvas({
   const [failed, setFailed] = useState(false);
   const [full, setFull] = useState(false);
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
+  const downAt = useRef<{ x: number; y: number } | null>(null);
 
   const fitView = useCallback((): View => {
     const el = box.current;
@@ -134,12 +138,23 @@ export function TacticalCanvas({
           if (e.button !== 0) return;
           (e.target as Element).setPointerCapture?.(e.pointerId);
           drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+          downAt.current = { x: e.clientX, y: e.clientY };
         }}
         onPointerMove={(e) => {
           const d = drag.current;
           if (d) setView((v) => ({ ...v, x: d.vx + e.clientX - d.x, y: d.vy + e.clientY - d.y, fitted: false }));
         }}
-        onPointerUp={() => (drag.current = null)}
+        onPointerUp={(e) => {
+          drag.current = null;
+          const d = downAt.current;
+          downAt.current = null;
+          if (onPlace && d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 4) {
+            const r = box.current!.getBoundingClientRect();
+            const nx = (e.clientX - r.left - view.x) / view.s / width;
+            const ny = (e.clientY - r.top - view.y) / view.s / height;
+            if (nx >= 0 && nx <= 1 && ny >= 0 && ny <= 1) onPlace(nx, ny);
+          }
+        }}
         onPointerCancel={() => (drag.current = null)}
         onDoubleClick={(e) => {
           const r = box.current!.getBoundingClientRect();

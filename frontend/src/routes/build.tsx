@@ -10,11 +10,20 @@ import {
   type Analysis,
   type Layout,
 } from "../lib/api";
-import { building, TH7 } from "../lib/catalog";
+import { loadCatalog, catalogOr7 } from "../lib/catalogs";
+import { TOWN_HALLS, isProvisional } from "../lib/rules";
+import type { Catalog } from "../lib/catalog";
 import { useToast } from "../components/Shell";
 import { TacticalCanvas } from "../components/TacticalCanvas";
 import { ScreenHead, useWorkflow } from "../components/Workflow";
 import "./screens.css";
+
+/** Game art for a building at a level; when that level's art is not shipped, step down to a lower level, then give up and show nothing. */
+function BuildingArt({ id, level, x, y, size }: { id: string; level: number; x: number; y: number; size: number }) {
+  const [lv, setLv] = useState(level);
+  if (lv < 1) return null;
+  return <image href={`/game-assets/building/${id}/${lv}.png`} x={x} y={y} width={size} height={size} onError={() => setLv((n) => n - 1)} />;
+}
 
 const GROUP: Record<string, string> = { defence: "#e0483c", core: "#f2b632", army: "#5fb3e8", resource: "#76b947", trap: "#c24fd6", wall: "#b9b19a" };
 const LIMITS = ["town-hall", "cannon", "archer-tower", "mortar", "air-defense", "wizard-tower", "air-sweeper", "hidden-tesla", "wall"];
@@ -51,7 +60,7 @@ function EmptyBoard({ layout }: { layout?: Layout | null }) {
                   <g key={`${b.id}-${b.x}-${b.y}`}>
                     <title>{b.name}</title>
                     <polygon points={`${P(b.x, b.y)} ${P(b.x + b.w, b.y)} ${P(b.x + b.w, b.y + b.h)} ${P(b.x, b.y + b.h)}`} fill={GROUP[b.group] ?? "#888"} fillOpacity="0.55" stroke="#0b110f" strokeWidth="1" />
-                    {b.sprite && <image href={`/game-assets/building/${b.id}/${b.level}.png`} x={cx - size / 2} y={cy - size * 0.72} width={size} height={size} />}
+                    {b.sprite && <BuildingArt id={b.id} level={b.level} x={cx - size / 2} y={cy - size * 0.72} size={size} />}
                   </g>
                 );
               })}
@@ -162,9 +171,9 @@ export function BuildAnalysis() {
               <label className="field enemy-th">
                 <span>Your Town Hall</span>
                 <select value={th} onChange={(e) => setTh(Number(e.target.value))}>
-                  {Array.from({ length: 17 }, (_, i) => i + 1).map((n) => (
+                  {TOWN_HALLS.map((n) => (
                     <option key={n} value={n}>
-                      Town Hall {n}
+                      Town Hall {n}{isProvisional(n) ? " (provisional data)" : ""}
                     </option>
                   ))}
                 </select>
@@ -193,9 +202,19 @@ export function BuildLayout() {
   const [layout, setLayout] = useState<Layout | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const th = layout?.comparison?.town_hall ?? project.town_hall ?? 7;
+  const [cat, setCat] = useState<Catalog>(() => catalogOr7(th));
   useEffect(() => {
     getLayout(project.id).then(setLayout).catch(() => undefined);
   }, [project.id]);
+  useEffect(() => {
+    let live = true;
+    loadCatalog(th).then((c) => live && setCat(c)).catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [th]);
+  const bld = (id: string) => (cat as unknown as { buildings?: { id: string; name: string; count: number; footprint: number[]; sprite: string | null }[] }).buildings?.find((b) => b.id === id);
   async function run() {
     setBusy(true);
     setError("");
@@ -212,7 +231,7 @@ export function BuildLayout() {
     <>
       <ScreenHead
         title="New layout"
-        lead="A valid TH7 war base on the real 44 by 44 grid, built from game sprites and every TH7 limit."
+        lead={`A valid Town Hall ${th} base on the real 44 by 44 grid, built from game sprites and every Town Hall ${th} limit.`}
         actions={
           <>
             <button className="btn btn-primary" onClick={run} disabled={busy}>
@@ -239,7 +258,7 @@ export function BuildLayout() {
           {layout && (
             <section className="panel">
               <div className="panel-head">
-                <h2>{layout.report.valid ? "Valid TH7 layout" : "Layout has problems"}</h2>
+                <h2>{layout.report.valid ? `Valid TH${th} layout` : "Layout has problems"}</h2>
                 <span className="badge">{layout.buildings.length} buildings, {layout.report.walls}/{layout.report.wall_cap} walls</span>
               </div>
               {layout.report.issues.map((i) => (
@@ -252,11 +271,12 @@ export function BuildLayout() {
           )}
           <section className="panel">
             <div className="panel-head">
-              <h2>TH7 limits it must keep</h2>
+              <h2>TH{th} limits it must keep</h2>
             </div>
             <ul className="roster">
               {LIMITS.map((id) => {
-                const b = building(id);
+                const b = bld(id);
+                if (!b) return null;
                 return (
                   <li key={id}>
                     <img src={b.sprite ?? ""} alt="" />
@@ -268,7 +288,7 @@ export function BuildLayout() {
                 );
               })}
             </ul>
-            <p className="muted small panel-body">{TH7.buildings.length} building types in total, from game data.</p>
+            <p className="muted small panel-body">{(cat as unknown as { buildings?: unknown[] }).buildings?.length ?? 0} building types in total, from game data.{isProvisional(th) ? " Town Hall " + th + " uses provisional data from secondary sources." : ""}</p>
           </section>
         </aside>
       </div>

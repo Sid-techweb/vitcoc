@@ -41,6 +41,12 @@ export interface ArmyLimits {
   cc_troop_capacity: number;
   cc_spell_capacity: number;
   cc_lab_cap: number;
+  workshop_max?: number;
+  siege_capacity?: number;
+  cc_siege_capacity?: number;
+}
+export interface SiegeInfo extends UnitInfo {
+  workshop_required: number;
 }
 
 export const TH7 = data as {
@@ -50,6 +56,7 @@ export const TH7 = data as {
   army: ArmyLimits;
   troops: TroopInfo[];
   spells: SpellInfo[];
+  sieges?: SiegeInfo[];
   heroes: { id: string; name: string; icon: string; max_level: number }[];
 };
 

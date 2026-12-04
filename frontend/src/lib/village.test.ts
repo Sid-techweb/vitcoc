@@ -64,3 +64,38 @@ describe("describeError", () => {
     expect(describeError({}, 500)).toMatch(/HTTP 500/);
   });
 });
+
+describe("remembered village", () => {
+  const mem = () => {
+    const m = new Map<string, string>();
+    return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+  };
+  const saved = {
+    snapshot: { sample: false, source: "export", taken_at: "2026-12-05T10:00:00Z", resources: { gold: 1, elixir: 2, dark_elixir: 3 } },
+    startLocal: "2026-12-06T10:00",
+    endLocal: "2026-12-07T10:00",
+    imported: { notes: [], unmapped: [] },
+    result: null,
+    resultWar: null,
+  };
+
+  it("restores the last snapshot and war window after a refresh", async () => {
+    const { loadSaved, saveVillage } = await import("./village");
+    const s = mem();
+    expect(loadSaved(s)).toBeNull();
+    saveVillage(saved, s);
+    expect(loadSaved(s)).toEqual(saved);
+  });
+
+  it("ignores unreadable or wrong-shaped storage instead of crashing", async () => {
+    const { loadSaved, clearSaved, saveVillage } = await import("./village");
+    const s = mem();
+    s.setItem("orion:village:v1", "{not json");
+    expect(loadSaved(s)).toBeNull();
+    s.setItem("orion:village:v1", JSON.stringify({ snapshot: 5 }));
+    expect(loadSaved(s)).toBeNull();
+    saveVillage(saved, s);
+    clearSaved(s);
+    expect(loadSaved(s)).toBeNull();
+  });
+});

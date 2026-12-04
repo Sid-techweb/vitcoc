@@ -46,13 +46,17 @@ async function type(el: HTMLInputElement | HTMLTextAreaElement, value: string) {
 }
 const dateInputs = () => host.querySelectorAll<HTMLInputElement>("input[type=datetime-local]");
 
+const autoPlan = () => act(async () => { await new Promise((r) => setTimeout(r, 520)); }); // debounce is 400 ms
+const planCalls = () => calls.filter((c) => c.path === "/api/village/plan");
+
 beforeEach(() => {
+  localStorage.clear();
   calls = [];
   vi.stubGlobal("fetch", vi.fn(async (path: string, init?: RequestInit) => {
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
     calls.push({ path, body });
     if (path === "/api/village/sample") return json(SAMPLE);
-    if (path === "/api/village/import") return json({ snapshot: { ...SNAPSHOT, sample: body.source === "sample", source: body.source }, unmapped: [], notes: [] });
+    if (path === "/api/village/import") return json({ snapshot: { ...SNAPSHOT, sample: body.source === "sample", source: body.source, resources: body.resources }, unmapped: [], notes: [] });
     if (path === "/api/village/plan") return json(PLAN);
     return json({ capabilities: {} }, 404);
   }));
@@ -121,31 +125,61 @@ describe("Village Planner screen", () => {
     await mount();
     await flush();
     const [start, end] = dateInputs();
+    await autoPlan(); // the valid sample window is planned automatically once
+    const before = planCalls().length;
     await type(start, "2026-12-20T18:00");
     await type(end, "2026-12-20T09:00");
     await act(async () => button("Generate schedule").click());
-    expect(calls.some((c) => c.path === "/api/village/plan")).toBe(false);
+    await autoPlan();
+    expect(planCalls().length).toBe(before); // an invalid window never reaches the planner
     expect(host.textContent).toContain("The war end must be after the war start.");
   });
 
-  it("plans, then re-reviews the existing schedule against a moved war window", async () => {
+  it("plans automatically, then re-reviews the existing schedule when the war window moves", async () => {
     await mount();
     await flush();
-    expect(button("Re-review").disabled).toBe(true); // nothing to re-review yet
-    await act(async () => button("Generate schedule").click());
-    await flush();
-    const first = calls.filter((c) => c.path === "/api/village/plan");
-    expect(first).toHaveLength(1);
+    await autoPlan();
+    const first = planCalls();
+    expect(first).toHaveLength(1); // no click needed: village and war window are both present
     expect((first[0].body as { previous?: unknown }).previous).toBeUndefined();
     expect((first[0].body as { war: { start: string } }).war.start).toMatch(/Z$/); // timezone-aware instant
     const [start, end] = dateInputs();
     await type(start, "2026-12-05T10:00");
     await type(end, "2026-12-06T10:00");
-    expect(host.textContent).toContain("The war window above has changed");
-    await act(async () => button("Re-review").click());
-    await flush();
-    const second = calls.filter((c) => c.path === "/api/village/plan")[1];
-    expect((second.body as { previous: unknown }).previous).toEqual(SCHEDULE);
+    await autoPlan();
+    const second = planCalls()[1];
+    expect((second.body as { previous: unknown }).previous).toEqual(SCHEDULE); // reviewed against the new window
     expect(host.textContent).not.toContain("The war window above has changed");
+  });
+
+  it("shows the import form even when the demo village cannot be loaded", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (path: string) => (path === "/api/village/sample" ? json({ detail: "boom" }, 500) : json({}, 404))));
+    await mount();
+    await flush();
+    expect(host.textContent).toContain("The demo village could not be loaded");
+    expect(host.querySelector("textarea")).not.toBeNull();
+    expect(input("vp-bal-input-gold")).not.toBeNull();
+    expect(button("Import village")).toBeDefined();
+  });
+
+  it("brings back the imported village and war window after a refresh instead of the sample", async () => {
+    await mount();
+    await flush();
+    await type(host.querySelector("textarea")!, JSON.stringify({ buildings: [] }));
+    for (const k of ["gold", "elixir", "dark_elixir"]) await type(input(`vp-bal-input-${k}`), "7");
+    await act(async () => button("Import village").click());
+    await flush();
+    const [start, end] = dateInputs();
+    await type(start, "2026-12-08T10:00");
+    await type(end, "2026-12-09T10:00");
+    await autoPlan();
+    unmount();
+    host.replaceChildren();
+    await mount(); // "refresh": a new mount reads what was stored
+    await flush();
+    expect(host.textContent).toContain("Your village");
+    expect(host.textContent).not.toContain("Labelled sample village");
+    expect(dateInputs()[0].value).toBe("2026-12-08T10:00");
+    expect(input("vp-bal-input-gold").value).toBe("7");
   });
 });

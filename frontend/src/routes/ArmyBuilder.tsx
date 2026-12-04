@@ -19,6 +19,7 @@ import {
   type Slot,
 } from "../lib/api";
 import { labMax, TH7, type Catalog, type SpellInfo, type TroopInfo, type UnitInfo } from "../lib/catalog";
+import { TOWN_HALLS, isProvisional, lockedNote } from "../lib/rules";
 import { cachedCatalog, catalogOr7, loadCatalog } from "../lib/catalogs";
 import { Icon } from "../components/Icon";
 import { useToast } from "../components/Shell";
@@ -26,7 +27,7 @@ import { ScreenHead, useWorkflow } from "../components/Workflow";
 import "./army.css";
 
 const campMax = (c: Catalog) => Math.max(...Object.keys(c.army.camp_capacity_by_level).map(Number));
-type Group = "troops" | "spells" | "cc_troops";
+type Group = "troops" | "spells" | "cc_troops" | "cc_spells" | "sieges";
 
 export const blankArmy = (c: Catalog = TH7): Army => ({
   name: "My army",
@@ -36,12 +37,14 @@ export const blankArmy = (c: Catalog = TH7): Army => ({
     dark_barracks: c.army.dark_barracks_max,
     spell_factory: c.army.spell_factory_max,
     laboratory: c.army.laboratory_max,
+    workshop: c.army.workshop_max ?? 0,
     camp_levels: Array(c.army.camps).fill(campMax(c)),
   },
   troops: [],
   spells: [],
   cc_troops: [],
   cc_spells: [],
+  sieges: [],
   king_level: null,
   heroes: {},
 });
@@ -58,7 +61,11 @@ export function capacities(a: Army, c: Catalog = TH7) {
 }
 
 function lockReason(u: UnitInfo, group: Group, b: ArmyBuildings): string | null {
-  if (group === "cc_troops") return null; // donated troops do not need your own barracks
+  if (group === "cc_troops" || group === "cc_spells") return null; // donated units do not need your own buildings
+  if (group === "sieges") {
+    const req = (u as unknown as { workshop_required: number }).workshop_required;
+    return (b.workshop ?? 0) < req ? `Needs Siege Workshop ${req}` : null;
+  }
   if (group === "spells") {
     const req = (u as SpellInfo).factory_required;
     return b.spell_factory < req ? `Needs Spell Factory ${req}` : null;
@@ -104,6 +111,8 @@ export default function ArmyBuilder() {
     housing: space(army.troops, C.troops),
     spells: space(army.spells, C.spells),
     cc: space(army.cc_troops, C.troops),
+    ccSpells: space(army.cc_spells ?? [], C.spells),
+    sieges: (army.sieges ?? []).reduce((n, s) => n + s.count, 0),
   };
 
   // the catalog for the chosen Town Hall (Town Hall 7 ships with the app, others come from the server)
@@ -162,20 +171,19 @@ export default function ArmyBuilder() {
 
   function setSlot(group: Group, id: string, slot: Slot | null) {
     setArmy((a) => {
-      const list = a[group].filter((s) => s.id !== id);
+      const list = (a[group] ?? []).filter((s) => s.id !== id);
       if (slot) {
-        const at = a[group].findIndex((s) => s.id === id);
+        const at = (a[group] ?? []).findIndex((s) => s.id === id);
         list.splice(at < 0 ? list.length : at, 0, slot);
       }
-      return { ...a, [group]: list };
+      return { ...a, [group]: list } as Army;
     });
   }
   const setB = (patch: Partial<ArmyBuildings>) => setArmy((a) => ({ ...a, buildings: { ...a.buildings, ...patch } }));
 
   const thRange = (() => {
-    const lo = enemyTh ? Math.max(1, enemyTh - 6) : 1;
-    const hi = enemyTh ? Math.min(12, enemyTh + 6) : 12;
-    const list = new Set(Array.from({ length: hi - lo + 1 }, (_, i) => lo + i));
+    // your Town Hall is independent of the enemy's: every level is available
+    const list = new Set<number>(TOWN_HALLS);
     list.add(army.town_hall);
     return [...list].sort((a, b) => a - b);
   })();
@@ -268,7 +276,7 @@ export default function ArmyBuilder() {
                 <select value={army.town_hall} onChange={(e) => changeTownHall(Number(e.target.value))} data-testid="army-th">
                   {thRange.map((n) => (
                     <option key={n} value={n}>
-                      Town Hall {n}
+                      Town Hall {n}{isProvisional(n) ? " (provisional data)" : ""}
                     </option>
                   ))}
                 </select>
@@ -289,7 +297,26 @@ export default function ArmyBuilder() {
                 onChange={(v) => setB({ spell_factory: v })}
               />
               <LevelField label="Laboratory" value={army.buildings.laboratory} options={lvlOptions(C.army.laboratory_max)} onChange={(v) => setB({ laboratory: v })} />
+              {(C.army.workshop_max ?? 0) > 0 && (
+                <LevelField
+                  label="Siege Workshop"
+                  value={army.buildings.workshop ?? 0}
+                  options={lvlOptions(C.army.workshop_max ?? 0, 0)}
+                  none="Not built"
+                  onChange={(v) => setB({ workshop: v })}
+                />
+              )}
             </div>
+            {isProvisional(army.town_hall) && (
+              <p className="muted small panel-body" data-testid="provisional-note">
+                Town Hall {army.town_hall} data comes from secondary sources and is provisional; levels may change.
+              </p>
+            )}
+            {[lockedNote("spell_factory", army.town_hall), lockedNote("laboratory", army.town_hall), lockedNote("heroes", army.town_hall), lockedNote("siege_workshop", army.town_hall)]
+              .filter(Boolean)
+              .map((n) => (
+                <p key={n} className="muted small panel-body" data-testid="locked-note">{n}</p>
+              ))}
             <div className="setup-row">
               <fieldset className="camps">
                 <legend>Army Camp levels</legend>
@@ -380,7 +407,7 @@ export default function ArmyBuilder() {
           {C.army.cc_troop_capacity > 0 && (
           <UnitSection
             title="Clan Castle troops"
-            hint={`Donated troops fill the castle's own ${C.army.cc_troop_capacity} space, separate from your camps, and can be above your own levels (up to the castle's cap). A TH7 castle holds no spells.`}
+            hint={`Donated troops fill the castle's own ${C.army.cc_troop_capacity} space, separate from your camps, and can be above your own levels (up to the castle's cap).${C.army.cc_spell_capacity ? "" : " A castle this size holds no spells."}`}
             group="cc_troops"
             units={C.troops}
             slots={army.cc_troops}
@@ -391,6 +418,36 @@ export default function ArmyBuilder() {
             onSlot={setSlot}
             compact
           />
+          )}
+          {(C.army.cc_spell_capacity ?? 0) > 0 && (
+            <UnitSection
+              title="Clan Castle spells"
+              hint={`Donated spells fill the castle's own ${C.army.cc_spell_capacity} spell space. They count as spells you bring, and the plan uses them.`}
+              group="cc_spells"
+              units={C.spells}
+              slots={army.cc_spells ?? []}
+              buildings={army.buildings}
+              left={C.army.cc_spell_capacity - used.ccSpells}
+              unitWord="space"
+              issuesFor={issuesFor}
+              onSlot={setSlot}
+              compact
+            />
+          )}
+          {(C.sieges?.length ?? 0) > 0 && (
+            <UnitSection
+              title="Siege machines"
+              hint={`Your Workshop holds ${C.army.siege_capacity ?? 1} machine(s); they take no troop space.`}
+              group="sieges"
+              units={C.sieges ?? []}
+              slots={army.sieges ?? []}
+              buildings={army.buildings}
+              left={(C.army.siege_capacity ?? 1) - used.sieges}
+              unitWord="space"
+              issuesFor={issuesFor}
+              onSlot={setSlot}
+              compact
+            />
           )}
         </div>
 

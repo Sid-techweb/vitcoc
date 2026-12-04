@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Header } from "../components/Shell";
+import { lastProjectId } from "../lib/project";
 import { ScreenHead } from "../components/Workflow";
 import {
-  fromLocalInput, getSample, importVillage, parseBalances, planVillage, timeZoneLabel, toLocalInput, warWindowError, when,
+  clearSaved, syncHeroesToAttack, fromLocalInput, getSample, importVillage, loadSaved, parseBalances, saveVillage, planVillage, timeZoneLabel, toLocalInput, warWindowError, when,
   type ImportResult, type Issue, type PlanResult, type Review, type Sample, type Schedule, type Snapshot, type War,
 } from "../lib/village";
 import "./village.css";
@@ -59,25 +60,31 @@ function Jobs({ schedule }: { schedule: Schedule }) {
 }
 
 export default function Village() {
+  const saved = useMemo(() => loadSaved(), []); // the player's last village, restored after a refresh
   const [sample, setSample] = useState<Sample | null>(null);
   const [loadError, setLoadError] = useState("");
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(saved?.snapshot ?? null);
 
   const [exportText, setExportText] = useState("");
   const [exportIsSample, setExportIsSample] = useState(false);
-  const [balances, setBalances] = useState<RawBalances>(BLANK);
+  const [balances, setBalances] = useState<RawBalances>(() => {
+    const r = saved?.snapshot.resources;
+    return r ? { gold: String(r.gold), elixir: String(r.elixir), dark_elixir: String(r.dark_elixir) } : BLANK;
+  });
   const [balanceErrors, setBalanceErrors] = useState<BalanceErrors>({});
   const [importError, setImportError] = useState("");
   const [importing, setImporting] = useState(false);
-  const [imported, setImported] = useState<Pick<ImportResult, "notes" | "unmapped"> | null>(null);
+  const [imported, setImported] = useState<Pick<ImportResult, "notes" | "unmapped"> | null>(saved?.imported ?? null);
 
-  const [startLocal, setStartLocal] = useState("");
-  const [endLocal, setEndLocal] = useState("");
+  const [startLocal, setStartLocal] = useState(saved?.startLocal ?? "");
+  const [endLocal, setEndLocal] = useState(saved?.endLocal ?? "");
   const [warError, setWarError] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<PlanResult | null>(null);
-  const [resultWar, setResultWar] = useState<War | null>(null);
+  const [result, setResult] = useState<PlanResult | null>(saved?.result ?? null);
+  const [resultWar, setResultWar] = useState<War | null>(saved?.resultWar ?? null);
+  const [sampleTry, setSampleTry] = useState(0);
+  const lastPlanned = useRef<string>("");
 
   const request = useRef(0);
   const resultHeading = useRef<HTMLHeadingElement>(null);
@@ -88,15 +95,50 @@ export default function Village() {
     getSample(ctl.signal)
       .then((s) => {
         setSample(s);
-        setSnapshot(s.snapshot);
-        setStartLocal(toLocalInput(s.war.start));
-        setEndLocal(toLocalInput(s.war.end));
+        setLoadError("");
+        if (!saved) {
+          // First visit only: show the labelled sample. A remembered or imported village is never replaced by it.
+          setSnapshot(s.snapshot);
+          setStartLocal(toLocalInput(s.war.start));
+          setEndLocal(toLocalInput(s.war.end));
+        }
       })
       .catch((e: Error) => {
         if (!ctl.signal.aborted) setLoadError(e.message || "Could not load the sample village.");
       });
     return () => ctl.abort();
-  }, []);
+  }, [saved, sampleTry]);
+
+  // Remember the real village (not the demo) so a refresh brings it back with its war window and result.
+  useEffect(() => {
+    if (snapshot && !snapshot.sample) saveVillage({ snapshot, startLocal, endLocal, imported, result, resultWar });
+  }, [snapshot, startLocal, endLocal, imported, result, resultWar]);
+
+  // Automatic review: when the village or the war window changes and both are valid, plan or re-check at once.
+  useEffect(() => {
+    if (!snapshot || warWindowError(startLocal, endLocal)) return;
+    const key = `${snapshot.taken_at}|${snapshot.source}|${JSON.stringify(snapshot.resources ?? {})}|${startLocal}|${endLocal}`;
+    if (key === lastPlanned.current) return;
+    if (!lastPlanned.current && result && resultWar) {
+      // Just restored after a refresh with a result for exactly this window: keep it, do not re-run.
+      if (fromLocalInput(startLocal) === resultWar.start && fromLocalInput(endLocal) === resultWar.end) {
+        lastPlanned.current = key;
+        return;
+      }
+    }
+    const timer = setTimeout(() => {
+      const changed = snapshotChanged(key);
+      lastPlanned.current = key;
+      void run(result && !changed ? (result.schedule ?? result.proposal) : null);
+    }, 400);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [snapshot, startLocal, endLocal]);
+
+  function snapshotChanged(key: string) {
+    const prev = lastPlanned.current.split("|").slice(0, 3).join("|");
+    return !!prev && prev !== key.split("|").slice(0, 3).join("|");
+  }
 
   useEffect(() => {
     if (result) resultHeading.current?.focus();
@@ -112,6 +154,7 @@ export default function Village() {
 
   function useSampleVillage() {
     if (!sample) return;
+    clearSaved(); // the demo replaces the remembered village, so a refresh will not bring the old one back
     setSnapshot(sample.snapshot);
     setImported(null);
     setImportError("");
@@ -194,6 +237,7 @@ export default function Village() {
       if (id !== request.current) return; // superseded by a newer request or a new village
       setResult(out);
       setResultWar(war);
+      void syncHeroesToAttack(out.hero_availability, war, lastProjectId("attack")); // keeps Attack's hero list in step
     } catch (e) {
       if (id === request.current) setError(e instanceof Error ? e.message : "The planner is unavailable.");
     } finally {
@@ -217,22 +261,31 @@ export default function Village() {
           lead="Import your village, enter your real balances and war window, and get an upgrade schedule that the Chief Reviewer checks. It only suggests: you start every upgrade yourself."
         />
 
-        {!sample && !loadError && <p role="status" className="muted">Loading the sample village…</p>}
-        {loadError && <p role="alert" className="vp-error">{loadError}</p>}
+        {!sample && !loadError && !snapshot && <p role="status" className="muted">Loading the demo village…</p>}
+        {loadError && (
+          <p role="alert" className="vp-error">
+            The demo village could not be loaded ({loadError}). Importing your own village below still works.{" "}
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSampleTry((n) => n + 1)}>
+              Try the demo again
+            </button>
+          </p>
+        )}
 
-        {sample && snapshot && (
+        {
           <>
-            <p className={`vp-source ${isSample ? "is-sample" : ""}`} role="status">
-              {isSample ? <span className="badge badge-gold">Sample data</span> : <span className="badge badge-grass">Your village</span>}{" "}
-              {isSample ? "Labelled sample village, not your account" : "Imported from your in-game export"} · taken {when(snapshot.taken_at)} · source{" "}
-              {snapshot.source}
-              {snapshot.town_hall ? ` · Town Hall ${snapshot.town_hall}` : ""}
-            </p>
+            {snapshot && (
+              <p className={`vp-source ${isSample ? "is-sample" : ""}`} role="status">
+                {isSample ? <span className="badge badge-gold">Sample data</span> : <span className="badge badge-grass">Your village</span>}{" "}
+                {isSample ? "Labelled sample village, not your account" : "Imported from your in-game export"} · taken {when(snapshot.taken_at)} · source{" "}
+                {snapshot.source}
+                {snapshot.town_hall ? ` · Town Hall ${snapshot.town_hall}` : ""}
+              </p>
+            )}
 
             <section className="panel" aria-labelledby="vp-import-h">
               <div className="panel-head">
                 <h2 id="vp-import-h">1. Your village</h2>
-                {!isSample && (
+                {!isSample && sample && (
                   <button type="button" className="btn btn-ghost btn-sm" onClick={useSampleVillage}>
                     Switch back to the sample village
                   </button>
@@ -285,7 +338,7 @@ export default function Village() {
                   </label>
                 ))}
                 <div className="vp-actions vp-wide">
-                  <button type="button" className="btn" onClick={loadSampleExport}>
+                  <button type="button" className="btn" disabled={!sample} onClick={loadSampleExport}>
                     Load the sample export
                   </button>
                   <button type="button" className="btn btn-primary" disabled={importing || !exportText.trim()} onClick={() => void doImport()}>
@@ -318,10 +371,11 @@ export default function Village() {
               </div>
             </section>
 
+            {snapshot && (
             <section className="panel" aria-labelledby="vp-war-h">
               <div className="panel-head">
                 <h2 id="vp-war-h">2. War window</h2>
-                {isSample && (
+                {isSample && sample && (
                   <div className="vp-actions">
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => setWar(sample.war)}>
                       Sample war date
@@ -375,6 +429,7 @@ export default function Village() {
                 )}
               </div>
             </section>
+            )}
 
             {result && resultWar && (
               <section className="panel" aria-labelledby="vp-result-h">
@@ -415,7 +470,7 @@ export default function Village() {
               </section>
             )}
           </>
-        )}
+        }
       </main>
     </div>
   );
