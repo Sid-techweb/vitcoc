@@ -1,15 +1,32 @@
 from pathlib import Path
 from typing import Literal
+from contextlib import asynccontextmanager
+import logging
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 
 from .battle.router import router as battle_router
 from .scout.router import router as scout_router
+from .scout import service as scout_service
+from .scout.detector import DetectorUnavailable
 from .contracts import BattleReview, VillageReview
 
 ROOT = Path(__file__).resolve().parents[1]
-app = FastAPI(title="ORION War Room")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        await run_in_threadpool(scout_service.warm_up)
+    except DetectorUnavailable as exc:
+        # Keep Battle available; Scout still returns its explicit 503 on upload.
+        logging.getLogger(__name__).warning("Scout warm-up unavailable: %s", exc)
+    yield
+
+
+app = FastAPI(title="ORION War Room", lifespan=lifespan)
 app.include_router(battle_router)
 app.include_router(scout_router)
 Outcome = Literal["approved", "rejected"]
