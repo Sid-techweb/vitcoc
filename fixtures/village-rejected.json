@@ -1,0 +1,12 @@
+{
+  "source": "fixture",
+  "status": "rejected",
+  "jobs": [],
+  "issues": [
+    {
+      "target_id": "queen-upgrade",
+      "reason": "The proposed upgrade overlaps the protected war window.",
+      "severity": "blocking"
+    }
+  ]
+}

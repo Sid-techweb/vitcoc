@@ -1,0 +1,30 @@
+{
+  "source": "fixture",
+  "status": "approved",
+  "plan_version": "demo-b1",
+  "steps": [
+    {
+      "id": "queen-entry",
+      "trigger": "Raid started",
+      "callout": "Deploy the Queen at the confirmed entry.",
+      "marker_ids": [
+        "east-defense"
+      ],
+      "consumes": {
+        "Archer Queen": 1
+      }
+    },
+    {
+      "id": "main-entry",
+      "trigger": "Funnel complete",
+      "callout": "Deploy the main army through the cleared entry.",
+      "marker_ids": [
+        "east-defense"
+      ],
+      "consumes": {
+        "Dragon": 2
+      }
+    }
+  ],
+  "issues": []
+}

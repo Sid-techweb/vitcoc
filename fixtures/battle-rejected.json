@@ -1,0 +1,13 @@
+{
+  "source": "fixture",
+  "status": "rejected",
+  "plan_version": "demo-b2",
+  "steps": [],
+  "issues": [
+    {
+      "target_id": "queen-entry",
+      "reason": "The entry step requires the unavailable Archer Queen.",
+      "severity": "blocking"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "source": "fixture",
+  "status": "approved",
+  "jobs": [
+    {
+      "id": "research",
+      "name": "Example research",
+      "worker": "Laboratory",
+      "currency": "Elixir",
+      "cost": 1000,
+      "start": "2026-12-04T08:00:00Z",
+      "finish": "2026-12-04T10:00:00Z",
+      "reason": "The lab is idle."
+    },
+    {
+      "id": "builder-job",
+      "name": "Example upgrade",
+      "worker": "Builder 1",
+      "currency": "Elixir",
+      "cost": 1500,
+      "start": "2026-12-04T11:00:00Z",
+      "finish": "2026-12-04T15:00:00Z",
+      "reason": "Builder becomes free in three hours."
+    }
+  ],
+  "issues": []
+}

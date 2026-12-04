@@ -1,0 +1,13 @@
+@import "tailwindcss";
+:root {font-family:Inter,system-ui,sans-serif;color:#f0f4ef;background:#111a1b;color-scheme:dark}
+header,main {padding:1.5rem clamp(1rem,6vw,6rem)}
+header {border-bottom:1px solid #435657;display:flex;align-items:center;gap:1.5rem}
+header strong {letter-spacing:.2em;color:#bef4ba} header span,small {color:#b1c5c4}
+main {max-width:56rem;margin:auto} nav {display:flex;gap:.5rem;margin:1rem 0}
+button,select {cursor:pointer;border:1px solid #536966;border-radius:.45rem;padding:.6rem 1rem;background:#203032}
+button[aria-pressed=true],article button {background:#bef4ba;color:#11251b}
+h1 {font-size:clamp(2.5rem,6vw,4rem);font-weight:700;letter-spacing:-.05em;margin:1.4rem 0}
+label {display:grid;gap:.4rem;max-width:24rem;color:#ccdcd7}
+.verdict {margin:1.5rem 0 .6rem;font-weight:600} article {background:#1b282a;padding:1.4rem;border:1px solid #415453;border-radius:.6rem;margin:.6rem 0}
+h2 {font-size:1.45rem;margin:.3rem 0 .6rem;font-weight:600} article p {margin:.4rem 0}
+:focus-visible {outline:3px solid #ffc976;outline-offset:3px}
