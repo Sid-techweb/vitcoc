@@ -9,6 +9,7 @@ from starlette.concurrency import run_in_threadpool
 
 from .battle.router import router as battle_router
 from .scout.router import router as scout_router
+from .village.router import router as village_router
 from .scout import service as scout_service
 from .scout.detector import DetectorUnavailable
 from .contracts import BattleReview, VillageReview
@@ -29,6 +30,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="ORION War Room", lifespan=lifespan)
 app.include_router(battle_router)
 app.include_router(scout_router)
+app.include_router(village_router)
 Outcome = Literal["approved", "rejected"]
 
 

@@ -100,7 +100,10 @@ and expose the port. The deployed backend only needs to reach GroqCloud; develop
 4. Tap **Mark Queen unavailable**: the approval and callouts disappear immediately. **Review previous plan** names
    the affected steps and returns a legal revision, or shows the blocker.
 5. Raid screen: tap **Funnel complete** â€” the next approved callout appears instantly with no network request.
-6. **Village Planner** (sample data for now): compare *Available builders and lab* with *Queen upgrade overlaps war*.
+6. **Village Planner** (labeled sample village): **Plan upgrades for this war** shows the idle Laboratory starting
+   research now and both builders starting after they free up, with no two jobs spending the same funds. Then
+   **Move war date earlier**: the Chief Reviewer blocks the Queen upgrade that overlaps the war, the planner revises,
+   and the revised schedule is re-checked before approval.
 
 ## What we actually tested
 
@@ -111,7 +114,8 @@ and expose the port. The deployed backend only needs to reach GroqCloud; develop
 | Battle, player/enemy levels | Attacker **TH12** (sample player state) vs enemy **TH13**, including 2 Scattershots. Other Town Halls are not tested |
 | Scout, real detector (CPU) | 13 held-out TH13 screenshots from the detector's own dataset: Air Defense, Inferno, Scattershot, Clan Castle and Town Hall all found; 6 extra priority boxes; about **0.17 s** per scan. Worked example needed **7 manual corrections** |
 | Scout, fresh web layouts | 4 TH12 + 4 TH13: Air Defense 31/32, Inferno 18/24, Scattershot 7/8, **Clan Castle 3/8**; TH12 needs a typed Town Hall level. Details in [`backend/scout/fixtures/eval_web_th12_th13.md`](backend/scout/fixtures/eval_web_th12_th13.md) |
-| Not yet verified | Deployed site on a second device, village import and scheduling, fresh phone screenshots |
+| Village Planner | Sample TH12 village: Balloon research starts now, both builders start 3 h later; moving the war earlier blocks the Queen upgrade and the revision is approved (Python, about 1–2 ms) |
+| Not yet verified | Deployed site on a second device, village import from a real export, fresh phone screenshots, the Docker image build |
 
 ## Assumptions and limits
 

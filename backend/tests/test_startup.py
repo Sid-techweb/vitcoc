@@ -22,3 +22,7 @@ def test_missing_detector_keeps_battle_available_and_logs(monkeypatch, caplog):
     with TestClient(app) as client:
         assert client.get("/api/battle/status").status_code == 200
     assert "Scout warm-up unavailable: weights missing" in caplog.text
+
+
+def test_all_agent_routers_are_registered():
+    assert {"/api/battle/plan", "/api/village/plan", "/api/scout/scan"} <= set(app.openapi()["paths"])
