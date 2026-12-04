@@ -1,0 +1,281 @@
+{
+  "mode": "fixture",
+  "status": "approved",
+  "schedule": {
+    "created_at": "2026-12-04T09:00:00+05:30",
+    "jobs": [
+      {
+        "id": "balloon->8",
+        "name": "Balloon 7 -> 8",
+        "item": "balloon",
+        "target": "balloon",
+        "from_level": 7,
+        "to_level": 8,
+        "kind": "research",
+        "worker": "Laboratory",
+        "resource": "Elixir",
+        "cost": 5000000,
+        "start": "2026-12-04T09:00:00+05:30",
+        "finish": "2026-12-07T21:00:00+05:30",
+        "status": "scheduled",
+        "priority": 50,
+        "reason": "used in your attacks; starts now",
+        "preview": true
+      },
+      {
+        "id": "x-bow#1->6",
+        "name": "X-Bow 5 -> 6",
+        "item": "x-bow",
+        "target": "x-bow#1",
+        "from_level": 5,
+        "to_level": 6,
+        "kind": "building",
+        "worker": "Builder 1",
+        "resource": "Gold",
+        "cost": 5000000,
+        "start": "2026-12-04T12:00:00+05:30",
+        "finish": "2026-12-08T00:00:00+05:30",
+        "status": "scheduled",
+        "priority": 35,
+        "reason": "key defense; starts when Builder 1 is free",
+        "preview": true
+      },
+      {
+        "id": "grand-warden->31",
+        "name": "Grand Warden 30 -> 31",
+        "item": "grand-warden",
+        "target": "grand-warden",
+        "from_level": 30,
+        "to_level": 31,
+        "kind": "hero",
+        "worker": null,
+        "resource": "Elixir",
+        "cost": 7100000,
+        "start": null,
+        "finish": null,
+        "status": "waiting",
+        "priority": 45,
+        "reason": "hero strength for war; needs 3,100,000 more Elixir (no future income assumed)",
+        "preview": true
+      }
+    ],
+    "remaining": {
+      "gold": 500000,
+      "elixir": 4000000,
+      "dark_elixir": 120000
+    },
+    "assumptions": [
+      "No future income: every job is paid from the snapshot balance.",
+      "Laboratory and Hero Hall upgrades are left to the player.",
+      "Hero upgrades overlapping the war window (2026-12-06T18:00:00+05:30 to 2026-12-07T18:00:00+05:30) are never proposed.",
+      "Game data: https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58.",
+      "Snapshot is sample data."
+    ]
+  },
+  "proposal": {
+    "created_at": "2026-12-04T09:00:00+05:30",
+    "jobs": [
+      {
+        "id": "balloon->8",
+        "name": "Balloon 7 -> 8",
+        "item": "balloon",
+        "target": "balloon",
+        "from_level": 7,
+        "to_level": 8,
+        "kind": "research",
+        "worker": "Laboratory",
+        "resource": "Elixir",
+        "cost": 5000000,
+        "start": "2026-12-04T09:00:00+05:30",
+        "finish": "2026-12-07T21:00:00+05:30",
+        "status": "scheduled",
+        "priority": 50,
+        "reason": "used in your attacks; starts now",
+        "preview": true
+      },
+      {
+        "id": "archer-queen->61",
+        "name": "Archer Queen 60 -> 61",
+        "item": "archer-queen",
+        "target": "archer-queen",
+        "from_level": 60,
+        "to_level": 61,
+        "kind": "hero",
+        "worker": "Builder 1",
+        "resource": "Dark Elixir",
+        "cost": 107000,
+        "start": "2026-12-04T12:00:00+05:30",
+        "finish": "2026-12-08T12:00:00+05:30",
+        "status": "scheduled",
+        "priority": 45,
+        "reason": "hero strength for war; starts when Builder 1 is free",
+        "preview": true
+      },
+      {
+        "id": "x-bow#1->6",
+        "name": "X-Bow 5 -> 6",
+        "item": "x-bow",
+        "target": "x-bow#1",
+        "from_level": 5,
+        "to_level": 6,
+        "kind": "building",
+        "worker": "Builder 2",
+        "resource": "Gold",
+        "cost": 5000000,
+        "start": "2026-12-04T12:00:00+05:30",
+        "finish": "2026-12-08T00:00:00+05:30",
+        "status": "scheduled",
+        "priority": 35,
+        "reason": "key defense; starts when Builder 2 is free",
+        "preview": true
+      }
+    ],
+    "remaining": {
+      "gold": 500000,
+      "elixir": 4000000,
+      "dark_elixir": 13000
+    },
+    "assumptions": [
+      "No future income: every job is paid from the snapshot balance.",
+      "Laboratory and Hero Hall upgrades are left to the player.",
+      "Hero upgrades overlapping the war window (2026-12-10T18:00:00+05:30 to 2026-12-11T18:00:00+05:30) are never proposed.",
+      "Game data: https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58.",
+      "Snapshot is sample data."
+    ]
+  },
+  "review": {
+    "status": "rejected",
+    "issues": [
+      {
+        "job_id": "archer-queen->61",
+        "code": "HERO_WAR_CONFLICT",
+        "reason": "Archer Queen would be upgrading during the war (2026-12-06T18:00:00+05:30 to 2026-12-07T18:00:00+05:30)",
+        "severity": "blocking"
+      },
+      {
+        "job_id": "snapshot",
+        "code": "SAMPLE_DATA",
+        "reason": "this plan uses labelled sample data, not a real village",
+        "severity": "warning"
+      }
+    ],
+    "checks": [
+      "known item and level sequence from the snapshot",
+      "Town Hall / Laboratory / Hero Hall prerequisites",
+      "cost and duration recomputed from pinned game data",
+      "worker exists, is free and has no overlapping jobs",
+      "target not already upgrading or upgraded twice",
+      "resource ledger from the snapshot balance (no income): no double spending",
+      "hero upgrades do not overlap the war window"
+    ]
+  },
+  "revision": {
+    "created_at": "2026-12-04T09:00:00+05:30",
+    "jobs": [
+      {
+        "id": "balloon->8",
+        "name": "Balloon 7 -> 8",
+        "item": "balloon",
+        "target": "balloon",
+        "from_level": 7,
+        "to_level": 8,
+        "kind": "research",
+        "worker": "Laboratory",
+        "resource": "Elixir",
+        "cost": 5000000,
+        "start": "2026-12-04T09:00:00+05:30",
+        "finish": "2026-12-07T21:00:00+05:30",
+        "status": "scheduled",
+        "priority": 50,
+        "reason": "used in your attacks; starts now",
+        "preview": true
+      },
+      {
+        "id": "x-bow#1->6",
+        "name": "X-Bow 5 -> 6",
+        "item": "x-bow",
+        "target": "x-bow#1",
+        "from_level": 5,
+        "to_level": 6,
+        "kind": "building",
+        "worker": "Builder 1",
+        "resource": "Gold",
+        "cost": 5000000,
+        "start": "2026-12-04T12:00:00+05:30",
+        "finish": "2026-12-08T00:00:00+05:30",
+        "status": "scheduled",
+        "priority": 35,
+        "reason": "key defense; starts when Builder 1 is free",
+        "preview": true
+      },
+      {
+        "id": "grand-warden->31",
+        "name": "Grand Warden 30 -> 31",
+        "item": "grand-warden",
+        "target": "grand-warden",
+        "from_level": 30,
+        "to_level": 31,
+        "kind": "hero",
+        "worker": null,
+        "resource": "Elixir",
+        "cost": 7100000,
+        "start": null,
+        "finish": null,
+        "status": "waiting",
+        "priority": 45,
+        "reason": "hero strength for war; needs 3,100,000 more Elixir (no future income assumed)",
+        "preview": true
+      }
+    ],
+    "remaining": {
+      "gold": 500000,
+      "elixir": 4000000,
+      "dark_elixir": 120000
+    },
+    "assumptions": [
+      "No future income: every job is paid from the snapshot balance.",
+      "Laboratory and Hero Hall upgrades are left to the player.",
+      "Hero upgrades overlapping the war window (2026-12-06T18:00:00+05:30 to 2026-12-07T18:00:00+05:30) are never proposed.",
+      "Game data: https://github.com/chiefpansancolt/clash-of-clans-data@7afaa0375e58.",
+      "Snapshot is sample data."
+    ]
+  },
+  "revision_review": {
+    "status": "approved",
+    "issues": [
+      {
+        "job_id": "snapshot",
+        "code": "SAMPLE_DATA",
+        "reason": "this plan uses labelled sample data, not a real village",
+        "severity": "warning"
+      }
+    ],
+    "checks": [
+      "known item and level sequence from the snapshot",
+      "Town Hall / Laboratory / Hero Hall prerequisites",
+      "cost and duration recomputed from pinned game data",
+      "worker exists, is free and has no overlapping jobs",
+      "target not already upgrading or upgraded twice",
+      "resource ledger from the snapshot balance (no income): no double spending",
+      "hero upgrades do not overlap the war window"
+    ]
+  },
+  "hero_availability": [
+    {
+      "item": "barbarian-king",
+      "available_for_war": true,
+      "reason": "no confirmed upgrade overlaps the war"
+    },
+    {
+      "item": "archer-queen",
+      "available_for_war": true,
+      "reason": "no confirmed upgrade overlaps the war"
+    },
+    {
+      "item": "grand-warden",
+      "available_for_war": true,
+      "reason": "no confirmed upgrade overlaps the war"
+    }
+  ],
+  "timings_ms": {}
+}

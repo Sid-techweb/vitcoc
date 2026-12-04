@@ -1,0 +1,43 @@
+{
+  "source": "fixture",
+  "status": "approved",
+  "jobs": [
+    {
+      "id": "balloon->8",
+      "name": "Balloon 7 -> 8",
+      "worker": "Laboratory",
+      "currency": "Elixir",
+      "cost": 5000000,
+      "start": "2026-12-04T09:00:00+05:30",
+      "finish": "2026-12-07T21:00:00+05:30",
+      "reason": "used in your attacks; starts now"
+    },
+    {
+      "id": "archer-queen->61",
+      "name": "Archer Queen 60 -> 61",
+      "worker": "Builder 1",
+      "currency": "Dark Elixir",
+      "cost": 107000,
+      "start": "2026-12-04T12:00:00+05:30",
+      "finish": "2026-12-08T12:00:00+05:30",
+      "reason": "hero strength for war; starts when Builder 1 is free"
+    },
+    {
+      "id": "x-bow#1->6",
+      "name": "X-Bow 5 -> 6",
+      "worker": "Builder 2",
+      "currency": "Gold",
+      "cost": 5000000,
+      "start": "2026-12-04T12:00:00+05:30",
+      "finish": "2026-12-08T00:00:00+05:30",
+      "reason": "key defense; starts when Builder 2 is free"
+    }
+  ],
+  "issues": [
+    {
+      "target_id": "snapshot",
+      "reason": "SAMPLE_DATA: this plan uses labelled sample data, not a real village",
+      "severity": "warning"
+    }
+  ]
+}

@@ -99,10 +99,8 @@ def test_scale_estimate_is_labelled_and_never_draws(png_bytes, fake_detector):
     assert all(d.range is None or d.range.radius_norm_x is None for d in res.detections)
 
 
-def test_scale_estimate_needs_enough_buildings(png_bytes):
-    from conftest import FakeDetector
-
-    res = scan(png_bytes, detector=FakeDetector([RawDetection("ad", 100, 100, 160, 160, 0.9)]))
+def test_scale_estimate_needs_enough_buildings(png_bytes, fake_detector):
+    res = scan(png_bytes, detector=type(fake_detector)([RawDetection("ad", 100, 100, 160, 160, 0.9)]))
     assert res.calibration.tile_px is None and not res.calibration.estimated
     assert any("not calibrated" in w for w in res.warnings)
 

@@ -1,0 +1,138 @@
+{
+  "taken_at": "2026-12-04T09:00:00+05:30",
+  "source": "sample",
+  "sample": true,
+  "town_hall": 12,
+  "hero_hall": 6,
+  "resources": {
+    "gold": 5500000,
+    "elixir": 9000000,
+    "dark_elixir": 120000
+  },
+  "builders": [
+    {
+      "id": "Builder 1",
+      "busy_until": "2026-12-04T12:00:00+05:30",
+      "busy_with": "x-bow#3"
+    },
+    {
+      "id": "Builder 2",
+      "busy_until": "2026-12-04T12:00:00+05:30",
+      "busy_with": "clan-castle#1"
+    }
+  ],
+  "lab": {
+    "level": 10,
+    "busy_until": null,
+    "busy_with": null
+  },
+  "buildings": [
+    {
+      "id": "air-defense#1",
+      "item": "air-defense",
+      "level": 9
+    },
+    {
+      "id": "air-defense#2",
+      "item": "air-defense",
+      "level": 9
+    },
+    {
+      "id": "air-defense#3",
+      "item": "air-defense",
+      "level": 9
+    },
+    {
+      "id": "air-defense#4",
+      "item": "air-defense",
+      "level": 9
+    },
+    {
+      "id": "inferno-tower#1",
+      "item": "inferno-tower",
+      "level": 5
+    },
+    {
+      "id": "inferno-tower#2",
+      "item": "inferno-tower",
+      "level": 5
+    },
+    {
+      "id": "inferno-tower#3",
+      "item": "inferno-tower",
+      "level": 5
+    },
+    {
+      "id": "x-bow#1",
+      "item": "x-bow",
+      "level": 5
+    },
+    {
+      "id": "x-bow#2",
+      "item": "x-bow",
+      "level": 5
+    },
+    {
+      "id": "x-bow#3",
+      "item": "x-bow",
+      "level": 5
+    },
+    {
+      "id": "army-camp#1",
+      "item": "army-camp",
+      "level": 9
+    },
+    {
+      "id": "army-camp#2",
+      "item": "army-camp",
+      "level": 9
+    },
+    {
+      "id": "army-camp#3",
+      "item": "army-camp",
+      "level": 9
+    },
+    {
+      "id": "army-camp#4",
+      "item": "army-camp",
+      "level": 9
+    },
+    {
+      "id": "clan-castle#1",
+      "item": "clan-castle",
+      "level": 7
+    }
+  ],
+  "research": {
+    "balloon": 7,
+    "lava-hound": 4,
+    "freeze-spell": 6,
+    "lightning-spell": 8,
+    "rage-spell": 5
+  },
+  "heroes": [
+    {
+      "item": "barbarian-king",
+      "level": 60
+    },
+    {
+      "item": "archer-queen",
+      "level": 60
+    },
+    {
+      "item": "grand-warden",
+      "level": 30
+    }
+  ],
+  "army_focus": [
+    "balloon",
+    "lava-hound",
+    "freeze-spell",
+    "rage-spell"
+  ],
+  "manual_fields": [
+    "resources",
+    "builders",
+    "lab"
+  ]
+}
