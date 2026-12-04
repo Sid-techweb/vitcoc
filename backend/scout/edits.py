@@ -4,11 +4,12 @@ from __future__ import annotations
 import hashlib
 import json
 
-from .core import range_for, sanity_warnings, uncertain_zones
+from .core import estimate_scale, range_for, sanity_warnings, scale_warning, uncertain_zones
 from .schemas import (
     PRIORITY_TYPES,
     AddMarker,
     BuildingType,
+    Calibration,
     Certainty,
     ConfirmedMap,
     ConfirmMarker,
@@ -91,6 +92,8 @@ def apply_edits(req: ConfirmRequest) -> ConfirmedMap:
             records.append(EditRecord(op="confirm", id=e.id, detail="kept as detected"))
 
     final = sorted(markers.values(), key=lambda d: d.id)
+    if not calibration.calibrated:  # player moved/added boxes -> re-estimate (or drop) the scale
+        calibration = estimate_scale(final, w) or Calibration()
     for m in final:
         m.range = range_for(m.building_type, calibration, w, h)
 
@@ -112,8 +115,8 @@ def apply_edits(req: ConfirmRequest) -> ConfirmedMap:
         "markers": [m.model_dump(exclude={"range"}) for m in final],
     }
     warnings = sanity_warnings(final, th)
-    if not calibration.calibrated:
-        warnings.append("Image scale not calibrated - ranges shown in tiles only, not drawn.")
+    if (sw := scale_warning(calibration)) is not None:
+        warnings.append(sw)
     return ConfirmedMap(
         scan_id=scout.scan_id,
         map_version=_map_version(payload),

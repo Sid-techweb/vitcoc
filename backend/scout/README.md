@@ -46,6 +46,18 @@ Errors are text in `detail`: 415 unreadable image, 422 bad calibration, 409 edit
 {"op": "confirm", "id": "scattershot-1"}
 ```
 
+### Scale estimate (automatic) and Battle scale fields
+- Every scan estimates the on-screen tile width: median of `box width px / footprint tiles` over detected
+  buildings (footprints from pinned data; TH 4, CC 3). Returned as `calibration` with `estimated: true`,
+  `calibrated: false`, `method: "auto_footprint_estimate"` and `spread` (MAD/median). Needs >=5 buildings
+  and spread <= 25%, else no estimate. Re-estimated after player edits. Measured on 13 real TH13 scans:
+  19-25 px per tile at 1920 px, spread 9-14%. Boxes hug the drawn building, not the full footprint, so the
+  absolute value is approximate; it **never** turns on range drawing (only player calibration does).
+- `/confirm/battle` adds `range_tiles` per marker (null when no verified range; trap zones null) and map
+  `tile_px` (player-calibrated, else estimate, else null) **once `backend/battle/schemas.py` declares those
+  fields** (auto-detected, so it never breaks the current schema). Sample:
+  [`fixtures/th13_battle_confirmed_map_scaled.json`](fixtures/th13_battle_confirmed_map_scaled.json).
+
 ### Calibration (optional)
 `{"calibrated": true, "tile_px": 28.3, "tile_height_px": 21.2, "method": "two_click"}` — on-screen width
 and height of one tile diamond in original-image pixels. A ground range of R tiles is drawn as an ellipse

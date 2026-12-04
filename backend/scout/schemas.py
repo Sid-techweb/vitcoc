@@ -105,6 +105,13 @@ class Calibration(BaseModel):
         default=None, gt=0, description="on-screen height of one tile diamond; omitted = same as width"
     )
     method: Optional[str] = None
+    estimated: bool = Field(
+        default=False,
+        description="tile_px is an automatic estimate from building sizes (calibrated stays False)",
+    )
+    spread: Optional[float] = Field(
+        default=None, ge=0, description="relative spread (MAD / median) of the per-building estimates"
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> "Calibration":

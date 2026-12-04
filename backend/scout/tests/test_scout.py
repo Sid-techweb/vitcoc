@@ -87,7 +87,32 @@ def test_range_in_tiles_only_when_not_calibrated(png_bytes, fake_detector):
     assert "clash-of-clans-data@" in ad.range.source
     cc = next(d for d in res.detections if d.building_type == BuildingType.clan_castle)
     assert cc.range is None  # no verified value -> nothing drawn
+    assert any("calibrate to draw ranges" in w for w in res.warnings)
+
+
+def test_scale_estimate_is_labelled_and_never_draws(png_bytes, fake_detector):
+    res = scan(png_bytes, detector=fake_detector)
+    cal = res.calibration
+    assert cal.estimated and not cal.calibrated and cal.method == "auto_footprint_estimate"
+    # fake boxes: AD 60px/3, inferno 40px/2, scattershot 60px/3, CC 40px/3, TH 80px/4, cannon 40px/3
+    assert cal.tile_px == pytest.approx(20.0)
+    assert all(d.range is None or d.range.radius_norm_x is None for d in res.detections)
+
+
+def test_scale_estimate_needs_enough_buildings(png_bytes):
+    from conftest import FakeDetector
+
+    res = scan(png_bytes, detector=FakeDetector([RawDetection("ad", 100, 100, 160, 160, 0.9)]))
+    assert res.calibration.tile_px is None and not res.calibration.estimated
     assert any("not calibrated" in w for w in res.warnings)
+
+
+def test_player_calibration_overrides_estimate(png_bytes, fake_detector):
+    res = scan(png_bytes, detector=fake_detector)
+    cm = _confirm(res, [], calibration={"calibrated": True, "tile_px": 30, "method": "two_click"})
+    assert cm.calibration.calibrated and cm.calibration.tile_px == 30 and not cm.calibration.estimated
+    ad = next(m for m in cm.markers if m.building_type == BuildingType.air_defense)
+    assert ad.range.radius_norm_x is not None
 
 
 def test_range_drawn_when_calibrated(png_bytes, fake_detector):

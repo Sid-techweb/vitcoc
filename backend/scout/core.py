@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import statistics
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -14,6 +15,7 @@ from .schemas import (
     PRIORITY_TYPES,
     BuildingType,
     Calibration,
+    Certainty,
     Detection,
     EnemyTownHall,
     ImageInfo,
@@ -60,6 +62,11 @@ GAMEDATA_ID: dict[BuildingType, str] = {
 }
 
 TRAP_ZONE_TYPES = PRIORITY_TYPES | {BuildingType.town_hall, BuildingType.eagle_artillery}
+
+# Footprint edge in tiles (pinned data "size" field; TH and CC are not in the defense files).
+EXTRA_FOOTPRINT = {BuildingType.town_hall: 4, BuildingType.clan_castle: 3}
+MIN_SCALE_SAMPLES = 5
+MAX_SCALE_SPREAD = 0.25
 
 CREDITS = [
     "Detector: keremberke/yolov5m-clash-of-clans (Hugging Face), trained on the "
@@ -210,6 +217,45 @@ def sanity_warnings(markers: list[Detection], th: EnemyTownHall) -> list[str]:
     return warnings
 
 
+def footprint_tiles(t: BuildingType) -> Optional[int]:
+    if t in EXTRA_FOOTPRINT:
+        return EXTRA_FOOTPRINT[t]
+    gid = GAMEDATA_ID.get(t)
+    return int(load_gamedata()["defenses"][gid]["size"].split("x")[0]) if gid else None
+
+
+def estimate_scale(markers: Iterable[Detection], width: int) -> Optional[Calibration]:
+    """Approximate on-screen tile width = median(box width px / footprint tiles).
+
+    Measured on 13 real TH13 scans: per-image spread (MAD/median) 9-14%. Boxes hug the drawn
+    building, not the full footprint, so the absolute value is approximate. Never sets calibrated=True.
+    """
+    vals = []
+    for m in markers:
+        n = footprint_tiles(m.building_type)
+        if n and m.certainty != Certainty.uncertain:
+            vals.append((m.box[2] - m.box[0]) * width / n)
+    if len(vals) < MIN_SCALE_SAMPLES:
+        return None
+    med = statistics.median(vals)
+    spread = statistics.median(abs(v - med) for v in vals) / med
+    if spread > MAX_SCALE_SPREAD:
+        return None
+    return Calibration(
+        calibrated=False, tile_px=round(med, 2), method="auto_footprint_estimate", estimated=True,
+        spread=round(spread, 3),
+    )
+
+
+def scale_warning(cal: Calibration) -> Optional[str]:
+    if cal.calibrated:
+        return None
+    if cal.estimated and cal.tile_px:
+        return (f"Scale estimated from building sizes (~{cal.tile_px:.0f} px per tile, spread "
+                f"{(cal.spread or 0):.0%}); calibrate to draw ranges.")
+    return "Image scale not calibrated - ranges shown in tiles only, not drawn."
+
+
 def build_result(
     raws: list[RawDetection],
     width: int,
@@ -257,8 +303,10 @@ def build_result(
             warnings.append(f"{len(th_dets)} Town Halls detected - delete the false ones.")
     else:
         warnings.append("No Town Hall detected - player must enter the enemy Town Hall level.")
-    if not calibration.calibrated:
-        warnings.append("Image scale not calibrated - ranges shown in tiles only, not drawn.")
+    if not calibration.calibrated and not calibration.estimated:
+        calibration = estimate_scale(dets, width) or calibration
+    if (w := scale_warning(calibration)) is not None:
+        warnings.append(w)
     warnings += sanity_warnings(dets, th)
     scan_id = "scan-" + hashlib.sha256(
         (image_sha256 + (model.name if model else "") + (model.revision or "" if model else "")).encode()

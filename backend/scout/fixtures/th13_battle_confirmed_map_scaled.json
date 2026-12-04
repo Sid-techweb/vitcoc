@@ -1,0 +1,789 @@
+{
+  "image_width": 1920,
+  "image_height": 1920,
+  "enemy_town_hall": 13,
+  "markers": [
+    {
+      "id": "air_defense-1",
+      "type": "air_defense",
+      "box": [
+        0.47886,
+        0.32311,
+        0.5114,
+        0.37008
+      ],
+      "level": null,
+      "confidence": 0.932,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 10.0
+    },
+    {
+      "id": "air_defense-2",
+      "type": "air_defense",
+      "box": [
+        0.60808,
+        0.42028,
+        0.64108,
+        0.46827
+      ],
+      "level": null,
+      "confidence": 0.9252,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 10.0
+    },
+    {
+      "id": "air_defense-4",
+      "type": "air_defense",
+      "box": [
+        0.33055,
+        0.44789,
+        0.36261,
+        0.49533
+      ],
+      "level": null,
+      "confidence": 0.9113,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 10.0
+    },
+    {
+      "id": "air_defense-5",
+      "type": "air_defense",
+      "box": [
+        0.45098,
+        0.53923,
+        0.48356,
+        0.58672
+      ],
+      "level": null,
+      "confidence": 0.9398,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 10.0
+    },
+    {
+      "id": "air_defense-6",
+      "type": "other",
+      "box": [
+        0.47819,
+        0.53747,
+        0.50751,
+        0.57413
+      ],
+      "level": null,
+      "confidence": 0.878,
+      "uncertain": false,
+      "player_edited": true,
+      "range_tiles": 15.0
+    },
+    {
+      "id": "air_sweeper-1",
+      "type": "other",
+      "box": [
+        0.57974,
+        0.44685,
+        0.60948,
+        0.48158
+      ],
+      "level": null,
+      "confidence": 0.8325,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 15.0
+    },
+    {
+      "id": "bomb_tower-1",
+      "type": "other",
+      "box": [
+        0.62058,
+        0.48708,
+        0.64757,
+        0.52998
+      ],
+      "level": null,
+      "confidence": 0.8841,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 6.0
+    },
+    {
+      "id": "bomb_tower-2",
+      "type": "other",
+      "box": [
+        0.53698,
+        0.5504,
+        0.56328,
+        0.59351
+      ],
+      "level": null,
+      "confidence": 0.8637,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 6.0
+    },
+    {
+      "id": "cannon-1",
+      "type": "other",
+      "box": [
+        0.49208,
+        0.29578,
+        0.53474,
+        0.33362
+      ],
+      "level": null,
+      "confidence": 0.9252,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 9.0
+    },
+    {
+      "id": "cannon-2",
+      "type": "other",
+      "box": [
+        0.62295,
+        0.37974,
+        0.66348,
+        0.4166
+      ],
+      "level": null,
+      "confidence": 0.9351,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 9.0
+    },
+    {
+      "id": "cannon-3",
+      "type": "other",
+      "box": [
+        0.26033,
+        0.41565,
+        0.30037,
+        0.45185
+      ],
+      "level": null,
+      "confidence": 0.9281,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 9.0
+    },
+    {
+      "id": "cannon-4",
+      "type": "other",
+      "box": [
+        0.67725,
+        0.49275,
+        0.71969,
+        0.52924
+      ],
+      "level": null,
+      "confidence": 0.9295,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 9.0
+    },
+    {
+      "id": "cannon-5",
+      "type": "other",
+      "box": [
+        0.31539,
+        0.52748,
+        0.35694,
+        0.5627
+      ],
+      "level": null,
+      "confidence": 0.9309,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 9.0
+    },
+    {
+      "id": "cannon-6",
+      "type": "other",
+      "box": [
+        0.58697,
+        0.56593,
+        0.62333,
+        0.59516
+      ],
+      "level": null,
+      "confidence": 0.7184,
+      "uncertain": false,
+      "player_edited": true,
+      "range_tiles": null
+    },
+    {
+      "id": "cannon-7",
+      "type": "other",
+      "box": [
+        0.55738,
+        0.58173,
+        0.59798,
+        0.61905
+      ],
+      "level": null,
+      "confidence": 0.9347,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 9.0
+    },
+    {
+      "id": "cannon-8",
+      "type": "other",
+      "box": [
+        0.44396,
+        0.60699,
+        0.48444,
+        0.64652
+      ],
+      "level": null,
+      "confidence": 0.9123,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 9.0
+    },
+    {
+      "id": "clan_castle-1",
+      "type": "clan_castle",
+      "box": [
+        0.41658,
+        0.51773,
+        0.4623,
+        0.57121
+      ],
+      "level": null,
+      "confidence": 0.8623,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": null
+    },
+    {
+      "id": "eagle_artillery-1",
+      "type": "other",
+      "box": [
+        0.54562,
+        0.49538,
+        0.59031,
+        0.55177
+      ],
+      "level": null,
+      "confidence": 0.8927,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 50.0
+    },
+    {
+      "id": "inferno_tower-1",
+      "type": "inferno_tower",
+      "box": [
+        0.57275,
+        0.3904,
+        0.59924,
+        0.43208
+      ],
+      "level": null,
+      "confidence": 0.8441,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 9.0
+    },
+    {
+      "id": "inferno_tower-2",
+      "type": "inferno_tower",
+      "box": [
+        0.65723,
+        0.45334,
+        0.6826,
+        0.49493
+      ],
+      "level": null,
+      "confidence": 0.8734,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 9.0
+    },
+    {
+      "id": "inferno_tower-3",
+      "type": "inferno_tower",
+      "box": [
+        0.49163,
+        0.57912,
+        0.51652,
+        0.62105
+      ],
+      "level": null,
+      "confidence": 0.8455,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 9.0
+    },
+    {
+      "id": "mortar-1",
+      "type": "other",
+      "box": [
+        0.54204,
+        0.31383,
+        0.57796,
+        0.35101
+      ],
+      "level": null,
+      "confidence": 0.9212,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 11.0
+    },
+    {
+      "id": "mortar-2",
+      "type": "other",
+      "box": [
+        0.3942,
+        0.32939,
+        0.42914,
+        0.36499
+      ],
+      "level": null,
+      "confidence": 0.9268,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 11.0
+    },
+    {
+      "id": "mortar-3",
+      "type": "other",
+      "box": [
+        0.30995,
+        0.39117,
+        0.34485,
+        0.42794
+      ],
+      "level": null,
+      "confidence": 0.9268,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 11.0
+    },
+    {
+      "id": "mortar-4",
+      "type": "other",
+      "box": [
+        0.29139,
+        0.50385,
+        0.32777,
+        0.53955
+      ],
+      "level": null,
+      "confidence": 0.9242,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 11.0
+    },
+    {
+      "id": "player-archer_queen_altar-1",
+      "type": "other",
+      "box": [
+        0.51094,
+        0.53906,
+        0.54844,
+        0.56875
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": false,
+      "player_edited": true,
+      "range_tiles": null
+    },
+    {
+      "id": "player-barbarian_king_altar-1",
+      "type": "other",
+      "box": [
+        0.57656,
+        0.49062,
+        0.61719,
+        0.51875
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": false,
+      "player_edited": true,
+      "range_tiles": null
+    },
+    {
+      "id": "player-royal_champion_altar-1",
+      "type": "other",
+      "box": [
+        0.35938,
+        0.49219,
+        0.38906,
+        0.51719
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": false,
+      "player_edited": true,
+      "range_tiles": null
+    },
+    {
+      "id": "scattershot-1",
+      "type": "scattershot",
+      "box": [
+        0.52163,
+        0.3697,
+        0.56053,
+        0.4095
+      ],
+      "level": null,
+      "confidence": 0.8755,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 10.0
+    },
+    {
+      "id": "scattershot-2",
+      "type": "scattershot",
+      "box": [
+        0.39036,
+        0.50872,
+        0.42965,
+        0.54468
+      ],
+      "level": null,
+      "confidence": 0.8769,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 10.0
+    },
+    {
+      "id": "town_hall-1",
+      "type": "town_hall",
+      "box": [
+        0.45907,
+        0.4278,
+        0.51029,
+        0.49074
+      ],
+      "level": null,
+      "confidence": 0.9427,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": null
+    },
+    {
+      "id": "wizard_tower-1",
+      "type": "other",
+      "box": [
+        0.36495,
+        0.34429,
+        0.39751,
+        0.38638
+      ],
+      "level": null,
+      "confidence": 0.9183,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 7.0
+    },
+    {
+      "id": "wizard_tower-2",
+      "type": "other",
+      "box": [
+        0.65419,
+        0.39353,
+        0.68513,
+        0.43514
+      ],
+      "level": null,
+      "confidence": 0.9277,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 7.0
+    },
+    {
+      "id": "wizard_tower-3",
+      "type": "other",
+      "box": [
+        0.30061,
+        0.43538,
+        0.33302,
+        0.47641
+      ],
+      "level": null,
+      "confidence": 0.9271,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 7.0
+    },
+    {
+      "id": "wizard_tower-4",
+      "type": "other",
+      "box": [
+        0.61734,
+        0.53247,
+        0.64829,
+        0.57357
+      ],
+      "level": null,
+      "confidence": 0.9333,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 7.0
+    },
+    {
+      "id": "wizard_tower-5",
+      "type": "other",
+      "box": [
+        0.37461,
+        0.55863,
+        0.40688,
+        0.6026
+      ],
+      "level": null,
+      "confidence": 0.9357,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 7.0
+    },
+    {
+      "id": "x_bow-1",
+      "type": "other",
+      "box": [
+        0.43735,
+        0.35244,
+        0.4763,
+        0.38757
+      ],
+      "level": null,
+      "confidence": 0.8931,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 14.0
+    },
+    {
+      "id": "x_bow-2",
+      "type": "other",
+      "box": [
+        0.40942,
+        0.37255,
+        0.44857,
+        0.40896
+      ],
+      "level": null,
+      "confidence": 0.9176,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 14.0
+    },
+    {
+      "id": "x_bow-3",
+      "type": "other",
+      "box": [
+        0.3826,
+        0.39405,
+        0.42119,
+        0.42934
+      ],
+      "level": null,
+      "confidence": 0.9118,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 14.0
+    },
+    {
+      "id": "x_bow-4",
+      "type": "other",
+      "box": [
+        0.35355,
+        0.4128,
+        0.39249,
+        0.45047
+      ],
+      "level": null,
+      "confidence": 0.9086,
+      "uncertain": false,
+      "player_edited": false,
+      "range_tiles": 14.0
+    },
+    {
+      "id": "zone-traps-air_defense-1",
+      "type": "trap_zone",
+      "box": [
+        0.45445,
+        0.28788,
+        0.5358,
+        0.40531
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": true,
+      "player_edited": false,
+      "range_tiles": null
+    },
+    {
+      "id": "zone-traps-air_defense-2",
+      "type": "trap_zone",
+      "box": [
+        0.58333,
+        0.38429,
+        0.66583,
+        0.50426
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": true,
+      "player_edited": false,
+      "range_tiles": null
+    },
+    {
+      "id": "zone-traps-air_defense-4",
+      "type": "trap_zone",
+      "box": [
+        0.30651,
+        0.41231,
+        0.38665,
+        0.53091
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": true,
+      "player_edited": false,
+      "range_tiles": null
+    },
+    {
+      "id": "zone-traps-air_defense-5",
+      "type": "trap_zone",
+      "box": [
+        0.42654,
+        0.50361,
+        0.50799,
+        0.62234
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": true,
+      "player_edited": false,
+      "range_tiles": null
+    },
+    {
+      "id": "zone-traps-clan_castle-1",
+      "type": "trap_zone",
+      "box": [
+        0.38229,
+        0.47762,
+        0.49659,
+        0.61132
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": true,
+      "player_edited": false,
+      "range_tiles": null
+    },
+    {
+      "id": "zone-traps-eagle_artillery-1",
+      "type": "trap_zone",
+      "box": [
+        0.5121,
+        0.45309,
+        0.62383,
+        0.59406
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": true,
+      "player_edited": false,
+      "range_tiles": null
+    },
+    {
+      "id": "zone-traps-inferno_tower-1",
+      "type": "trap_zone",
+      "box": [
+        0.55288,
+        0.35914,
+        0.61911,
+        0.46334
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": true,
+      "player_edited": false,
+      "range_tiles": null
+    },
+    {
+      "id": "zone-traps-inferno_tower-2",
+      "type": "trap_zone",
+      "box": [
+        0.6382,
+        0.42215,
+        0.70163,
+        0.52612
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": true,
+      "player_edited": false,
+      "range_tiles": null
+    },
+    {
+      "id": "zone-traps-inferno_tower-3",
+      "type": "trap_zone",
+      "box": [
+        0.47296,
+        0.54767,
+        0.53519,
+        0.6525
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": true,
+      "player_edited": false,
+      "range_tiles": null
+    },
+    {
+      "id": "zone-traps-scattershot-1",
+      "type": "trap_zone",
+      "box": [
+        0.49246,
+        0.33985,
+        0.5897,
+        0.43935
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": true,
+      "player_edited": false,
+      "range_tiles": null
+    },
+    {
+      "id": "zone-traps-scattershot-2",
+      "type": "trap_zone",
+      "box": [
+        0.36089,
+        0.48175,
+        0.45912,
+        0.57165
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": true,
+      "player_edited": false,
+      "range_tiles": null
+    },
+    {
+      "id": "zone-traps-town_hall-1",
+      "type": "trap_zone",
+      "box": [
+        0.42065,
+        0.3806,
+        0.5487,
+        0.53795
+      ],
+      "level": null,
+      "confidence": null,
+      "uncertain": true,
+      "player_edited": false,
+      "range_tiles": null
+    }
+  ],
+  "map_version": 218484838,
+  "tile_px": 22.68
+}

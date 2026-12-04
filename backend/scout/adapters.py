@@ -14,6 +14,15 @@ BATTLE_TYPES = {"air_defense", "inferno_tower", "scattershot", "clan_castle", "t
 LOW_CONFIDENCE = 0.5
 
 
+def battle_accepts_scale_fields() -> bool:
+    """Battle's schema forbids unknown fields; only send range_tiles / tile_px once it declares them."""
+    try:
+        from backend.battle import schemas as battle
+    except ImportError:
+        return False
+    return "range_tiles" in battle.Marker.model_fields and "tile_px" in battle.ConfirmedMap.model_fields
+
+
 class NotReadyForBattle(ValueError):
     """The map cannot be handed to planning yet (e.g. enemy Town Hall unknown)."""
 
@@ -40,8 +49,17 @@ def version_number(map_version: str) -> int:
     return int(map_version.removeprefix("map-")[:7], 16) + 1
 
 
-def to_battle_confirmed_map(cm: ConfirmedMap, map_version: Optional[int] = None) -> dict:
-    """Shape of backend.battle.schemas.ConfirmedMap. Pass `map_version` if the frontend keeps its own counter."""
+def to_battle_confirmed_map(
+    cm: ConfirmedMap, map_version: Optional[int] = None, scale_fields: Optional[bool] = None
+) -> dict:
+    """Shape of backend.battle.schemas.ConfirmedMap. Pass `map_version` if the frontend keeps its own counter.
+
+    scale_fields (default: auto-detect) adds `range_tiles` per marker (verified range in tiles, null when
+    unknown) and map-level `tile_px` (on-screen width of one tile diamond in original-image pixels:
+    player-calibrated, else the labelled estimate, else null).
+    """
+    if scale_fields is None:
+        scale_fields = battle_accepts_scale_fields()
     th = cm.enemy_town_hall
     if th.level is None:
         raise NotReadyForBattle("enemy Town Hall level is unknown - the player must enter it before planning")
@@ -59,6 +77,7 @@ def to_battle_confirmed_map(cm: ConfirmedMap, map_version: Optional[int] = None)
                 "uncertain": unreviewed and (m.confidence or 0) < LOW_CONFIDENCE
                 or m.building_type == BuildingType.unknown,
                 "player_edited": m.certainty in (Certainty.user_corrected, Certainty.user_confirmed),
+                **({"range_tiles": m.range.tiles if m.range else None} if scale_fields else {}),
             }
         )
     for z in cm.uncertain_zones:
@@ -72,12 +91,16 @@ def to_battle_confirmed_map(cm: ConfirmedMap, map_version: Optional[int] = None)
                     "confidence": None,
                     "uncertain": True,
                     "player_edited": False,
+                    **({"range_tiles": None} if scale_fields else {}),
                 }
             )
-    return {
+    out = {
         "image_width": cm.image.width,
         "image_height": cm.image.height,
         "enemy_town_hall": th.level,
         "markers": markers,
         "map_version": map_version if map_version is not None else version_number(cm.map_version),
     }
+    if scale_fields:
+        out["tile_px"] = cm.calibration.tile_px
+    return out

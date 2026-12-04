@@ -64,7 +64,10 @@ def main(coco_path: Path) -> None:
     )
     (FIX / "th13_confirmed_map.json").write_text(cm.model_dump_json(indent=2) + "\n", encoding="utf-8")
     (FIX / "th13_battle_confirmed_map.json").write_text(
-        json.dumps(to_battle_confirmed_map(cm), indent=2) + "\n", encoding="utf-8"
+        json.dumps(to_battle_confirmed_map(cm, scale_fields=False), indent=2) + "\n", encoding="utf-8"
+    )
+    (FIX / "th13_battle_confirmed_map_scaled.json").write_text(
+        json.dumps(to_battle_confirmed_map(cm, scale_fields=True), indent=2) + "\n", encoding="utf-8"
     )
     lines = [
         "# Player corrections for th13_enemy_base.jpg (real detector run)",
@@ -81,7 +84,8 @@ def main(coco_path: Path) -> None:
         lines.append(f"| {i} | {op} | {mid} | {detail} |")
     lines += ["", "Warnings shown to the player before corrections:", ""]
     lines += [f"- {w_}" for w_ in res.warnings]
-    lines += ["", f"Confirmed map version after corrections: `{cm.map_version}`."]
+    lines += ["", f"Confirmed map version after corrections: `{cm.map_version}`.",
+              f"Scale after corrections: {cm.calibration.model_dump(exclude_none=True)}."]
     (FIX / "th13_corrections.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

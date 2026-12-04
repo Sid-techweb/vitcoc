@@ -1174,9 +1174,11 @@
   },
   "calibration": {
     "calibrated": false,
-    "tile_px": null,
+    "tile_px": 22.34,
     "tile_height_px": null,
-    "method": null
+    "method": "auto_footprint_estimate",
+    "estimated": true,
+    "spread": 0.115
   },
   "model": {
     "name": "keremberke/yolov5m-clash-of-clans",
@@ -1184,10 +1186,10 @@
     "conf_threshold": 0.5,
     "iou_threshold": 0.45,
     "input_size": 640,
-    "latency_ms": 171.5
+    "latency_ms": 248.8
   },
   "warnings": [
-    "Image scale not calibrated - ranges shown in tiles only, not drawn.",
+    "Scale estimated from building sizes (~22 px per tile, spread 12%); calibrate to draw ranges.",
     "Enemy Town Hall level not confirmed by the player.",
     "6 air_defense marked but TH13 allows 4 - check for false positives.",
     "8 cannon marked but TH13 allows 7 - check for false positives.",

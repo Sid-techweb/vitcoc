@@ -1,6 +1,6 @@
 {
   "scan_id": "scan-ef9020206f2a",
-  "map_version": "map-c7c3fc926f6f",
+  "map_version": "map-d05d065e07bd",
   "image": {
     "width": 1920,
     "height": 1920,
@@ -14,9 +14,11 @@
   },
   "calibration": {
     "calibrated": false,
-    "tile_px": null,
+    "tile_px": 22.68,
     "tile_height_px": null,
-    "method": null
+    "method": "auto_footprint_estimate",
+    "estimated": true,
+    "spread": 0.124
   },
   "markers": [
     {
@@ -1188,6 +1190,6 @@
   ],
   "warnings": [
     "Defense levels are not visible to the detector; levels are unconfirmed.",
-    "Image scale not calibrated - ranges shown in tiles only, not drawn."
+    "Scale estimated from building sizes (~23 px per tile, spread 12%); calibrate to draw ranges."
   ]
 }

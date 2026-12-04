@@ -48,3 +48,21 @@ def test_battle_needs_town_hall(fake_detector, png_bytes):
     res = scan(png_bytes, detector=fake_detector)
     with pytest.raises(NotReadyForBattle):
         to_battle_confirmed_map(_cm(res))
+
+
+def test_scale_fields_when_requested(png_bytes, fake_detector):
+    res = scan(png_bytes, detector=fake_detector)
+    out = to_battle_confirmed_map(_cm(res, th=13), scale_fields=True)
+    assert out["tile_px"] == pytest.approx(20.0)
+    by_id = {m["id"]: m for m in out["markers"]}
+    assert by_id["air_defense-1"]["range_tiles"] == 10
+    assert by_id["clan_castle-1"]["range_tiles"] is None
+    assert all(m["range_tiles"] is None for m in out["markers"] if m["type"] == "trap_zone")
+    plain = to_battle_confirmed_map(_cm(res, th=13), scale_fields=False)
+    assert "tile_px" not in plain and all("range_tiles" not in m for m in plain["markers"])
+
+
+def test_auto_detect_matches_battle_schema(png_bytes, fake_detector):
+    battle = pytest.importorskip("backend.battle.schemas")
+    res = scan(png_bytes, detector=fake_detector)
+    battle.ConfirmedMap.model_validate(to_battle_confirmed_map(_cm(res, th=13)))  # whatever main declares
