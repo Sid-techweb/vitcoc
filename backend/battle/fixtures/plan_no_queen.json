@@ -1,0 +1,146 @@
+{
+  "army": {
+    "troops": {
+      "Giant": 8,
+      "Wall Breaker": 6,
+      "Wizard": 8,
+      "Healer": 4,
+      "Hog Rider": 10,
+      "Archer": 30,
+      "Barbarian": 20
+    },
+    "spells": {
+      "Freeze Spell": 1,
+      "Rage Spell": 2,
+      "Healing Spell": 2,
+      "Lightning Spell": 2
+    },
+    "heroes": [
+      "Barbarian King",
+      "Grand Warden"
+    ]
+  },
+  "entry": {
+    "side": "north_west",
+    "marker_id": "m_ss1",
+    "description": "Enter at the north-west corner by the left Scattershot."
+  },
+  "funnel": {
+    "description": "Giants and Wall Breakers peel the outer ring so the Queen lane runs toward the Town Hall.",
+    "marker_ids": [
+      "m_ss1",
+      "m_inf1"
+    ]
+  },
+  "rationale": "Queen is unavailable, so the King leads the lane and the Grand Warden's Eternal Tome covers the Freeze window.",
+  "steps": [
+    {
+      "id": "s1",
+      "trigger": "Raid timer started",
+      "callout": "Drop Giants and Wall Breakers at the north-west corner.",
+      "marker_ids": [
+        "m_ss1"
+      ],
+      "consumes": {
+        "troops": {
+          "Giant": 8,
+          "Wall Breaker": 6
+        },
+        "spells": {},
+        "heroes": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "s2",
+      "trigger": "Funnel complete",
+      "callout": "Deploy King, then Grand Warden, behind the Giants.",
+      "marker_ids": [
+        "m_inf1"
+      ],
+      "consumes": {
+        "troops": {},
+        "spells": {},
+        "heroes": [
+          "Barbarian King",
+          "Grand Warden"
+        ],
+        "abilities": []
+      }
+    },
+    {
+      "id": "s3",
+      "trigger": "King enters the lane",
+      "callout": "Eternal Tome the King, Freeze the left Scattershot.",
+      "marker_ids": [
+        "m_ss1"
+      ],
+      "consumes": {
+        "troops": {},
+        "spells": {
+          "Freeze Spell": 1
+        },
+        "heroes": [],
+        "abilities": [
+          "Grand Warden"
+        ]
+      }
+    },
+    {
+      "id": "s4",
+      "trigger": "Scattershot frozen",
+      "callout": "Rage the push, drop Healers behind the Queen.",
+      "marker_ids": [
+        "m_inf1"
+      ],
+      "consumes": {
+        "troops": {
+          "Healer": 4
+        },
+        "spells": {
+          "Rage Spell": 2
+        },
+        "heroes": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "s5",
+      "trigger": "Air Defense destroyed",
+      "callout": "Send Hog Riders to the right side, Lightning the Air Defense.",
+      "marker_ids": [
+        "m_ad2"
+      ],
+      "consumes": {
+        "troops": {
+          "Hog Rider": 10
+        },
+        "spells": {
+          "Lightning Spell": 2
+        },
+        "heroes": [],
+        "abilities": []
+      }
+    },
+    {
+      "id": "s6",
+      "trigger": "Town Hall exposed",
+      "callout": "Drop Wizards, Archers and Barbarians to clean up.",
+      "marker_ids": [
+        "m_th"
+      ],
+      "consumes": {
+        "troops": {
+          "Wizard": 8,
+          "Archer": 30,
+          "Barbarian": 20
+        },
+        "spells": {
+          "Healing Spell": 2
+        },
+        "heroes": [],
+        "abilities": []
+      }
+    }
+  ]
+}

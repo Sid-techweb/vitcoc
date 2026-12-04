@@ -1,0 +1,42 @@
+# backend/battle — Tactician, Critic, revision, live callouts (owner: Siddharth)
+
+## Integrate (Siva)
+```python
+from backend.battle.router import router as battle_router
+app.include_router(battle_router)
+```
+Needs `fastapi pydantic httpx` (pytest for tests). Python 3.10+ works; target is 3.11.
+
+| Route | Purpose |
+|---|---|
+| `POST /api/battle/plan` | Tactician → Python checks → Critic → ≤1 revision. Body: `PlanRequest`. |
+| `POST /api/battle/review` | Re-review an existing plan after state changed (e.g. Queen marked unavailable). Body: `ReviewRequest` (= `PlanRequest` + `plan`). |
+| `GET /api/battle/status` | `{fixture_mode, model_configured, model}`; never the key. |
+
+Both POSTs return `BattleResponse` (`schemas.py`). Key fields for the UI:
+- `output_source`: `"model"` or `"fixture"` — show it. Model/service failure is **HTTP 503/502** with `detail.message`; there is no silent fallback.
+- `status`: `"approved"` | `"blocked"`; `blocker_reason` when blocked; `issues[]` = `{code, step_id, severity, reason, source}`.
+- `attempts[]`: initial and revision plans with their issues, so the UI can show what was rejected and why.
+- `live_script`: **only when approved**. Labeled `Player-triggered`. Each `events[i]` has `label` (the step's visible trigger), `callout`, `marker_ids`, `consumes`, `remaining`. Tapping step N shows event N+1's callout from this array; no request is made.
+- `plan_version` echoes the request's `plan_version`. Siva increments it on any marker/army/hero change and drops responses whose version is stale.
+- `timing`: `total_ms, tactician_ms, critic_ms, revision_ms, model_calls`.
+
+Examples (same inputs used by tests): `fixtures/request_plan.json`, `request_review_queen_unavailable.json`,
+`response_approved.json`, `response_revised.json` (Queen → revised, approved), `response_rejected.json` (blocked).
+All fixtures are **sample data**; regenerate with `python -m backend.battle.scripts.generate_fixtures`.
+
+## Config (server side only)
+`GROQ_API_KEY`, `LLM_MODEL` (a Qwen id on the team's Groq account, e.g. `qwen/qwen3-32b`), optional `LLM_TIMEOUT_S`,
+`LLM_REASONING_EFFORT`. `BATTLE_FIXTURE_MODE=1` replays recorded plans (labeled `fixture`).
+
+## What Python decides (not the model)
+Unlocks, troop/spell housing (pinned `clash-of-clans-data` v0.19.1 via `data/housing.json`), hero availability
+per step, cumulative consumption per step, hero deploy/ability order, marker references, uncertain markers
+(warning), overlapping defenses near the entry (warning, uncalibrated heuristic). Approval = no blocker issues;
+the Critic cannot override a Python blocker.
+
+## Tests / timing
+```
+python -m pytest backend/battle/tests -q
+python -m backend.battle.scripts.time_loop 3     # real model if configured, else labeled fixture timings
+```

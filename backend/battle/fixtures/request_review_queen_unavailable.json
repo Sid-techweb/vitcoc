@@ -1,0 +1,348 @@
+{
+  "mode": "prep",
+  "confirmed_map": {
+    "image_width": 1170,
+    "image_height": 2532,
+    "enemy_town_hall": 13,
+    "map_version": 1,
+    "markers": [
+      {
+        "id": "m_th",
+        "type": "town_hall",
+        "box": [
+          0.44,
+          0.46,
+          0.56,
+          0.52
+        ],
+        "level": 13,
+        "confidence": 0.96,
+        "uncertain": false
+      },
+      {
+        "id": "m_ss1",
+        "type": "scattershot",
+        "box": [
+          0.2,
+          0.36,
+          0.28,
+          0.4
+        ],
+        "level": 2,
+        "confidence": 0.88,
+        "uncertain": false
+      },
+      {
+        "id": "m_ss2",
+        "type": "scattershot",
+        "box": [
+          0.7,
+          0.55,
+          0.78,
+          0.59
+        ],
+        "level": 2,
+        "confidence": 0.81,
+        "uncertain": false,
+        "player_edited": true
+      },
+      {
+        "id": "m_inf1",
+        "type": "inferno_tower",
+        "box": [
+          0.36,
+          0.44,
+          0.42,
+          0.48
+        ],
+        "level": 6,
+        "confidence": 0.91,
+        "uncertain": false
+      },
+      {
+        "id": "m_inf2",
+        "type": "inferno_tower",
+        "box": [
+          0.58,
+          0.5,
+          0.64,
+          0.54
+        ],
+        "level": 6,
+        "confidence": 0.9,
+        "uncertain": false
+      },
+      {
+        "id": "m_ad1",
+        "type": "air_defense",
+        "box": [
+          0.28,
+          0.52,
+          0.34,
+          0.56
+        ],
+        "level": 9,
+        "confidence": 0.93,
+        "uncertain": false
+      },
+      {
+        "id": "m_ad2",
+        "type": "air_defense",
+        "box": [
+          0.6,
+          0.38,
+          0.66,
+          0.42
+        ],
+        "level": 9,
+        "confidence": 0.92,
+        "uncertain": false
+      },
+      {
+        "id": "m_ad3",
+        "type": "air_defense",
+        "box": [
+          0.46,
+          0.62,
+          0.52,
+          0.66
+        ],
+        "level": 9,
+        "confidence": 0.89,
+        "uncertain": false
+      },
+      {
+        "id": "m_cc",
+        "type": "clan_castle",
+        "box": [
+          0.46,
+          0.3,
+          0.54,
+          0.35
+        ],
+        "level": 6,
+        "confidence": 0.94,
+        "uncertain": false
+      },
+      {
+        "id": "m_trap1",
+        "type": "trap_zone",
+        "box": [
+          0.22,
+          0.42,
+          0.32,
+          0.48
+        ],
+        "confidence": 0.4,
+        "uncertain": true
+      }
+    ]
+  },
+  "player": {
+    "attacker_town_hall": 12,
+    "source": "sample",
+    "snapshot_at": "2026-12-04T10:00:00+05:30",
+    "is_sample_data": true,
+    "troop_capacity": 240,
+    "spell_capacity": 11,
+    "unlocked_troops": [
+      "Barbarian",
+      "Archer",
+      "Giant",
+      "Goblin",
+      "Wall Breaker",
+      "Balloon",
+      "Wizard",
+      "Healer",
+      "Dragon",
+      "P.E.K.K.A",
+      "Baby Dragon",
+      "Miner",
+      "Minion",
+      "Hog Rider",
+      "Valkyrie",
+      "Golem",
+      "Witch",
+      "Lava Hound",
+      "Bowler",
+      "Ice Golem",
+      "Electro Dragon"
+    ],
+    "unlocked_spells": [
+      "Lightning Spell",
+      "Healing Spell",
+      "Rage Spell",
+      "Jump Spell",
+      "Freeze Spell",
+      "Clone Spell",
+      "Poison Spell",
+      "Earthquake Spell",
+      "Haste Spell",
+      "Skeleton Spell",
+      "Bat Spell"
+    ],
+    "heroes": {
+      "Barbarian King": {
+        "available": true,
+        "level": 60
+      },
+      "Archer Queen": {
+        "available": false,
+        "level": 63,
+        "unavailable_reason": "player marked unavailable"
+      },
+      "Grand Warden": {
+        "available": true,
+        "level": 40
+      }
+    },
+    "live_inventory": null
+  },
+  "plan_version": 2,
+  "plan": {
+    "army": {
+      "troops": {
+        "Giant": 8,
+        "Wall Breaker": 6,
+        "Wizard": 8,
+        "Healer": 4,
+        "Hog Rider": 10,
+        "Archer": 30,
+        "Barbarian": 20
+      },
+      "spells": {
+        "Freeze Spell": 1,
+        "Rage Spell": 2,
+        "Healing Spell": 2,
+        "Lightning Spell": 2
+      },
+      "heroes": [
+        "Barbarian King",
+        "Archer Queen"
+      ]
+    },
+    "entry": {
+      "side": "north_west",
+      "marker_id": "m_ss1",
+      "description": "Enter at the north-west corner by the left Scattershot."
+    },
+    "funnel": {
+      "description": "Giants and Wall Breakers peel the outer ring so the Queen lane runs toward the Town Hall.",
+      "marker_ids": [
+        "m_ss1",
+        "m_inf1"
+      ]
+    },
+    "rationale": "Queen-led ground push from the north-west. Freeze neutralizes the Scattershot while the Queen lane forms.",
+    "steps": [
+      {
+        "id": "s1",
+        "trigger": "Raid timer started",
+        "callout": "Drop Giants and Wall Breakers at the north-west corner.",
+        "marker_ids": [
+          "m_ss1"
+        ],
+        "consumes": {
+          "troops": {
+            "Giant": 8,
+            "Wall Breaker": 6
+          },
+          "spells": {},
+          "heroes": [],
+          "abilities": []
+        }
+      },
+      {
+        "id": "s2",
+        "trigger": "Funnel complete",
+        "callout": "Deploy King, then Queen, behind the Giants.",
+        "marker_ids": [
+          "m_inf1"
+        ],
+        "consumes": {
+          "troops": {},
+          "spells": {},
+          "heroes": [
+            "Barbarian King",
+            "Archer Queen"
+          ],
+          "abilities": []
+        }
+      },
+      {
+        "id": "s3",
+        "trigger": "Queen enters the lane",
+        "callout": "Cloak the Queen, Freeze the left Scattershot.",
+        "marker_ids": [
+          "m_ss1"
+        ],
+        "consumes": {
+          "troops": {},
+          "spells": {
+            "Freeze Spell": 1
+          },
+          "heroes": [],
+          "abilities": [
+            "Archer Queen"
+          ]
+        }
+      },
+      {
+        "id": "s4",
+        "trigger": "Scattershot frozen",
+        "callout": "Rage the push, drop Healers behind the Queen.",
+        "marker_ids": [
+          "m_inf1"
+        ],
+        "consumes": {
+          "troops": {
+            "Healer": 4
+          },
+          "spells": {
+            "Rage Spell": 2
+          },
+          "heroes": [],
+          "abilities": []
+        }
+      },
+      {
+        "id": "s5",
+        "trigger": "Air Defense destroyed",
+        "callout": "Send Hog Riders to the right side, Lightning the Air Defense.",
+        "marker_ids": [
+          "m_ad2"
+        ],
+        "consumes": {
+          "troops": {
+            "Hog Rider": 10
+          },
+          "spells": {
+            "Lightning Spell": 2
+          },
+          "heroes": [],
+          "abilities": []
+        }
+      },
+      {
+        "id": "s6",
+        "trigger": "Town Hall exposed",
+        "callout": "Drop Wizards, Archers and Barbarians to clean up.",
+        "marker_ids": [
+          "m_th"
+        ],
+        "consumes": {
+          "troops": {
+            "Wizard": 8,
+            "Archer": 30,
+            "Barbarian": 20
+          },
+          "spells": {
+            "Healing Spell": 2
+          },
+          "heroes": [],
+          "abilities": []
+        }
+      }
+    ]
+  }
+}

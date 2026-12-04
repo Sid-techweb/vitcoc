@@ -1,0 +1,59 @@
+{
+  "attacker_town_hall": 12,
+  "source": "sample",
+  "snapshot_at": "2026-12-04T10:00:00+05:30",
+  "is_sample_data": true,
+  "troop_capacity": 240,
+  "spell_capacity": 11,
+  "unlocked_troops": [
+    "Barbarian",
+    "Archer",
+    "Giant",
+    "Goblin",
+    "Wall Breaker",
+    "Balloon",
+    "Wizard",
+    "Healer",
+    "Dragon",
+    "P.E.K.K.A",
+    "Baby Dragon",
+    "Miner",
+    "Minion",
+    "Hog Rider",
+    "Valkyrie",
+    "Golem",
+    "Witch",
+    "Lava Hound",
+    "Bowler",
+    "Ice Golem",
+    "Electro Dragon"
+  ],
+  "unlocked_spells": [
+    "Lightning Spell",
+    "Healing Spell",
+    "Rage Spell",
+    "Jump Spell",
+    "Freeze Spell",
+    "Clone Spell",
+    "Poison Spell",
+    "Earthquake Spell",
+    "Haste Spell",
+    "Skeleton Spell",
+    "Bat Spell"
+  ],
+  "heroes": {
+    "Barbarian King": {
+      "available": true,
+      "level": 60
+    },
+    "Archer Queen": {
+      "available": true,
+      "level": 63
+    },
+    "Grand Warden": {
+      "available": true,
+      "level": 40
+    }
+  },
+  "live_inventory": null
+}

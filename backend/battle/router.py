@@ -1,0 +1,57 @@
+"""FastAPI router for the Battle workflow. Siva registers it:
+
+    from backend.battle.router import router as battle_router
+    app.include_router(battle_router)
+
+Errors are explicit: an unavailable model is a 503 with a visible message, never a silent fixture.
+"""
+from __future__ import annotations
+
+import os
+from typing import Callable
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from .agents import ModelOutputInvalid
+from .llm import LLMClient, LLMUnavailable, build_default_client
+from .pipeline import run_pipeline
+from .schemas import BattleResponse, PlanRequest, ReviewRequest
+
+router = APIRouter(prefix="/api/battle", tags=["battle"])
+
+
+def get_llm_factory() -> Callable[[], LLMClient]:
+    """Overridable in tests. The client is built inside the handler, after the body validates (422 before 503)."""
+    return build_default_client
+
+
+def _run(factory: Callable[[], LLMClient], req: PlanRequest, plan=None) -> BattleResponse:
+    try:
+        return run_pipeline(factory(), req, existing_plan=plan)
+    except ModelOutputInvalid as exc:
+        raise HTTPException(status_code=502, detail={"error": "model_output_invalid", "message": str(exc)})
+    except LLMUnavailable as exc:
+        raise HTTPException(status_code=503, detail={"error": "model_unavailable", "message": str(exc)})
+
+
+@router.get("/status")
+def status() -> dict:
+    """Reports configuration state only. Never returns the key."""
+    return {
+        "fixture_mode": os.environ.get("BATTLE_FIXTURE_MODE") == "1",
+        "model_configured": bool(os.environ.get("GROQ_API_KEY")) and bool(os.environ.get("LLM_MODEL")),
+        "model": os.environ.get("LLM_MODEL") or None,
+    }
+
+
+@router.post("/plan", response_model=BattleResponse)
+def plan(req: PlanRequest, factory: Callable[[], LLMClient] = Depends(get_llm_factory)) -> BattleResponse:
+    """Tactician -> Python checks -> Critic -> at most one revision."""
+    return _run(factory, req)
+
+
+@router.post("/review", response_model=BattleResponse)
+def review(req: ReviewRequest, factory: Callable[[], LLMClient] = Depends(get_llm_factory)) -> BattleResponse:
+    """Re-review an existing plan against changed state (e.g. a hero marked unavailable)."""
+    base = PlanRequest(mode=req.mode, confirmed_map=req.confirmed_map, player=req.player, plan_version=req.plan_version)
+    return _run(factory, base, plan=req.plan)

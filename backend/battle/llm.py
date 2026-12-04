@@ -1,0 +1,118 @@
+"""Hosted Qwen access through GroqCloud (OpenAI-compatible chat completions).
+
+The Tactician and Critic share one model. Key and model id come from server-side environment only:
+  GROQ_API_KEY   required for model mode (never logged, never returned to the browser)
+  LLM_MODEL      a Qwen model id available to the team's Groq account (e.g. qwen/qwen3-32b)
+  LLM_TIMEOUT_S  optional, default 45
+  LLM_REASONING_EFFORT  optional; passed through as `reasoning_effort` (Qwen3 on Groq accepts "none"/"default")
+
+If the model is unreachable we raise LLMUnavailable. There is no silent fallback to fixtures.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from typing import Protocol
+
+import httpx
+
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+
+
+class LLMUnavailable(RuntimeError):
+    """The hosted model could not be reached or returned an unusable response."""
+
+
+class LLMClient(Protocol):
+    model: str
+    source: str  # "model" | "fixture"
+
+    def complete_json(self, role: str, system: str, user: str) -> dict:
+        """Return a parsed JSON object. `role` is 'tactician' | 'critic' | 'revision'."""
+        ...
+
+
+_THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
+
+
+def _extract_json(text: str) -> dict:
+    text = _THINK.sub("", text).strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.DOTALL).strip()
+    try:
+        obj = json.loads(text)
+    except json.JSONDecodeError:
+        start, end = text.find("{"), text.rfind("}")
+        if start == -1 or end <= start:
+            raise
+        obj = json.loads(text[start : end + 1])
+    if not isinstance(obj, dict):
+        raise ValueError("model returned JSON that is not an object")
+    return obj
+
+
+class GroqClient:
+    source = "model"
+
+    def __init__(self, api_key: str | None = None, model: str | None = None, timeout_s: float | None = None,
+                 transport: httpx.BaseTransport | None = None):
+        self._key = api_key if api_key is not None else os.environ.get("GROQ_API_KEY", "")
+        self.model = model or os.environ.get("LLM_MODEL", "")
+        self._timeout = timeout_s or float(os.environ.get("LLM_TIMEOUT_S", "45"))
+        self._effort = os.environ.get("LLM_REASONING_EFFORT")
+        self._transport = transport
+        if not self._key:
+            raise LLMUnavailable("GROQ_API_KEY is not configured on the server.")
+        if not self.model:
+            raise LLMUnavailable("LLM_MODEL is not configured on the server.")
+
+    def complete_json(self, role: str, system: str, user: str) -> dict:
+        payload: dict = {
+            "model": self.model,
+            "temperature": 0.2,
+            "response_format": {"type": "json_object"},
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        }
+        if self._effort:
+            payload["reasoning_effort"] = self._effort
+        try:
+            with httpx.Client(timeout=self._timeout, transport=self._transport) as client:
+                resp = client.post(GROQ_URL, json=payload, headers={"Authorization": f"Bearer {self._key}"})
+        except httpx.HTTPError as exc:
+            raise LLMUnavailable(f"GroqCloud request failed: {type(exc).__name__}") from exc
+        if resp.status_code != 200:
+            # Do not echo headers or the key; the body of an error response is safe and useful.
+            raise LLMUnavailable(f"GroqCloud returned HTTP {resp.status_code}: {resp.text[:300]}")
+        try:
+            content = resp.json()["choices"][0]["message"]["content"]
+            return _extract_json(content)
+        except (KeyError, IndexError, ValueError, json.JSONDecodeError) as exc:
+            raise LLMUnavailable("GroqCloud returned a response that is not valid JSON.") from exc
+
+
+class ScriptedLLM:
+    """Fixture / test model. Replays queued responses per role. Labeled source='fixture' in the API."""
+
+    source = "fixture"
+    model = "fixture"
+
+    def __init__(self, responses: dict[str, list[dict]]):
+        self._queues = {k: list(v) for k, v in responses.items()}
+        self.calls: list[tuple[str, str, str]] = []
+
+    def complete_json(self, role: str, system: str, user: str) -> dict:
+        self.calls.append((role, system, user))
+        queue = self._queues.get(role)
+        if not queue:
+            raise LLMUnavailable(f"No scripted '{role}' response left (fixture mode).")
+        return queue.pop(0) if len(queue) > 1 else queue[0]
+
+
+def build_default_client() -> LLMClient:
+    """Fixture mode only when BATTLE_FIXTURE_MODE=1; otherwise the real hosted model (may raise)."""
+    if os.environ.get("BATTLE_FIXTURE_MODE") == "1":
+        from .fixtures_loader import scripted_llm_from_fixtures
+
+        return scripted_llm_from_fixtures()
+    return GroqClient()

@@ -1,0 +1,542 @@
+{
+  "plan_version": 2,
+  "status": "blocked",
+  "output_source": "fixture",
+  "model": "fixture",
+  "plan": {
+    "army": {
+      "troops": {
+        "Giant": 8,
+        "Wall Breaker": 6,
+        "Wizard": 8,
+        "Healer": 4,
+        "Hog Rider": 10,
+        "Archer": 30,
+        "Barbarian": 20
+      },
+      "spells": {
+        "Freeze Spell": 1,
+        "Rage Spell": 2,
+        "Healing Spell": 2,
+        "Lightning Spell": 2
+      },
+      "heroes": [
+        "Barbarian King",
+        "Archer Queen"
+      ]
+    },
+    "entry": {
+      "side": "north_west",
+      "marker_id": "m_ss1",
+      "description": "Enter at the north-west corner by the left Scattershot."
+    },
+    "funnel": {
+      "description": "Giants and Wall Breakers peel the outer ring so the Queen lane runs toward the Town Hall.",
+      "marker_ids": [
+        "m_ss1",
+        "m_inf1"
+      ]
+    },
+    "rationale": "Queen-led ground push from the north-west. Freeze neutralizes the Scattershot while the Queen lane forms.",
+    "steps": [
+      {
+        "id": "s1",
+        "trigger": "Raid timer started",
+        "callout": "Drop Giants and Wall Breakers at the north-west corner.",
+        "marker_ids": [
+          "m_ss1"
+        ],
+        "consumes": {
+          "troops": {
+            "Giant": 8,
+            "Wall Breaker": 6
+          },
+          "spells": {},
+          "heroes": [],
+          "abilities": []
+        }
+      },
+      {
+        "id": "s2",
+        "trigger": "Funnel complete",
+        "callout": "Deploy King, then Queen, behind the Giants.",
+        "marker_ids": [
+          "m_inf1"
+        ],
+        "consumes": {
+          "troops": {},
+          "spells": {},
+          "heroes": [
+            "Barbarian King",
+            "Archer Queen"
+          ],
+          "abilities": []
+        }
+      },
+      {
+        "id": "s3",
+        "trigger": "Queen enters the lane",
+        "callout": "Cloak the Queen, Freeze the left Scattershot.",
+        "marker_ids": [
+          "m_ss1"
+        ],
+        "consumes": {
+          "troops": {},
+          "spells": {
+            "Freeze Spell": 1
+          },
+          "heroes": [],
+          "abilities": [
+            "Archer Queen"
+          ]
+        }
+      },
+      {
+        "id": "s4",
+        "trigger": "Scattershot frozen",
+        "callout": "Rage the push, drop Healers behind the Queen.",
+        "marker_ids": [
+          "m_inf1"
+        ],
+        "consumes": {
+          "troops": {
+            "Healer": 4
+          },
+          "spells": {
+            "Rage Spell": 2
+          },
+          "heroes": [],
+          "abilities": []
+        }
+      },
+      {
+        "id": "s5",
+        "trigger": "Air Defense destroyed",
+        "callout": "Send Hog Riders to the right side, Lightning the Air Defense.",
+        "marker_ids": [
+          "m_ad2"
+        ],
+        "consumes": {
+          "troops": {
+            "Hog Rider": 10
+          },
+          "spells": {
+            "Lightning Spell": 2
+          },
+          "heroes": [],
+          "abilities": []
+        }
+      },
+      {
+        "id": "s6",
+        "trigger": "Town Hall exposed",
+        "callout": "Drop Wizards, Archers and Barbarians to clean up.",
+        "marker_ids": [
+          "m_th"
+        ],
+        "consumes": {
+          "troops": {
+            "Wizard": 8,
+            "Archer": 30,
+            "Barbarian": 20
+          },
+          "spells": {
+            "Healing Spell": 2
+          },
+          "heroes": [],
+          "abilities": []
+        }
+      }
+    ]
+  },
+  "issues": [
+    {
+      "code": "HERO_UNAVAILABLE",
+      "step_id": null,
+      "severity": "blocker",
+      "reason": "Archer Queen is marked unavailable (player marked unavailable) but is in the army.",
+      "source": "python"
+    },
+    {
+      "code": "HERO_UNAVAILABLE",
+      "step_id": "s2",
+      "severity": "blocker",
+      "reason": "Step s2 uses Archer Queen, who is marked unavailable (player marked unavailable).",
+      "source": "python"
+    },
+    {
+      "code": "HERO_UNAVAILABLE",
+      "step_id": "s3",
+      "severity": "blocker",
+      "reason": "Step s3 uses Archer Queen, who is marked unavailable (player marked unavailable).",
+      "source": "python"
+    }
+  ],
+  "revision_count": 1,
+  "blocker_reason": "Archer Queen is marked unavailable (player marked unavailable) but is in the army.; s2: Step s2 uses Archer Queen, who is marked unavailable (player marked unavailable).; s3: Step s3 uses Archer Queen, who is marked unavailable (player marked unavailable).",
+  "attempts": [
+    {
+      "label": "initial",
+      "plan": {
+        "army": {
+          "troops": {
+            "Giant": 8,
+            "Wall Breaker": 6,
+            "Wizard": 8,
+            "Healer": 4,
+            "Hog Rider": 10,
+            "Archer": 30,
+            "Barbarian": 20
+          },
+          "spells": {
+            "Freeze Spell": 1,
+            "Rage Spell": 2,
+            "Healing Spell": 2,
+            "Lightning Spell": 2
+          },
+          "heroes": [
+            "Barbarian King",
+            "Archer Queen"
+          ]
+        },
+        "entry": {
+          "side": "north_west",
+          "marker_id": "m_ss1",
+          "description": "Enter at the north-west corner by the left Scattershot."
+        },
+        "funnel": {
+          "description": "Giants and Wall Breakers peel the outer ring so the Queen lane runs toward the Town Hall.",
+          "marker_ids": [
+            "m_ss1",
+            "m_inf1"
+          ]
+        },
+        "rationale": "Queen-led ground push from the north-west. Freeze neutralizes the Scattershot while the Queen lane forms.",
+        "steps": [
+          {
+            "id": "s1",
+            "trigger": "Raid timer started",
+            "callout": "Drop Giants and Wall Breakers at the north-west corner.",
+            "marker_ids": [
+              "m_ss1"
+            ],
+            "consumes": {
+              "troops": {
+                "Giant": 8,
+                "Wall Breaker": 6
+              },
+              "spells": {},
+              "heroes": [],
+              "abilities": []
+            }
+          },
+          {
+            "id": "s2",
+            "trigger": "Funnel complete",
+            "callout": "Deploy King, then Queen, behind the Giants.",
+            "marker_ids": [
+              "m_inf1"
+            ],
+            "consumes": {
+              "troops": {},
+              "spells": {},
+              "heroes": [
+                "Barbarian King",
+                "Archer Queen"
+              ],
+              "abilities": []
+            }
+          },
+          {
+            "id": "s3",
+            "trigger": "Queen enters the lane",
+            "callout": "Cloak the Queen, Freeze the left Scattershot.",
+            "marker_ids": [
+              "m_ss1"
+            ],
+            "consumes": {
+              "troops": {},
+              "spells": {
+                "Freeze Spell": 1
+              },
+              "heroes": [],
+              "abilities": [
+                "Archer Queen"
+              ]
+            }
+          },
+          {
+            "id": "s4",
+            "trigger": "Scattershot frozen",
+            "callout": "Rage the push, drop Healers behind the Queen.",
+            "marker_ids": [
+              "m_inf1"
+            ],
+            "consumes": {
+              "troops": {
+                "Healer": 4
+              },
+              "spells": {
+                "Rage Spell": 2
+              },
+              "heroes": [],
+              "abilities": []
+            }
+          },
+          {
+            "id": "s5",
+            "trigger": "Air Defense destroyed",
+            "callout": "Send Hog Riders to the right side, Lightning the Air Defense.",
+            "marker_ids": [
+              "m_ad2"
+            ],
+            "consumes": {
+              "troops": {
+                "Hog Rider": 10
+              },
+              "spells": {
+                "Lightning Spell": 2
+              },
+              "heroes": [],
+              "abilities": []
+            }
+          },
+          {
+            "id": "s6",
+            "trigger": "Town Hall exposed",
+            "callout": "Drop Wizards, Archers and Barbarians to clean up.",
+            "marker_ids": [
+              "m_th"
+            ],
+            "consumes": {
+              "troops": {
+                "Wizard": 8,
+                "Archer": 30,
+                "Barbarian": 20
+              },
+              "spells": {
+                "Healing Spell": 2
+              },
+              "heroes": [],
+              "abilities": []
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "code": "HERO_UNAVAILABLE",
+          "step_id": null,
+          "severity": "blocker",
+          "reason": "Archer Queen is marked unavailable (player marked unavailable) but is in the army.",
+          "source": "python"
+        },
+        {
+          "code": "HERO_UNAVAILABLE",
+          "step_id": "s2",
+          "severity": "blocker",
+          "reason": "Step s2 uses Archer Queen, who is marked unavailable (player marked unavailable).",
+          "source": "python"
+        },
+        {
+          "code": "HERO_UNAVAILABLE",
+          "step_id": "s3",
+          "severity": "blocker",
+          "reason": "Step s3 uses Archer Queen, who is marked unavailable (player marked unavailable).",
+          "source": "python"
+        },
+        {
+          "code": "FUNNEL_EXPOSED",
+          "step_id": "s3",
+          "severity": "warning",
+          "reason": "The lane passes within range of the second Inferno Tower; keep Rage ready.",
+          "source": "critic"
+        }
+      ],
+      "critic_verdict": "revise",
+      "critic_summary": "Plan depends on an unavailable hero; revise."
+    },
+    {
+      "label": "revision",
+      "plan": {
+        "army": {
+          "troops": {
+            "Giant": 8,
+            "Wall Breaker": 6,
+            "Wizard": 8,
+            "Healer": 4,
+            "Hog Rider": 10,
+            "Archer": 30,
+            "Barbarian": 20
+          },
+          "spells": {
+            "Freeze Spell": 1,
+            "Rage Spell": 2,
+            "Healing Spell": 2,
+            "Lightning Spell": 2
+          },
+          "heroes": [
+            "Barbarian King",
+            "Archer Queen"
+          ]
+        },
+        "entry": {
+          "side": "north_west",
+          "marker_id": "m_ss1",
+          "description": "Enter at the north-west corner by the left Scattershot."
+        },
+        "funnel": {
+          "description": "Giants and Wall Breakers peel the outer ring so the Queen lane runs toward the Town Hall.",
+          "marker_ids": [
+            "m_ss1",
+            "m_inf1"
+          ]
+        },
+        "rationale": "Queen-led ground push from the north-west. Freeze neutralizes the Scattershot while the Queen lane forms.",
+        "steps": [
+          {
+            "id": "s1",
+            "trigger": "Raid timer started",
+            "callout": "Drop Giants and Wall Breakers at the north-west corner.",
+            "marker_ids": [
+              "m_ss1"
+            ],
+            "consumes": {
+              "troops": {
+                "Giant": 8,
+                "Wall Breaker": 6
+              },
+              "spells": {},
+              "heroes": [],
+              "abilities": []
+            }
+          },
+          {
+            "id": "s2",
+            "trigger": "Funnel complete",
+            "callout": "Deploy King, then Queen, behind the Giants.",
+            "marker_ids": [
+              "m_inf1"
+            ],
+            "consumes": {
+              "troops": {},
+              "spells": {},
+              "heroes": [
+                "Barbarian King",
+                "Archer Queen"
+              ],
+              "abilities": []
+            }
+          },
+          {
+            "id": "s3",
+            "trigger": "Queen enters the lane",
+            "callout": "Cloak the Queen, Freeze the left Scattershot.",
+            "marker_ids": [
+              "m_ss1"
+            ],
+            "consumes": {
+              "troops": {},
+              "spells": {
+                "Freeze Spell": 1
+              },
+              "heroes": [],
+              "abilities": [
+                "Archer Queen"
+              ]
+            }
+          },
+          {
+            "id": "s4",
+            "trigger": "Scattershot frozen",
+            "callout": "Rage the push, drop Healers behind the Queen.",
+            "marker_ids": [
+              "m_inf1"
+            ],
+            "consumes": {
+              "troops": {
+                "Healer": 4
+              },
+              "spells": {
+                "Rage Spell": 2
+              },
+              "heroes": [],
+              "abilities": []
+            }
+          },
+          {
+            "id": "s5",
+            "trigger": "Air Defense destroyed",
+            "callout": "Send Hog Riders to the right side, Lightning the Air Defense.",
+            "marker_ids": [
+              "m_ad2"
+            ],
+            "consumes": {
+              "troops": {
+                "Hog Rider": 10
+              },
+              "spells": {
+                "Lightning Spell": 2
+              },
+              "heroes": [],
+              "abilities": []
+            }
+          },
+          {
+            "id": "s6",
+            "trigger": "Town Hall exposed",
+            "callout": "Drop Wizards, Archers and Barbarians to clean up.",
+            "marker_ids": [
+              "m_th"
+            ],
+            "consumes": {
+              "troops": {
+                "Wizard": 8,
+                "Archer": 30,
+                "Barbarian": 20
+              },
+              "spells": {
+                "Healing Spell": 2
+              },
+              "heroes": [],
+              "abilities": []
+            }
+          }
+        ]
+      },
+      "issues": [
+        {
+          "code": "HERO_UNAVAILABLE",
+          "step_id": null,
+          "severity": "blocker",
+          "reason": "Archer Queen is marked unavailable (player marked unavailable) but is in the army.",
+          "source": "python"
+        },
+        {
+          "code": "HERO_UNAVAILABLE",
+          "step_id": "s2",
+          "severity": "blocker",
+          "reason": "Step s2 uses Archer Queen, who is marked unavailable (player marked unavailable).",
+          "source": "python"
+        },
+        {
+          "code": "HERO_UNAVAILABLE",
+          "step_id": "s3",
+          "severity": "blocker",
+          "reason": "Step s3 uses Archer Queen, who is marked unavailable (player marked unavailable).",
+          "source": "python"
+        }
+      ],
+      "critic_verdict": null,
+      "critic_summary": ""
+    }
+  ],
+  "live_script": null,
+  "timing": {
+    "total_ms": 0.96,
+    "tactician_ms": 0.0,
+    "critic_ms": 0.28,
+    "revision_ms": 0.3,
+    "model_calls": 2
+  }
+}

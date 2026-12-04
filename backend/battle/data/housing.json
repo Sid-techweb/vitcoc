@@ -1,0 +1,158 @@
+{
+ "source": "chiefpansancolt/clash-of-clans-data",
+ "spells": {
+  "Angry Spell": {
+   "housing_space": 1
+  },
+  "Bat Spell": {
+   "housing_space": 1
+  },
+  "Clone Spell": {
+   "housing_space": 3
+  },
+  "Earthquake Spell": {
+   "housing_space": 1
+  },
+  "Freeze Spell": {
+   "housing_space": 1
+  },
+  "Haste Spell": {
+   "housing_space": 1
+  },
+  "Healing Spell": {
+   "housing_space": 2
+  },
+  "Ice Block Spell": {
+   "housing_space": 1
+  },
+  "Invisibility Spell": {
+   "housing_space": 1
+  },
+  "Jump Spell": {
+   "housing_space": 2
+  },
+  "Lightning Spell": {
+   "housing_space": 1
+  },
+  "Overgrowth Spell": {
+   "housing_space": 2
+  },
+  "Poison Spell": {
+   "housing_space": 1
+  },
+  "Rage Spell": {
+   "housing_space": 2
+  },
+  "Recall Spell": {
+   "housing_space": 2
+  },
+  "Revive Spell": {
+   "housing_space": 2
+  },
+  "Skeleton Spell": {
+   "housing_space": 1
+  },
+  "Totem Spell": {
+   "housing_space": 1
+  }
+ },
+ "troops": {
+  "Apprentice Warden": {
+   "housing_space": 20
+  },
+  "Archer": {
+   "housing_space": 1
+  },
+  "Baby Dragon": {
+   "housing_space": 10
+  },
+  "Balloon": {
+   "housing_space": 5
+  },
+  "Barbarian": {
+   "housing_space": 1
+  },
+  "Bowler": {
+   "housing_space": 6
+  },
+  "Dragon": {
+   "housing_space": 20
+  },
+  "Dragon Rider": {
+   "housing_space": 25
+  },
+  "Druid": {
+   "housing_space": 16
+  },
+  "Electro Dragon": {
+   "housing_space": 30
+  },
+  "Electro Titan": {
+   "housing_space": 32
+  },
+  "Furnace": {
+   "housing_space": 18
+  },
+  "Giant": {
+   "housing_space": 5
+  },
+  "Goblin": {
+   "housing_space": 1
+  },
+  "Golem": {
+   "housing_space": 30
+  },
+  "Headhunter": {
+   "housing_space": 6
+  },
+  "Healer": {
+   "housing_space": 14
+  },
+  "Hog Rider": {
+   "housing_space": 5
+  },
+  "Ice Golem": {
+   "housing_space": 15
+  },
+  "Lava Hound": {
+   "housing_space": 30
+  },
+  "Meteor Golem": {
+   "housing_space": 40
+  },
+  "Miner": {
+   "housing_space": 6
+  },
+  "Minion": {
+   "housing_space": 2
+  },
+  "P.E.K.K.A": {
+   "housing_space": 25
+  },
+  "Root Rider": {
+   "housing_space": 20
+  },
+  "Ruin Witch": {
+   "housing_space": 26
+  },
+  "Thrower": {
+   "housing_space": 16
+  },
+  "Valkyrie": {
+   "housing_space": 8
+  },
+  "Wall Breaker": {
+   "housing_space": 2
+  },
+  "Witch": {
+   "housing_space": 12
+  },
+  "Wizard": {
+   "housing_space": 4
+  },
+  "Yeti": {
+   "housing_space": 18
+  }
+ },
+ "version": "v0.19.1"
+}

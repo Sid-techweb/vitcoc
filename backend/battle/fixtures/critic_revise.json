@@ -1,0 +1,13 @@
+{
+  "verdict": "revise",
+  "issues": [
+    {
+      "code": "FUNNEL_EXPOSED",
+      "step_id": "s3",
+      "severity": "warning",
+      "reason": "The lane passes within range of the second Inferno Tower; keep Rage ready.",
+      "source": "critic"
+    }
+  ],
+  "summary": "Plan depends on an unavailable hero; revise."
+}
