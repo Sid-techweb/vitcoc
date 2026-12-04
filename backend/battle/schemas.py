@@ -20,6 +20,16 @@ class Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+# Input limits. Request bodies are untrusted and parts of them are forwarded to a paid model, so every free-text
+# field, list and dict is bounded. The numbers sit well above anything a real base or army needs.
+MAX_MARKERS = 300
+MAX_UNITS = 64  # distinct troop / spell / hero names
+MAX_STEPS = 40
+MAX_COUNT = 1000  # of one troop or spell
+MAX_TEXT = 1000  # one free-text field
+MAX_NAME = 64  # unit names, ids, source labels
+
+
 # --------------------------------------------------------------------------- inputs
 
 
@@ -36,7 +46,7 @@ class MarkerType(str, Enum):
 class Marker(Strict):
     """One entry of the player-confirmed Scout map (added/moved/relabeled/deleted already applied)."""
 
-    id: str = Field(min_length=1)
+    id: str = Field(min_length=1, max_length=MAX_NAME)
     type: MarkerType
     box: tuple[float, float, float, float]
     level: int | None = Field(default=None, ge=1)
@@ -68,10 +78,10 @@ class Marker(Strict):
 
 
 class ConfirmedMap(Strict):
-    image_width: int = Field(gt=0)
-    image_height: int = Field(gt=0)
+    image_width: int = Field(gt=0, le=20000)
+    image_height: int = Field(gt=0, le=20000)
     enemy_town_hall: int = Field(ge=1, le=18)
-    markers: list[Marker]
+    markers: list[Marker] = Field(max_length=MAX_MARKERS)
     map_version: int = Field(default=1, ge=1)
     tile_px: float | None = Field(default=None, gt=0)  # screen px per tile (estimate or calibration), optional
     tile_px_calibrated: bool = False  # True only after a player calibration; False = estimate (about +/-30%)
@@ -90,36 +100,36 @@ class ConfirmedMap(Strict):
 class HeroState(Strict):
     available: bool = True
     level: int | None = Field(default=None, ge=1)
-    unavailable_reason: str | None = None
+    unavailable_reason: str | None = Field(default=None, max_length=MAX_TEXT)
 
 
 class Inventory(Strict):
     """What the player actually has/brought. Counts, not housing space."""
 
-    troops: dict[str, int] = Field(default_factory=dict)
-    spells: dict[str, int] = Field(default_factory=dict)
+    troops: dict[str, int] = Field(default_factory=dict, max_length=MAX_UNITS)
+    spells: dict[str, int] = Field(default_factory=dict, max_length=MAX_UNITS)
     # Heroes and abilities still usable. A hero is usable once (deploy) and has one ability use.
-    heroes: list[str] = Field(default_factory=list)
-    abilities: list[str] = Field(default_factory=list)
+    heroes: list[str] = Field(default_factory=list, max_length=MAX_UNITS)
+    abilities: list[str] = Field(default_factory=list, max_length=MAX_UNITS)
 
     @field_validator("troops", "spells")
     @classmethod
     def _non_negative(cls, v):
-        if any(n < 0 for n in v.values()):
-            raise ValueError("counts must be >= 0")
+        if any(n < 0 or n > MAX_COUNT for n in v.values()):
+            raise ValueError(f"counts must be between 0 and {MAX_COUNT}")
         return v
 
 
 class PlayerState(Strict):
     attacker_town_hall: int = Field(ge=1, le=12)  # target player Town Halls TH1-TH12
-    source: str  # "village_export" | "screenshot" | "manual" | "sample"
-    snapshot_at: str  # ISO-8601 timestamp, timezone-aware
+    source: str = Field(max_length=MAX_NAME)  # "village_export" | "screenshot" | "manual" | "sample"
+    snapshot_at: str = Field(max_length=40)  # ISO-8601 timestamp, timezone-aware
     is_sample_data: bool = False
-    troop_capacity: int = Field(ge=0)
-    spell_capacity: int = Field(ge=0)
-    unlocked_troops: list[str]
-    unlocked_spells: list[str]
-    heroes: dict[str, HeroState]
+    troop_capacity: int = Field(ge=0, le=1000)
+    spell_capacity: int = Field(ge=0, le=100)
+    unlocked_troops: list[str] = Field(max_length=MAX_UNITS)
+    unlocked_spells: list[str] = Field(max_length=MAX_UNITS)
+    heroes: dict[str, HeroState] = Field(max_length=MAX_UNITS)
     # Live mode only: what the player brought and still has.
     live_inventory: Inventory | None = None
 
@@ -141,10 +151,10 @@ Mode = Literal["prep", "live"]
 
 
 class Consumption(Strict):
-    troops: dict[str, int] = Field(default_factory=dict)
-    spells: dict[str, int] = Field(default_factory=dict)
-    heroes: list[str] = Field(default_factory=list)  # hero deployed in this step
-    abilities: list[str] = Field(default_factory=list)  # hero whose ability is used
+    troops: dict[str, int] = Field(default_factory=dict, max_length=MAX_UNITS)
+    spells: dict[str, int] = Field(default_factory=dict, max_length=MAX_UNITS)
+    heroes: list[str] = Field(default_factory=list, max_length=MAX_UNITS)  # hero deployed in this step
+    abilities: list[str] = Field(default_factory=list, max_length=MAX_UNITS)  # hero whose ability is used
 
     @field_validator("troops", "spells")
     @classmethod
@@ -155,27 +165,27 @@ class Consumption(Strict):
 
 
 class Army(Strict):
-    troops: dict[str, int] = Field(default_factory=dict)
-    spells: dict[str, int] = Field(default_factory=dict)
-    heroes: list[str] = Field(default_factory=list)
+    troops: dict[str, int] = Field(default_factory=dict, max_length=MAX_UNITS)
+    spells: dict[str, int] = Field(default_factory=dict, max_length=MAX_UNITS)
+    heroes: list[str] = Field(default_factory=list, max_length=MAX_UNITS)
 
 
 class Entry(Strict):
     side: Literal["north", "south", "east", "west", "north_east", "north_west", "south_east", "south_west"]
-    marker_id: str | None = None  # the marker the entry is anchored to, if any
-    description: str
+    marker_id: str | None = Field(default=None, max_length=MAX_NAME)  # the marker the entry is anchored to, if any
+    description: str = Field(max_length=MAX_TEXT)
 
 
 class Funnel(Strict):
-    description: str
-    marker_ids: list[str] = Field(default_factory=list)
+    description: str = Field(max_length=MAX_TEXT)
+    marker_ids: list[str] = Field(default_factory=list, max_length=MAX_MARKERS)
 
 
 class Step(Strict):
     id: str = Field(pattern=r"^s\d+$")
     trigger: str = Field(min_length=3, max_length=120)  # visible event the player confirms
     callout: str = Field(min_length=3, max_length=140)  # short on-screen instruction
-    marker_ids: list[str] = Field(default_factory=list)
+    marker_ids: list[str] = Field(default_factory=list, max_length=MAX_MARKERS)
     consumes: Consumption = Field(default_factory=Consumption)
 
 
@@ -183,8 +193,8 @@ class Plan(Strict):
     army: Army
     entry: Entry
     funnel: Funnel
-    rationale: str
-    steps: list[Step] = Field(min_length=1)
+    rationale: str = Field(max_length=2 * MAX_TEXT)
+    steps: list[Step] = Field(min_length=1, max_length=MAX_STEPS)
 
     @model_validator(mode="after")
     def _unique_steps(self):
