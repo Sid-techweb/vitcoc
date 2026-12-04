@@ -274,6 +274,62 @@ def _covers(threat: Marker, point: Marker, cmap: ConfirmedMap, radius: float) ->
     return _dist(threat, point) <= radius
 
 
+ENTRY_SIDES = ("north", "north_east", "east", "south_east", "south", "south_west", "west", "north_west")
+# Ground-entry weights: Scattershots and Inferno Towers hurt most; Air Defenses barely matter for ground armies.
+THREAT_WEIGHT = {MarkerType.scattershot: 2.0, MarkerType.inferno_tower: 2.0, MarkerType.air_defense: 0.5}
+
+
+def _covers_xy(threat: Marker, x: float, y: float, cmap: ConfirmedMap, radius: float) -> bool:
+    r = range_px(threat, cmap)
+    tx, ty = threat.center
+    if r is not None:
+        return math.hypot((tx - x) * cmap.image_width, (ty - y) * cmap.image_height) <= range_factor(cmap) * r
+    return math.hypot(tx - x, ty - y) <= radius
+
+
+def entry_side_exposure(cmap: ConfirmedMap, radius: float = OVERLAP_RADIUS) -> dict[str, float]:
+    """Weighted count of threats covering each of the 8 entry points around the base's bounding box.
+
+    Lower is clearer. Uses real ranges when Scout's scale is present, else the uncalibrated heuristic radius.
+    """
+    base = [m for m in cmap.markers if m.type not in (MarkerType.other, MarkerType.trap_zone)]
+    if not base:
+        return {side: 0.0 for side in ENTRY_SIDES}
+    x0 = min(m.box[0] for m in base)
+    y0 = min(m.box[1] for m in base)
+    x1 = max(m.box[2] for m in base)
+    y1 = max(m.box[3] for m in base)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    # Entry points sit slightly inside the bounding box so corners and edge midpoints are comparable.
+    ix, iy = 0.12 * (x1 - x0), 0.12 * (y1 - y0)
+    x0, x1, y0, y1 = x0 + ix, x1 - ix, y0 + iy, y1 - iy
+    pts = {
+        "north": (cx, y0), "south": (cx, y1), "west": (x0, cy), "east": (x1, cy),
+        "north_west": (x0, y0), "north_east": (x1, y0), "south_west": (x0, y1), "south_east": (x1, y1),
+    }
+    threats = [m for m in cmap.markers if m.type in THREAT_WEIGHT]
+    return {
+        side: round(sum(THREAT_WEIGHT[t.type] for t in threats if _covers_xy(t, x, y, cmap, radius)), 2)
+        for side, (x, y) in pts.items()
+    }
+
+
+def check_entry_side(plan: Plan, cmap: ConfirmedMap) -> list[Issue]:
+    """Warn (never block) when the chosen entry side is much more covered than the clearest side."""
+    table = entry_side_exposure(cmap)
+    chosen, best = table.get(plan.entry.side), min(table.values())
+    if chosen is None or chosen - best < 2.0:
+        return []
+    clear = ", ".join(s for s, v in table.items() if v == best)
+    return [
+        _issue(
+            "ENTRY_SIDE_NOT_CLEAREST",
+            Severity.warning,
+            f"Entry side '{plan.entry.side}' is covered by {chosen} threat weight; clearer side(s): {clear} ({best}).",
+        )
+    ]
+
+
 def check_entry_threats(plan: Plan, cmap: ConfirmedMap, radius: float = OVERLAP_RADIUS) -> list[Issue]:
     """Warn when the entry anchor lies inside the range of 2+ defenses including an Inferno Tower or Scattershot."""
     anchor = cmap.marker(plan.entry.marker_id) if plan.entry.marker_id else None
@@ -328,6 +384,7 @@ def run_python_checks(plan: Plan, cmap: ConfirmedMap, player: PlayerState, mode:
     issues += check_hero_availability(plan, player)
     issues += check_markers(plan, cmap)
     issues += check_entry_threats(plan, cmap)
+    issues += check_entry_side(plan, cmap)
     issues += check_unused_units(plan)
     issues += check_th_levels(cmap, player)
     # De-duplicate identical findings.

@@ -560,3 +560,53 @@ def test_scaled_scout_fixture_validates_offline():
     assert cm.tile_px and cm.tile_px_calibrated is False
     pairs = rules.threat_overlaps(cm)
     assert pairs and all(p["basis"] == "range_tiles" for p in pairs)
+
+
+# ------------------------------------------------------------------ entry side exposure
+
+
+def test_entry_side_exposure_ranks_sides_and_warns_on_worst():
+    cm = ConfirmedMap.model_validate(load("confirmed_map.json"))
+    table = rules.entry_side_exposure(cm)
+    assert set(table) == set(rules.ENTRY_SIDES) and all(v >= 0 for v in table.values())
+    worst = max(table, key=table.get)
+    best = min(table.values())
+    if table[worst] - best >= 2.0:
+        p = plan("plan_queen.json").model_dump()
+        p["entry"]["side"] = worst
+        issues = rules.check_entry_side(Plan.model_validate(p), cm)
+        assert [i.code for i in issues] == ["ENTRY_SIDE_NOT_CLEAREST"] and issues[0].severity == Severity.warning
+    clear = [s for s, v in table.items() if v == best][0]
+    p = plan("plan_queen.json").model_dump()
+    p["entry"]["side"] = clear
+    assert rules.check_entry_side(Plan.model_validate(p), cm) == []
+
+
+def test_entry_side_table_is_sent_to_tactician_and_critic():
+    seen = {}
+
+    class Spy(ScriptedLLM):
+        def complete_json(self, role, system, user):
+            seen[role] = json.loads(user)
+            return super().complete_json(role, system, user)
+
+    run_pipeline(Spy({"tactician": [{"plan": load("plan_queen.json")}], "critic": [CRITIC_OK]}), base_request())
+    assert "entry_side_exposure" in seen["tactician"]["python"]
+    assert "entry_side_exposure" in seen["critic"]["python"]
+
+
+def test_entry_side_on_real_scout_map():
+    import json as _j
+    from pathlib import Path as _P
+
+    path = _P(__file__).resolve().parents[2] / "scout" / "fixtures" / "th13_battle_confirmed_map_scaled.json"
+    if not path.exists():
+        pytest.skip("scaled Scout fixture not present")
+    table = rules.entry_side_exposure(ConfirmedMap.model_validate(_j.loads(path.read_text())))
+    assert min(table.values()) < max(table.values())  # the real base has a clearer side
+
+
+def test_unaddressed_threat_blocker_needs_python_confirmation():
+    cm = ConfirmedMap.model_validate(load("confirmed_map.json"))
+    out = _critic("UNADDRESSED_THREAT", "s5", "Inferno Tower 1 overlaps Air Defense 1 but is not addressed.")
+    assert sanitize_critic_issues(out, plan("plan_queen.json"), cm)[0].severity == Severity.warning

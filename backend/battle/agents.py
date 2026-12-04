@@ -98,7 +98,7 @@ def run_tactician(
         "confirmed_map": _map_view(cmap),
         "player": _player_view(player),
         "housing_space": _housing_view(player),
-        "python": {"threat_overlaps": rules.threat_overlaps(cmap)},
+        "python": {"threat_overlaps": rules.threat_overlaps(cmap), "entry_side_exposure": rules.entry_side_exposure(cmap)},
     }
     system = TACTICIAN_SYSTEM
     role = "tactician"
@@ -128,6 +128,7 @@ def run_critic(
         "python": {
             "issues": [i.model_dump(mode="json") for i in python_issues],
             "threat_overlaps": rules.threat_overlaps(cmap),
+            "entry_side_exposure": rules.entry_side_exposure(cmap),
             "army_housing": {"troops": t, "spells": s},
         },
     }
@@ -135,7 +136,7 @@ def run_critic(
     return out, calls
 
 
-EXPOSURE_WORDS = ("EXPOS", "PATH", "OVERLAP", "FUNNEL", "ENTRY")
+EXPOSURE_WORDS = ("EXPOS", "PATH", "OVERLAP", "FUNNEL", "ENTRY", "THREAT", "UNADDRESSED", "COVER", "RANGE")
 
 
 def _mentioned_marker_ids(text: str, cmap: ConfirmedMap) -> set[str]:

@@ -39,7 +39,10 @@ Hard rules (a Python checker enforces them; violations are rejected):
 11. python.threat_overlaps lists defenses that cover the same area. If the entry or funnel is near an overlap, put
     those marker ids in funnel.marker_ids and in step 1's marker_ids, and name the counter (Freeze, Rage, Giants
     soaking, etc.) in the funnel description.
-12. Rationale is ONE sentence. Output compact JSON with no extra whitespace. Do not invent defenses that are not in the map.
+12. python.entry_side_exposure scores each entry side (lower = fewer Scattershots/Inferno Towers covering it).
+    Pick entry.side from the lowest-scoring side(s) and anchor entry.marker_id to a marker near that side. Choose a
+    higher-scoring side only if you say why in the funnel description.
+13. Rationale is ONE sentence. Output compact JSON with no extra whitespace. Do not invent defenses that are not in the map.
 """
 
 TACTICIAN_REVISION_ADDENDUM = """
@@ -70,6 +73,8 @@ Output rules:
   ("blocker" | "warning" | "info"), reason (one sentence), source "critic".
 - A threat counts as addressed if its marker id appears in funnel.marker_ids or a step's marker_ids, or the
   rationale/funnel description names a counter. Only raise an exposure blocker when it is not addressed anywhere.
+- python.entry_side_exposure scores entry sides (lower is clearer). Do not call the entry implausible if its side is
+  the lowest-scoring or tied; Python already warns when a clearly worse side is chosen.
 - Do NOT report unused troops or spells; Python already reports them as warnings.
 - Use only step ids that exist in the plan. Do not repeat issues already listed under python.issues; Python
   results are authoritative for counts, capacity, unlocks, hero availability and marker ids.
