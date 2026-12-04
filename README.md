@@ -12,8 +12,8 @@ resources or runs upgrades. Unofficial fan project; not affiliated with Supercel
 | **Village Planner** | Supply a timestamped village snapshot and the war window, get a builder and Laboratory schedule | Upgrade & Economy Agent, Chief Reviewer |
 
 > **Status:** Battle Room (Scout → Tactician → Critic → revision → live callouts) runs end to end against the real
-> hosted model. Village Planner currently shows **labeled sample responses**; the village import and scheduling
-> backend is not merged yet. **Live URL: not deployed yet** (see [Deployment](#deployment)).
+> hosted model. Village Planner runs the real Python scheduler and Chief Reviewer on a **labeled sample village** or on a
+> village you import from the game's Data Export (tested so far with a synthetic export only). **Live URL: not deployed yet** (see [Deployment](#deployment)).
 
 ## Player persona
 
@@ -28,7 +28,8 @@ they tap what they just saw. They want to know *why* a plan was rejected, and th
 React + Vite (SVG overlay)  ──►  FastAPI (backend/main.py, serves frontend/dist)
                                    ├─ /api/scout/*   YOLOv5m detector (CPU, loaded once at startup)
                                    ├─ /api/battle/*  Tactician + Critic ──► GroqCloud (hosted Qwen)
-                                   └─ /api/examples/village/*  labeled sample data (fixtures/)
+                                   ├─ /api/village/* import, Upgrade & Economy Agent, Chief Reviewer (pure Python)
+                                   └─ /api/examples/village/*  older labeled fixtures (shared contract)
 ```
 
 - **Scout** (`backend/scout/`): `keremberke/yolov5m-clash-of-clans` → normalized boxes `[x_min, y_min, x_max, y_max]`
@@ -100,7 +101,7 @@ and expose the port. The deployed backend only needs to reach GroqCloud; develop
 4. Tap **Mark Queen unavailable**: the approval and callouts disappear immediately. **Review previous plan** names
    the affected steps and returns a legal revision, or shows the blocker.
 5. Raid screen: tap **Funnel complete** — the next approved callout appears instantly with no network request.
-6. **Village Planner** (labeled sample village): **Plan upgrades for this war** shows the idle Laboratory starting
+6. **Village Planner** (labeled sample village, or **Import your own village**: paste the in-game Data Export and type your resources): **Plan upgrades for this war** shows the idle Laboratory starting
    research now and both builders starting after they free up, with no two jobs spending the same funds. Then
    **Move war date earlier**: the Chief Reviewer blocks the Queen upgrade that overlaps the war, the planner revises,
    and the revised schedule is re-checked before approval.
@@ -114,8 +115,8 @@ and expose the port. The deployed backend only needs to reach GroqCloud; develop
 | Battle, player/enemy levels | Attacker **TH12** (sample player state) vs enemy **TH13**, including 2 Scattershots. Other Town Halls are not tested |
 | Scout, real detector (CPU) | 13 held-out TH13 screenshots from the detector's own dataset: Air Defense, Inferno, Scattershot, Clan Castle and Town Hall all found; 6 extra priority boxes; about **0.17 s** per scan. Worked example needed **7 manual corrections** |
 | Scout, fresh web layouts | 4 TH12 + 4 TH13: Air Defense 31/32, Inferno 18/24, Scattershot 7/8, **Clan Castle 3/8**; TH12 needs a typed Town Hall level. Details in [`backend/scout/fixtures/eval_web_th12_th13.md`](backend/scout/fixtures/eval_web_th12_th13.md) |
-| Village Planner | Sample TH12 village: Balloon research starts now, both builders start 3 h later; moving the war earlier blocks the Queen upgrade and the revision is approved (Python, about 1�2 ms) |
-| Not yet verified | Deployed site on a second device, village import from a real export, fresh phone screenshots, the Docker image build |
+| Village Planner | Sample TH12 village: Balloon research starts now, both builders start 3 h later; moving the war earlier blocks the Queen upgrade and the revision is approved (Python, about 1–2 ms) |
+| Not yet verified | Deployed site on a second device, import of a real in-game export, fresh phone screenshots, the Docker image build |
 
 ## Assumptions and limits
 
