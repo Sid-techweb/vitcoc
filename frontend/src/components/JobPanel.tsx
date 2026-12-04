@@ -7,7 +7,7 @@ const NEEDS: Record<string, string> = { enemy_town_hall: "the enemy Town Hall", 
 const ACTIVE = ["queued", "running", "retrying"];
 
 /** The saved job for this project: survives a refresh or a server restart. Shows each stage, a retry, and what is missing. */
-export function JobPanel({ pid, onDone }: { pid: string; onDone?: () => void }) {
+export function JobPanel({ pid, onDone, nonce = 0 }: { pid: string; onDone?: () => void; nonce?: number }) {
   const [state, setState] = useState<JobState | null>(null);
   const [error, setError] = useState("");
   const doneFor = useRef<string | null>(null);
@@ -43,7 +43,7 @@ export function JobPanel({ pid, onDone }: { pid: string; onDone?: () => void }) 
       alive.current = false;
       clearTimeout(timer);
     };
-  }, [refresh]);
+  }, [refresh, nonce]);
 
   async function act(fn: typeof runJob) {
     try {

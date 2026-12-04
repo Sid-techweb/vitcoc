@@ -4,7 +4,7 @@ import { AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, Loader2, R
 import {
   ApiError,
   detectBuildings,
-  generatePlan,
+  runJob,
   getDetection,
   getPlan,
   setEnemyTownHall,
@@ -353,7 +353,6 @@ const SIDE: Record<string, string> = { north: "north", south: "south", east: "ea
 
 export function AttackPlan() {
   const { project } = useWorkflow();
-  const toast = useToast();
   const shot = project.screenshot!;
   const army = project.army?.army ?? null;
   const [det, setDet] = useState<DetectionResult | null>(null);
@@ -379,15 +378,17 @@ export function AttackPlan() {
     };
   }, [project.id]);
 
+  const [nonce, setNonce] = useState(0);
+  /** Start (or reconnect to) THE job for these inputs. A second click, a refresh or a second tab gets the same job: the server dedupes. */
   async function run() {
     setBusy(true);
     setError("");
     setStep(0);
     try {
-      setResult(await generatePlan(project.id, th));
-      toast("ok", "Your attack plan is ready.");
+      await runJob(project.id);
+      setNonce((n) => n + 1); // the progress panel starts watching it
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "The plan could not be generated.");
+      setError(e instanceof ApiError ? e.message : "The plan could not be started.");
     } finally {
       setBusy(false);
     }
@@ -489,7 +490,7 @@ export function AttackPlan() {
           )}
         </div>
         <aside className="plan-side">
-          <JobPanel pid={project.id} onDone={() => getPlan(project.id).then((p) => p && setResult(p)).catch(() => undefined)} />
+          <JobPanel pid={project.id} nonce={nonce} onDone={() => getPlan(project.id).then((p) => p && setResult(p)).catch(() => undefined)} />
           {!result && (
             <section className="panel">
               <div className="panel-head">
